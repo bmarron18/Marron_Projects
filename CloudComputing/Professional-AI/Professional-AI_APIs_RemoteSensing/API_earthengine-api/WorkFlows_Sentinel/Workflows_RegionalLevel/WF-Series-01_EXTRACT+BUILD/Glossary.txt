@@ -1,0 +1,90 @@
+Title:          Glossary
+
+Project:        Remote Sensing for Ag
+Author:         bmarron, claude-fable-5-1
+Created:        Nov 2026
+Revised:        
+
+
+=====================================================
+GLossary
+=======================================================
+
+AETI  
+  Actual Evapotranspiration and Interception (mm⋅dekad⁻¹ or mm⋅yr⁻¹) 
+  Quantifies total consumptive water flux from soil evaporation, plant transpiration (T), and canopy interception (I).
+
+AOI
+  Area of Interest
+
+CHIRPS
+   Climate Hazards Group InfraRed Precipitation with Stations provides ~0.05° (~5.5 km) quasi-global precipitation data (50°S–50°N) from 1981 to near-present at daily, pentad (5-day), and monthly intervals.
+
+CCC
+  canopy chlorophyll content
+
+DEM
+  Digital Elevation Model
+
+EOS
+  End of Season; The point where NDVI drops back toward the dormant baseline.
+
+fAPAR, fCover
+  Fraction of Absorbed Photosynthetically Active Radiation
+    How actively plants are photosynthesizing and converting light into energy. It is a direct indicator of primary productivity, crop growth rates, and vegetation stress.
+
+  Fraction of Vegetation Cover
+     How much of the soil is shielded by plants versus exposed to the sky. Unlike fAPAR, fCover depends purely on canopy geometry and density rather than sun angle or light absorption
+
+  Both are satellite-derived biophysical variables used to measure the density, health, and photosynthetic activity of vegetation. Both are dimensionless values ranging from 0 to 1 (or 0% to 100%) and are commonly calculated from Sentinel-2 data using radiative transfer models (such as the SNAP Biophysical Processor).
+
+
+GBWP  
+  Gross Biomass Water Productivity (kg⋅m⁻³)  
+  Measures above-ground or total dry biomass produced per cubic meter of water consumed (Biomass / AETI), linking carbon fixation directly to water use.
+
+GEE
+  Google Earth Engine
+
+LAI
+  Leaf Area Index
+
+LISA
+  Local Indicator of Spatial Association
+
+NPP 
+  Net Primary Production (g C⋅m⁻²⋅dekad⁻¹ or g C⋅m⁻²⋅yr⁻¹) 
+  Measures net carbon assimilated by vegetation after autotrophic respiration; directly proxies carbon sequestration and biomass accumulation.
+
+POS
+  Peak of Season; The maximum NDVI value reached during peak biomass and canopy closure.
+
+RUSLE
+  Revised Universal Soil Loss Equation. In soil erosion and hydrological modeling, a Digital Elevation Model (DEM) provides topographic inputs (slope and flow accumulation for the LS factor), while CHIRPS provides precipitation data to calculate rainfall erosivity (the R factor). Estimating the RUSLE rainfall erosivity factor (\(R\)) from CHIRPS requires empirical regression equations based on monthly or annual rainfall totals, since the dataset provides daily, pentad, and monthly accumulations rather than sub-hourly storm intensities.
+
+SCL
+  Scene Classification Layer, a 20-meter resolution band included in Sentinel-2 Level-2A satellite products
+
+SNH
+  Semi-natural habitat
+
+SOS
+  Start of Season; The inflection point where NDVI begins rising rapidly above the winter or dry-season baseline.
+
+SWIR
+  Short-Wave Infrared
+  1610 nm and 2190 nm are the center wavelengths of Sentinel-2’s two SWIR spectral bands (Band 11 and Band 12).
+
+UAV
+  Unmanned Aerial Vehicle
+
+WaPOR
+  Water Productivity through Open access of Remotely sensed derived data (from the UN FAO). Provides ready-to-use 
+  remote sensing layers—NPP, AETI, and GBWP—to track vegetation carbon uptake, water consumption, and ecosystem 
+  water efficiency across basins or agricultural landscapes
+
+
+
+
+WF
+  Workflow

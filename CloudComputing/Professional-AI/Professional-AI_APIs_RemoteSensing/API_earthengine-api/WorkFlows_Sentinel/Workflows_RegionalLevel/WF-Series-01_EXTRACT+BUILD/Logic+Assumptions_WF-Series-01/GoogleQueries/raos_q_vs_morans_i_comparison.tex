@@ -1,0 +1,73 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\title{\textbf{Comparison of Rao's Quadratic Entropy (Rao's Q) and Moran's I for Spatial Homogeneity vs. Heterogeneity}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+Both metrics measure spatial patterns, though \textbf{Rao's Quadratic Entropy (Rao's Q)} is a diversity index that explicitly combines pixel abundance with pairwise spectral/value differences, whereas \textbf{Moran's I} is a spatial autocorrelation index that measures how strongly nearby values cluster together.
+
+In remote sensing and Google Earth Engine (GEE) workflows, choosing between them depends on whether you want to measure the \textit{magnitude of diversity} or the \textit{spatial clustering} of your Region of Interest (ROI).
+
+\section*{Core Comparison}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Feature & \textbf{Rao's Quadratic Entropy (Rao's Q)} & \textbf{Moran's I (Global / Local)} \\
+\midrule
+Primary Concept & \textbf{Spectral / Value Diversity} (Heterogeneity) & \textbf{Spatial Autocorrelation} (Clustering vs. Dispersion) \\
+What it Measures & Expected difference between two randomly chosen pixels within a neighborhood or ROI. & Correlation between a pixel's value and the weighted average of its neighbors. \\
+Sensitivity to Value Magnitude & \textbf{High.} Incorporates actual pairwise distances (e.g., Euclidean distance in band values). Big jumps in values yield high Rao's Q. & \textbf{Moderate.} Uses deviations from the global mean; scales values by variance, making it invariant to linear scaling. \\
+Multi-band Capability & \textbf{Native.} Naturally calculates Euclidean or Manhattan distances across multiple EO bands simultaneously. & \textbf{Univariate.} Standard Moran's I runs on one band/index at a time (requires Bivariate Moran's I for two bands). \\
+Output Scale & \textbf{0 to $\infty$} ($0 =$ completely homogeneous; higher values $=$ greater spectral/functional diversity). & \textbf{$-1$ to $+1$} ($+1 =$ perfectly clustered/homogeneous patches; $0 =$ random; $-1 =$ checkerboard/dispersed). \\
+GEE Implementation & Custom neighborhood reduction (\texttt{reduceNeighborhood} or pairwise matrix math on sampled CSVs). & Built-in (\texttt{ee.Image.moransI()} or spatial weights matrices on \texttt{FeatureCollection}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{How They Interpret Homogeneity vs. Heterogeneity}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Scenario A: A uniform agricultural field (all pixels have $\text{NDVI} \approx 0.8$)}
+    \begin{itemize}
+        \item \textbf{Rao's Q:} $\approx 0$. There is almost zero difference between any two pixels.
+        \item \textbf{Moran's I:} Undefined or $\approx 0$ (if variance is zero, autocorrelation cannot be computed), or high positive if slight smooth gradients exist.
+    \end{itemize}
+    
+    \item \textbf{Scenario B: Half forest ($\text{NDVI } 0.8$), half bare soil ($\text{NDVI } 0.1$) in two solid blocks}
+    \begin{itemize}
+        \item \textbf{Rao's Q:} \textbf{High.} Selecting two random pixels often pairs forest with soil, resulting in a large average spectral distance.
+        \item \textbf{Moran's I:} \textbf{High Positive ($\approx +0.9$).} Even though the ROI is globally diverse, pixels are strongly clustered next to identical neighbors (locally homogeneous patches).
+    \end{itemize}
+    
+    \item \textbf{Scenario C: A salt-and-pepper checkerboard of forest and bare soil}
+    \begin{itemize}
+        \item \textbf{Rao's Q:} \textbf{High} (identical to Scenario B if using a global ROI calculation, because abundance and pairwise differences haven't changed).
+        \item \textbf{Moran's I:} \textbf{High Negative ($\approx -0.9$).} Every pixel is surrounded by its exact opposite, signaling maximum spatial dispersion/heterogeneity.
+    \end{itemize}
+\end{itemize}
+
+\section*{Which One Should You Choose?}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Choose Rao's Q if:} You are analyzing \textbf{multi-band EO data} (like Sentinel-2 or Landsat reflectance) and want a direct measure of \textbf{environmental/spectral heterogeneity} (e.g., habitat complexity, biodiversity proxies, or surface roughness) where the \textit{degree of difference} between pixel values matters.
+    \item \textbf{Choose Moran's I if:} You are analyzing a \textbf{single index} (like NDVI, LST, or elevation) and care about \textbf{spatial structure}---specifically whether similar values are grouped into contiguous patches or scattered randomly across your ROI.
+\end{itemize}
+
+\end{document}

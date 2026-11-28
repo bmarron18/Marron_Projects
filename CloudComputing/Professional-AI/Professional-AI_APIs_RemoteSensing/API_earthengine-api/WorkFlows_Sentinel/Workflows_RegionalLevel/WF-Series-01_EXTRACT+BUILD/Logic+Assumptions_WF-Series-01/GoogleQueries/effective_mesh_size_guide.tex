@@ -1,0 +1,69 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+
+\title{\textbf{Interpreting Effective Mesh Size (\text{MESH}): Ranges, Scaling Behavior, and Concrete Examples}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Theoretical Bounds and Scaling}
+
+\textbf{Effective Mesh Size (\text{MESH})} does not have fixed universal thresholds for ``high'' or ``low'' fragmentation because its absolute numeric range depends directly on the total area of the Region of Interest ($A$). Instead, \text{MESH} is bounded by the spatial resolution of the input raster and the total study area:
+\begin{equation}
+\text{Pixel Area} \le \text{MESH} \le A
+\end{equation}
+where:
+\begin{equation}
+\text{MESH} = \frac{\sum_{i=1}^{n} a_i^2}{A}
+\end{equation}
+and $a_i$ denotes the area of the $i$-th contiguous target patch ($i = 1, \dots, n$).
+
+Because \text{MESH} is expressed in area units (typically hectares [$\text{ha}$] or square kilometers [$\text{km}^2$]), an intact $50\text{ ha}$ urban park yields a lower raw \text{MESH} than a moderately fragmented $50{,}000\text{ ha}$ national park. To compare landscapes across different spatial extents, ecologists evaluate \text{MESH} against the theoretical maximum ($A$) or compute \textbf{Relative Effective Mesh Size ($\text{MESH}_{\text{rel}}$)}, which normalizes the metric onto a dimensionless $[0, 1]$ (or $0\%$ to $100\%$) scale:
+\begin{equation}
+\text{MESH}_{\text{rel}} = \frac{\text{MESH}}{A} = \frac{\sum_{i=1}^{n} a_i^2}{A^2}
+\end{equation}
+
+\section{Worked Examples Across Fragmentation Regimes}
+
+Table~\ref{tab:mesh_examples} illustrates how raw \text{MESH} and $\text{MESH}_{\text{rel}}$ behave across five landscape configurations inside a fixed \textbf{$1{,}000\text{ ha}$ ($10\text{ km}^2$) ROI} evaluating forest habitat ($\text{MESH} = \sum a_i^2 / 1{,}000$).
+
+\begin{table}[htbp]
+\centering
+\caption{Scaling of Raw and Relative Effective Mesh Size within a $1{,}000\text{ ha}$ ROI.}
+\label{tab:mesh_examples}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{2.9cm} r r}
+\toprule
+\textbf{Landscape Condition} & \textbf{Patch Configuration ($A = 1{,}000\text{ ha}$)} & \textbf{Calculation ($\sum a_i^2 / A$)} & \textbf{Raw MESH} & \textbf{$\text{MESH}_{\text{rel}}$} \\
+\midrule
+\textbf{Unfragmented} (Theoretical Max) & $1$ single continuous forest patch of $1{,}000\text{ ha}$ & $1{,}000^2 / 1{,}000$ & $1{,}000\text{ ha}$ & $100\%$ \\
+\textbf{Low Fragmentation} (``High MESH'') & $1$ large core patch ($800\text{ ha}$) + $1$ small patch ($100\text{ ha}$) + $100\text{ ha}$ non-forest & $(800^2 + 100^2) / 1{,}000$ & $650\text{ ha}$ & $65.0\%$ \\
+\textbf{Moderate Fragmentation} & Bisected by a highway into two equal patches ($450\text{ ha}$ and $450\text{ ha}$) & $(450^2 + 450^2) / 1{,}000$ & $405\text{ ha}$ & $40.5\%$ \\
+\textbf{High Fragmentation} (``Low MESH'') & $500\text{ ha}$ total forest broken into $50$ small woodlots of $10\text{ ha}$ each & $(50 \times 10^2) / 1{,}000$ & $5\text{ ha}$ & $0.5\%$ \\
+\textbf{Extreme Fragmentation} (Minimum) & $500\text{ ha}$ scattered as isolated $10\text{ m}$ Sentinel-2 pixels ($0.01\text{ ha}$ each) & $(50{,}000 \times 0.01^2) / 1{,}000$ & $0.005\text{ ha}$ & $0.0005\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Key Guidelines for Ecological Interpretation}
+
+\begin{itemize}
+    \item \textbf{Physical and Probabilistic Meaning:} \text{MESH} represents the expected size of the habitat patch encountered when dropping a random point onto the target class inside the ROI, weighted by the probability of hitting that class. Equivalently, it equals the area of a single homogeneous patch that provides the same probability of two randomly chosen points falling within the same connected patch.
+    \item \textbf{High Sensitivity to Linear Bisection:} Cutting a single $900\text{ ha}$ contiguous forest in half with a narrow road reduces \text{MESH} by $50\%$ (from $810\text{ ha}$ to $405\text{ ha}$), even though total habitat area remains nearly unchanged.
+    \item \textbf{Comparing Irregular or Differently Sized ROIs:} When comparing reporting units of unequal area (e.g., municipalities, watersheds, or protected areas), normalize \text{MESH} by total ROI area ($\text{MESH}_{\text{rel}} = \text{MESH} / A$) so all units share a standardized $0\%$ to $100\%$ scale.
+    \item \textbf{Boundary-Cutting Bias (CBC Procedure):} Standard \text{MESH} artificially truncates patches intersected by the ROI boundary. When analyzing ROIs with irregular administrative boundaries, the Cross-Boundary Connections (\text{CBC}) procedure (Jaeger et al., 2007) measures full patch extents beyond the ROI perimeter before weighting their contribution inside the ROI.
+\end{itemize}
+
+\end{document}

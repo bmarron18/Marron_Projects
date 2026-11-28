@@ -1,0 +1,229 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.4cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{caption}
+
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    justification=raggedright,
+    singlelinecheck=false
+}
+
+\begin{document}
+
+\section*{Copernicus Sentinel Spectral Band Specifications}
+
+% ==============================================================================
+% TABLE 1: SENTINEL-2 MSI (S2A, S2B, S2C)
+% ==============================================================================
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Spectral bands, sensor-specific equivalent central wavelengths ($\lambda_c$), bandwidths ($\Delta\lambda$), and spatial resolutions for Sentinel-2A, Sentinel-2B, and Sentinel-2C Multi-Spectral Instruments (MSI).}
+    \label{tab:sentinel2_msi}
+    \begin{tabular}{l l c cc cc cc}
+        \toprule
+        \multirow{2}{*}{\textbf{Band}} & \multirow{2}{*}{\textbf{Description}} & \textbf{Res.} & \multicolumn{2}{c}{\textbf{Sentinel-2A}} & \multicolumn{2}{c}{\textbf{Sentinel-2B}} & \multicolumn{2}{c}{\textbf{Sentinel-2C}} \\
+        \cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+        & & ($\mathrm{m}$) & $\lambda_c$ ($\mathrm{nm}$) & $\Delta\lambda$ ($\mathrm{nm}$) & $\lambda_c$ ($\mathrm{nm}$) & $\Delta\lambda$ ($\mathrm{nm}$) & $\lambda_c$ ($\mathrm{nm}$) & $\Delta\lambda$ ($\mathrm{nm}$) \\
+        \midrule
+        B1  & Coastal aerosol        & 60 & 442.7  & 21  & 442.2  & 21  & 442.2  & 21  \\
+        B2  & Blue                   & 10 & 492.4  & 66  & 492.1  & 66  & 492.4  & 66  \\
+        B3  & Green                  & 10 & 559.8  & 36  & 559.0  & 36  & 559.8  & 36  \\
+        B4  & Red                    & 10 & 664.6  & 31  & 664.9  & 31  & 664.6  & 31  \\
+        B5  & Vegetation Red Edge 1  & 20 & 704.1  & 15  & 703.8  & 16  & 704.1  & 15  \\
+        B6  & Vegetation Red Edge 2  & 20 & 740.5  & 15  & 739.1  & 15  & 740.5  & 15  \\
+        B7  & Vegetation Red Edge 3  & 20 & 782.8  & 20  & 779.7  & 20  & 782.8  & 20  \\
+        B8  & NIR (Broad)            & 10 & 832.8  & 106 & 832.9  & 106 & 832.8  & 106 \\
+        B8A & Vegetation Red Edge 4  & 20 & 864.7  & 21  & 864.0  & 22  & 864.7  & 21  \\
+        B9  & Water vapour           & 60 & 945.1  & 20  & 943.2  & 21  & 945.1  & 20  \\
+        B10 & SWIR -- Cirrus         & 60 & 1373.5 & 31  & 1376.9 & 30  & 1373.5 & 31  \\
+        B11 & SWIR 1                 & 20 & 1613.7 & 91  & 1610.4 & 94  & 1613.7 & 91  \\
+        B12 & SWIR 2                 & 20 & 2202.4 & 175 & 2185.7 & 185 & 2202.4 & 175 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ==============================================================================
+% TABLE 2: SENTINEL-3 OLCI (21 BANDS)
+% ==============================================================================
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Spectral bands, nominal central wavelengths ($\lambda_c$), bandwidths (FWHM), and spatial resolutions of the Sentinel-3 Ocean and Land Colour Instrument (OLCI).}
+    \label{tab:sentinel3_olci}
+    \begin{tabular}{l c c c}
+        \toprule
+        \textbf{Band} & \textbf{$\lambda_c$ ($\mathrm{nm}$)} & \textbf{Bandwidth ($\mathrm{nm}$)} & \textbf{Resolution ($\mathrm{m}$)} \\
+        \midrule
+        Oa01 & 400.00  & 15.0  & 300 \\
+        Oa02 & 412.50  & 10.0  & 300 \\
+        Oa03 & 442.50  & 10.0  & 300 \\
+        Oa04 & 490.00  & 10.0  & 300 \\
+        Oa05 & 510.00  & 10.0  & 300 \\
+        Oa06 & 560.00  & 10.0  & 300 \\
+        Oa07 & 620.00  & 10.0  & 300 \\
+        Oa08 & 665.00  & 10.0  & 300 \\
+        Oa09 & 673.75  & 7.5   & 300 \\
+        Oa10 & 681.25  & 7.5   & 300 \\
+        Oa11 & 708.75  & 10.0  & 300 \\
+        Oa12 & 753.75  & 7.5   & 300 \\
+        Oa13 & 761.25  & 2.5   & 300 \\
+        Oa14 & 764.375 & 3.75  & 300 \\
+        Oa15 & 767.50  & 2.5   & 300 \\
+        Oa16 & 778.75  & 15.0  & 300 \\
+        Oa17 & 865.00  & 20.0  & 300 \\
+        Oa18 & 885.00  & 10.0  & 300 \\
+        Oa19 & 900.00  & 10.0  & 300 \\
+        Oa20 & 940.00  & 20.0  & 300 \\
+        Oa21 & 1020.00 & 40.0  & 300 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+
+% ==============================================================================
+% TABLE 3: SENTINEL-3 SLSTR (11 BANDS)
+% ==============================================================================
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Spectral channels, central wavelengths ($\lambda_c$), bandwidths ($\Delta\lambda$), and nadir spatial resolutions of the Sentinel-3 Sea and Land Surface Temperature Radiometer (SLSTR).}
+    \label{tab:sentinel3_slstr}
+    \begin{tabular}{l l c c c}
+        \toprule
+        \textbf{Band} & \textbf{Spectral Region} & \textbf{$\lambda_c$ ($\mathrm{nm}$)} & \textbf{$\Delta\lambda$ ($\mathrm{nm}$)} & \textbf{Nadir Res. ($\mathrm{m}$)} \\
+        \midrule
+        S1 & VNIR (Green) & 554.27   & 19.26  & 500  \\
+        S2 & VNIR (Red)   & 659.47   & 19.25  & 500  \\
+        S3 & VNIR (NIR)   & 868.00   & 20.60  & 500  \\
+        S4 & SWIR (Cirrus)& 1374.80  & 20.80  & 500  \\
+        S5 & SWIR 1       & 1613.40  & 60.68  & 500  \\
+        S6 & SWIR 2       & 2255.70  & 50.15  & 500  \\
+        S7 & MWIR         & 3742.00  & 398.00 & 1000 \\
+        S8 & TIR 1        & 10854.00 & 776.00 & 1000 \\
+        S9 & TIR 2        & 12022.50 & 905.00 & 1000 \\
+        F1 & MWIR (Fire)  & 3742.00  & 398.00 & 1000 \\
+        F2 & TIR (Fire)   & 10854.00 & 776.00 & 1000 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% ==============================================================================
+% TABLE 4: OTHER COPERNICUS SENTINEL MISSIONS SUMMARY
+% ==============================================================================
+\begin{table}[htbp]
+    \centering
+    \footnotesize
+    \caption{Overview of spectral/frequency bands and spatial resolutions across Copernicus Sentinel missions.}
+    \label{tab:sentinel_overview}
+    \begin{tabular}{l l l l}
+        \toprule
+        \textbf{Mission} & \textbf{Sensor} & \textbf{Bands / Channels} & \textbf{Spatial Resolution} \\
+        \midrule
+        Sentinel-1  & C-SAR   & C-band Radar ($5.405\,\mathrm{GHz}$; VV, VH, HH, HV) & $5\,\mathrm{m}$ -- $40\,\mathrm{m}$ (mode dependent) \\
+        Sentinel-2  & MSI     & 13 optical bands ($442\,\mathrm{nm}$ -- $2202\,\mathrm{nm}$) & $10\,\mathrm{m}$, $20\,\mathrm{m}$, $60\,\mathrm{m}$ \\
+        Sentinel-3  & OLCI    & 21 optical bands ($400\,\mathrm{nm}$ -- $1020\,\mathrm{nm}$) & $300\,\mathrm{m}$ (FR), $1.2\,\mathrm{km}$ (RR) \\
+        Sentinel-3  & SLSTR   & 11 bands ($554\,\mathrm{nm}$ -- $12022\,\mathrm{nm}$) & $500\,\mathrm{m}$ (VNIR/SWIR), $1000\,\mathrm{m}$ (TIR) \\
+        Sentinel-5P & TROPOMI & UV, VIS, NIR, SWIR ($270\,\mathrm{nm}$ -- $2385\,\mathrm{nm}$) & $3.5\,\mathrm{km} \times 5.5\,\mathrm{km}$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+
+% ==============================================================================
+% TABLE 5: SATELLITE, BAND, AND PRIMARY APPLICATION
+% ==============================================================================
+\footnotesize
+\begin{longtable}{l l p{11.5cm}}
+    \caption{Primary remote sensing applications mapped by Sentinel satellite/sensor and spectral band.} \label{tab:sentinel_applications} \\
+    \toprule
+    \textbf{Satellite / Sensor} & \textbf{Band} & \textbf{Primary Application} \\
+    \midrule
+    \endfirsthead
+
+    \multicolumn{3}{c}{{\tablename\ \thetable{} -- continued from previous page}} \\
+    \toprule
+    \textbf{Satellite / Sensor} & \textbf{Band} & \textbf{Primary Application} \\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{3}{r}{{Continued on next page}} \\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    % Sentinel-1 C-SAR
+    Sentinel-1 (C-SAR) & C-band (VV, VH, HH, HV) & All-weather sea-ice monitoring, oil spills, flood mapping, InSAR ground deformation \\
+    \midrule
+
+    % Sentinel-2 MSI
+    Sentinel-2 (MSI) & B1  & Coastal and aerosol studies \\
+    Sentinel-2 (MSI) & B2  & Bathymetry, soil/vegetation discrimination \\
+    Sentinel-2 (MSI) & B3  & Peak vegetation reflectance, water quality \\
+    Sentinel-2 (MSI) & B4  & Maximum chlorophyll absorption \\
+    Sentinel-2 (MSI) & B5  & Leaf chlorophyll content, crop monitoring \\
+    Sentinel-2 (MSI) & B6  & Canopy structure, leaf area index (LAI) \\
+    Sentinel-2 (MSI) & B7  & LAI, edge of NIR plateau \\
+    Sentinel-2 (MSI) & B8  & Biomass, shoreline mapping, NDVI \\
+    Sentinel-2 (MSI) & B8A & Water vapour reference, narrow NIR plateau \\
+    Sentinel-2 (MSI) & B9  & Atmospheric water vapour correction \\
+    Sentinel-2 (MSI) & B10 & Cirrus cloud detection \\
+    Sentinel-2 (MSI) & B11 & Snow/ice/cloud separation, vegetation moisture \\
+    Sentinel-2 (MSI) & B12 & Burn severity, geology, soil moisture \\
+    \midrule
+
+    % Sentinel-3 OLCI
+    Sentinel-3 (OLCI) & Oa01 & Aerosol correction, improved water constituent retrieval \\
+    Sentinel-3 (OLCI) & Oa02 & Yellow substance (CDOM) and detrital pigments \\
+    Sentinel-3 (OLCI) & Oa03 & Chlorophyll absorption maximum, biogeochemistry \\
+    Sentinel-3 (OLCI) & Oa04 & High chlorophyll, other pigments \\
+    Sentinel-3 (OLCI) & Oa05 & Chlorophyll, sediment, turbidity, red tides \\
+    Sentinel-3 (OLCI) & Oa06 & Chlorophyll reference (chlorophyll minimum) \\
+    Sentinel-3 (OLCI) & Oa07 & Sediment loading \\
+    Sentinel-3 (OLCI) & Oa08 & Chlorophyll (2nd absorption max), sediment, yellow substance \\
+    Sentinel-3 (OLCI) & Oa09 & Improved fluorescence retrieval \\
+    Sentinel-3 (OLCI) & Oa10 & Chlorophyll fluorescence peak, red edge \\
+    Sentinel-3 (OLCI) & Oa11 & Chlorophyll fluorescence baseline, red edge transition \\
+    Sentinel-3 (OLCI) & Oa12 & $\text{O}_2$ absorption, clouds, vegetation \\
+    Sentinel-3 (OLCI) & Oa13 & $\text{O}_2$ A-band absorption, aerosol correction \\
+    Sentinel-3 (OLCI) & Oa14 & Atmospheric correction \\
+    Sentinel-3 (OLCI) & Oa15 & $\text{O}_2$ A-band used for cloud top pressure, fluorescence \\
+    Sentinel-3 (OLCI) & Oa16 & Atmospheric correction, aerosol correction \\
+    Sentinel-3 (OLCI) & Oa17 & Atmospheric correction, aerosol correction, clouds, pixel co-registration \\
+    Sentinel-3 (OLCI) & Oa18 & Water vapour absorption reference, vegetation monitoring \\
+    Sentinel-3 (OLCI) & Oa19 & Water vapour absorption, vegetation monitoring \\
+    Sentinel-3 (OLCI) & Oa20 & Water vapour absorption, atmospheric/aerosol correction \\
+    Sentinel-3 (OLCI) & Oa21 & Atmospheric/aerosol correction \\
+    \midrule
+
+    % Sentinel-3 SLSTR
+    Sentinel-3 (SLSTR) & S1 & Cloud screening, vegetation monitoring, aerosol \\
+    Sentinel-3 (SLSTR) & S2 & NDVI, vegetation monitoring, aerosol \\
+    Sentinel-3 (SLSTR) & S3 & NDVI, cloud flagging, pixel co-registration \\
+    Sentinel-3 (SLSTR) & S4 & Cirrus cloud detection over land and ocean \\
+    Sentinel-3 (SLSTR) & S5 & Cloud clearing, ice, snow, vegetation monitoring \\
+    Sentinel-3 (SLSTR) & S6 & Vegetation state, cloud clearing \\
+    Sentinel-3 (SLSTR) & S7 & Sea Surface Temperature (SST), Land Surface Temperature (LST), active fire \\
+    Sentinel-3 (SLSTR) & S8 & SST, LST, active fire \\
+    Sentinel-3 (SLSTR) & S9 & SST, LST (split-window atmospheric correction) \\
+    Sentinel-3 (SLSTR) & F1 & Active fire detection and Fire Radiative Power (high dynamic range) \\
+    Sentinel-3 (SLSTR) & F2 & Active fire detection and Fire Radiative Power (high dynamic range) \\
+    \midrule
+
+    % Sentinel-5P TROPOMI
+    Sentinel-5P (TROPOMI) & UV--SWIR ($270$--$2385\,\mathrm{nm}$) & Atmospheric trace gases ($\text{O}_3$, $\text{NO}_2$, $\text{SO}_2$, $\text{CO}$, $\text{CH}_4$), aerosols, air quality \\
+\end{longtable}
+
+\end{document}
