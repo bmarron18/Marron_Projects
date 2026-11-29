@@ -1,0 +1,25 @@
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/Professional-AI/Professional-AI_APIs_Queries+Functionals/API_anthropic/QueriesMade/BuildQueries/Build_RL_WF01a_ee-Template/Query_01/A_Template_AnalysisQuery_anthropic_v3.6.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+Template_01.py                           document   text/plain
+Template_02.py                           document   text/plain
+Python-snippets.txt                      document   text/plain
+Graphic_01.png                           image      image/png
+Graphic_02.png                           image      image/png
+
+Uploaded Template_01.py [document] -> file_01AEv3RFQSrqrbV9ixC1NPNG
+Uploaded Template_02.py [document] -> file_01Us5b4LwHFe84vf3ChMdMTm
+Uploaded Python-snippets.txt [document] -> file_01XWZciCwCfmSAERidnAF5VX
+Uploaded Graphic_01.png [image] -> file_01Yb3W5hxAf7AGUUMtRfE2ny
+Uploaded Graphic_02.png [image] -> file_013DJ7wH71uLLkhsqk8VpiRe
+Pass 1: message id = msg_011ChXg49BRi7AppaTbL7e32
+Pass 1: stop_reason = end_turn, input tokens = 23162, output tokens = 49638
+Runtime: 7m 08s
+Response written to /home/bruce-vdb/Desktop/QueryResponse_Anthropic.txt
+Deleted Template_01.py (file_01AEv3RFQSrqrbV9ixC1NPNG)
+Deleted Template_02.py (file_01Us5b4LwHFe84vf3ChMdMTm)
+Deleted Python-snippets.txt (file_01XWZciCwCfmSAERidnAF5VX)
+Deleted Graphic_01.png (file_01Yb3W5hxAf7AGUUMtRfE2ny)
+Deleted Graphic_02.png (file_013DJ7wH71uLLkhsqk8VpiRe)

@@ -1,4 +1,11 @@
-Title:          Region-Level Workflow 01a:
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        19 Nov 2026
+Revised:        
+
+
+Region-Level Workflow 01a:
                 * EXTRACT Sentinel2 EO data (B4(Red), B8(NIR)) for a specific, single DATE
                 * CALCULATE per-pixel ndvi (a ppstat), and per-pixel Rao's Q (a ppstat) across all pixels
                 * CALCULATE the Rao's Q value for the entire roi (a roistat), the raw effective mesh size (raw 
@@ -9,13 +16,6 @@ Title:          Region-Level Workflow 01a:
                 * EXPORT a .csv file that reports i) the count of pixels with ppstat ndvi values =< 0.25, ii)   
                   the count of pixels with ppstat ndvi values > 0.25, iii) the ratio of the count of pixels with ppstat ndvi values > 0.25 to the total count of pixels, iv) the (modified) unbiased ndvi for the entire roi (an roistat), the Rao's Q value for the entire roi (an roistat), the MESH value for the entire roi (an roistat)
                 * EXPORT an interactive .html map
-
-Project:        Remote Sensing for Ag
-Author:         bmarron, claude-fable-5-1
-Created:        Nov 2026
-Revised:        
-
-Scope: Sentinel-2 (10-20 m, 5-day revisit) processed in Google Earth Engine (GEE) with Python post-processing; Detailed workflows and pipeline; 
 
 =============================================================================
 WORKFLOW LOGIC + ASSUMPTIONS
@@ -54,51 +54,7 @@ For multi-band imagery (such as Sentinel-2 reflectance bands or stacked indices)
 
 Important Caveat: Because neighborhoodToArray builds an N² × N² distance matrix per pixel, keep radius_pixels small (e.g., 1 to 4, representing 3×3 to 9×9 windows) to avoid GEE user memory limit errors. Normalize your input bands (0 to 1) beforehand so bands with larger numeric ranges don't dominate the Euclidean distance
 
-<<< python
-import ee
 
-def compute_raos_q(image, radius_pixels=3, scale=10):
-    """
-    Computes multi-band Rao's Quadratic Entropy (Euclidean distance) 
-    over a square moving window in GEE Python API.
-    """
-    # Convert neighborhood pixels into a 2D array per pixel
-    kernel = ee.Kernel.square(radius=radius_pixels, units='pixels')
-    neighborhood = image.neighborhoodToArray(kernel)
-    
-    # Flatten spatial dimensions of the window into a list of pixels: [N_pixels, N_bands]
-    n_side = 2 * radius_pixels + 1
-    n_pixels = n_side * n_side
-    bands_count = image.bandNames().size()
-    
-    # Reshape to [n_pixels, bands_count]
-    pixels = neighborhood.arrayReshape(ee.Image(ee.Array([n_pixels, bands_count])), 2)
-    
-    # Expand dimensions to compute all-pairs differences: [n_pixels, 1, bands] - [1, n_pixels, bands]
-    p1 = pixels.arrayReshape(ee.Image(ee.Array([n_pixels, 1, bands_count])), 3)
-    p2 = pixels.arrayReshape(ee.Image(ee.Array([1, n_pixels, bands_count])), 3)
-    
-    # Euclidean distance across the band axis (axis 2)
-    diff = p1.subtract(p2)
-    dist_sq = diff.multiply(diff).arrayReduce(ee.Reducer.sum(), [2])
-    dist = dist_sq.sqrt()
-    
-    # Rao's Q is the mean of all pairwise distances (weighted by 1/N^2)
-    raos_q = dist.arrayReduce(ee.Reducer.mean(), [0, 1]).arrayProject([0]).arrayFlatten([['raos_q']])
-    
-    return raos_q.reproject(crs=image.projection(), scale=scale)
-
-    # Get a single Rao's Q value for your ROI
-raos_q_image = compute_raos_q(s2_image, radius_pixels=3, scale=10)
-
-roi_raos_q = raos_q_image.reduceRegion(
-    reducer=ee.Reducer.mean(),
-    geometry=roi,
-    scale=10,
-    maxPixels=1e13
-).get('raos_q')
-
->>>
 
 
 Effective Mesh Size (MESH)
@@ -106,146 +62,6 @@ Effective Mesh Size (MESH)
 This function calculates MESH in square meters (or hectares if divided by 10000) for a binary target class (e.g., 1 = forest, 0 = non-forest) within a given ee.Geometry region.
 
 Important Caveat: connectedComponents requires a maxSize parameter (in pixels). Any single contiguous patch larger than max_patch_pixels will be masked out. For large, continuous landscapes (like intact forest blocks), increase max_patch_pixels (up to GEE's limit) or coarsen your working scale (e.g., from 10 m to 30 m).
-
-<<< python
-import ee
-
-def compute_effective_mesh_size(binary_mask, region, scale=10, max_patch_pixels=1024):
-    """
-    Computes Effective Mesh Size (MESH) in square meters for a binary mask (1 = target patch).
-    """
-    # Ensure non-target pixels are masked out
-    target = binary_mask.selfMask()
-    
-    # Label contiguous patches (8-connected)
-    patches = target.connectedComponents(
-        connectedness=ee.Kernel.plus(1),  # Use ee.Kernel.square(1) for 8-connectivity
-        maxSize=max_patch_pixels
-    ).select('labels')
-    
-    # Calculate area (m^2) per pixel and stack with patch labels
-    area_image = ee.Image.pixelArea().addBands(patches)
-    
-    # Sum pixel areas grouped by patch ID
-    patch_stats = area_image.reduceRegion(
-        reducer=ee.Reducer.sum().group(groupField=1, groupName='label'),
-        geometry=region,
-        scale=scale,
-        maxPixels=1e13
-    )
-    
-    # Extract list of patch dictionaries and compute sum(a_i^2)
-    groups = ee.List(patch_stats.get('groups'))
-    
-    def square_area(item):
-        area = ee.Number(ee.Dictionary(item).get('sum'))
-        return area.pow(2)
-        
-    sum_sq_areas = ee.Number(groups.map(square_area).reduce(ee.Reducer.sum()))
-    
-    # Total landscape area (A) in m^2
-    total_area = region.area(maxError=1)
-    
-    # MESH = sum(a_i^2) / A
-    mesh_m2 = sum_sq_areas.divide(total_area)
-    return mesh_m2
->>>
-
-
-Regional NDVI
-----------------
-<<< python
-import numpy as np
-import pandas as pd
-
-# ---------------- User settings ----------------
-CSV_PATH   = "100.08882919.190335_medianNDVI_2022.csv"
-NDVI_COL   = "Ndvi-composite-median"
-NIR_COL    = "NIR-composite-median"    # adjust to your export's column name
-RED_COL    = "Red-composite-median"    # adjust to your export's column name
-AREA_COL   = None                      # e.g. "area_m2" if you have per-pixel areas
-PIXEL_SIZE = 30.0                      # metres (Landsat); used if AREA_COL is None
-NDVI_MIN   = 0.25
-
-# Bins (lower inclusive, upper exclusive; last bin includes 1.0) -> exponent
-BINS = [(0.2, 0.4, 2.0),
-        (0.4, 0.6, 2.5),
-        (0.6, 1.0, 3.0)]
-
-# ---------------- Load ----------------
-df = pd.read_csv(CSV_PATH)
-
-missing = [c for c in (NDVI_COL, NIR_COL, RED_COL) if c not in df.columns]
-if missing:
-    raise ValueError(
-        f"Missing column(s): {missing}. Found: {list(df.columns)}. "
-        "NIR and Red must be exported alongside NDVI; they cannot be derived from NDVI alone."
-    )
-
-# ---------------- 1) Keep only NDVI > 0.25 ----------------
-df = df.dropna(subset=[NDVI_COL, NIR_COL, RED_COL])
-df = df[df[NDVI_COL] > NDVI_MIN]
-if df.empty:
-    raise ValueError("No pixels with NDVI > 0.25.")
-
-# ---------------- 2) Area weights (w_i sums to 1) ----------------
-area = df[AREA_COL].to_numpy(float) if AREA_COL else np.full(len(df), PIXEL_SIZE**2)
-w = area / area.sum()
-
-# ---------------- 3) Weighted mean bands, then regional NDVI ----------------
-nir_bar = np.sum(w * df[NIR_COL].to_numpy(float))
-red_bar = np.sum(w * df[RED_COL].to_numpy(float))
-ndvi_region = (nir_bar - red_bar) / (nir_bar + red_bar)
-
-# ---------------- 4) Find bin and apply fractal exponent ----------------
-def find_bin(v):
-    for i, (lo, hi, exp) in enumerate(BINS):
-        last = i == len(BINS) - 1
-        if lo <= v < hi or (last and v == hi):
-            return (lo, hi), exp
-    return None, None
-
-bin_range, exponent = find_bin(ndvi_region)
-
-# ---------------- 5) Report ----------------
-print(f"Pixels used (NDVI > {NDVI_MIN}): {len(df)}")
-print(f"Weighted mean NIR : {nir_bar:.5f}")
-print(f"Weighted mean Red : {red_bar:.5f}")
-print(f"Region NDVI       : {ndvi_region:.5f}")
-if exponent is None:
-    print("Region NDVI falls outside the defined bins (0.2-1.0); no exponent applied.")
-else:
-    print(f"Bin               : {bin_range[0]} to {bin_range[1]}  ->  exponent {exponent}")
-    print(f"Region NDVI^{exponent}   : {ndvi_region ** exponent:.5f}")
-
-
->>>
-
-
-
-Create NDVI bins
------------------
-<<< python 
-import numpy as np
-
-# Example flattened NDVI raster values (-1.0 to 1.0)
-ndvi_values = np.array([-0.45, 0.05, 0.12, 0.24, 0.38, 0.44, 0.61, 0.78, 0.85])
-
-# Option A: Custom Land-Cover Bins
-custom_bins = [-1.0, 0.0, 0.15, 0.30, 0.50, 0.70, 1.0]
-counts, bin_edges = np.histogram(ndvi_values, bins=custom_bins)
-
-# Option B: 20 Equal-Width Bins (0.1 step)
-equal_counts, equal_edges = np.histogram(ndvi_values, bins=20, range=(-1.0, 1.0))
-
-for i in range(len(counts)):
-    print(f"[{bin_edges[i]:.2f}, {bin_edges[i+1]:.2f}]: {counts[i]} pixels")
->>>
-
-
-
-
-
 
 
 
@@ -497,3 +313,23 @@ B7.4  Interpretation guide
   - Trends: compare 3-year moving averages, not single years, because
     weather dominates inter-annual variation in all greenness-based
     indicators.
+
+
+
+---------------------------------------------------------
+I wrote `region_ndvi_fractal.py` and ran it on your new CSV (278,378 pixels). Usage is `python3 region_ndvi_fractal.py path/to/UMA_S2_2022_04_B8B4_stats.csv`.
+
+The CSV has no NDVI column, so the script computes each pixel's NDVI from the same statistic's bands, for example `(B8_mean − B4_mean) / (B8_mean + B4_mean)`. It keeps pixels with NDVI > 0.25 and takes the area-weighted mean NIR and Red separately. Then it computes the region NDVI once from those two means, finds the bin, and applies the exponent. Pixels are all 10 m × 10 m, so the weights are equal. If you have per-pixel areas, put the column name in `AREA_COL`.
+
+| Statistic | Pixels used | Mean NIR | Mean Red | Region NDVI | Bin → exponent | NDVI^exp |
+|---|---|---|---|---|---|---|
+| mean | 273,480 | 0.24950 | 0.05947 | **0.61503** | 0.6–1.0 → 3.0 | **0.23264** |
+| min | 275,721 | 0.16726 | 0.02607 | 0.73034 | 0.6–1.0 → 3.0 | 0.38957 |
+| max | 264,705 | 0.34878 | 0.11054 | 0.51867 | 0.4–0.6 → 2.5 | 0.19374 |
+
+- **Use the mean row:** Min and max are taken per band across dates, so NIR and Red can come from different days at the same pixel. The mean row is the only one that describes a consistent average state. I kept min and max in the output because you exported them, and you can drop them via `STATS_TO_RUN`.
+- **Bin edge:** The mean-based region NDVI (0.615) is only 0.015 above the 0.6 bin edge. A slightly different mask or cloud filter could drop it into the 2.5 bin, so the exponent choice is sensitive here.
+- **Error in my v1_4 docstring:** I said the `x`/`y` columns are in metres, but they are pixel-grid indices (38539.5 here means 385,395 m in UTM). This doesn't affect the calculation above. To fix it, multiply the coordinates by `EXPORT_SCALE` in the export cell, and I can patch v1_4 if you want.
+
+
+You're welcome! Enjoy the rest of your Friday. If you want the `x`/`y` coordinate fix in v1_4, or an NDVI column added to the band-stats CSV, bring the script back and I'll patch it.

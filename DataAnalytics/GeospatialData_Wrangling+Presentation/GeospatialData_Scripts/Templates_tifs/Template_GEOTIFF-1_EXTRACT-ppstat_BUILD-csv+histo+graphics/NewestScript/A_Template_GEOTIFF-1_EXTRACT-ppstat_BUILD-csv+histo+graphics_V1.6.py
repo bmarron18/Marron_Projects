@@ -57,6 +57,62 @@ Outputs (saved to OUT_DIR = <tif folder>/GeospatialDisplays+Data):
   - <tif name>.csv                   x, y, ndvi table (valid pixels only)
 
 Cells are marked with "# %%" so they run individually in Spyder.
+
+---------------------------------------------------------------------------
+  QUICK START
+  ---------------------------------------------------------------------------
+  1. Packages (in the ai-apis venv):
+   <<< bash
+          cd ~/spyder-6/envs && source ./ai-apis/bin/activate
+
+          python3 -m pip install --upgrade pip &&
+          pip install --upgrade earthengine-api geemap google-cloud-storage &&
+          pip list &&
+          deactivate
+   >>>
+
+
+  2. Service Account credentials: set GOOGLE_APPLICATION_CREDENTIALS in
+     ~/.bashrc to the path of the Service-Account.json file.
+<<< bash
+      echo 'export GOOGLE_APPLICATION_CREDENTIALS="/path/to/key.json"' >> ~/.bashrc
+      subl ~/.bashrc
+      source ~/.bashrc
+>>>
+
+
+3. Run:  python3 this_script.py   (or run cell by cell in Spyder)
+
+  NB
+    * The Earth Engine Python API is stateless: ee.Initialize() stores the
+      credentials/project in memory; each .getInfo() or export is an
+      independent HTTPS request. Nothing needs to be closed at the end.
+    * The map (.html) is optional; set MAKE_MAP = False to skip it.
+    * The band-stats CSV is optional; set EXPORT_BAND_CSV = False to skip it.
+
+4. Generate Geospatial Analytics
+       Run "A_Template_Extract-NDVI-Data_Mult-GEOtif-Files_data+graphics+stats_V1.2.py"
+       (point it at the output folder created by this script)
+       
+5. Clean GCP bucket
+<<< bash
+        # list buckets
+    gcloud storage ls --project=agremotesensing
+    
+        # list files in a bucket
+    gcloud storage ls -l --recursive gs://ag-remote-bucket01/
+    
+        # delete file(s) from bucket
+    gcloud storage rm gs://ag-remote-bucket01/*.tif
+    gcloud storage rm gs://ag-remote-bucket01/*.csv
+    
+        # check
+    gcloud storage ls -l --recursive gs://ag-remote-bucket01/
+
+
+
+
+
 """
 
 # %% 
