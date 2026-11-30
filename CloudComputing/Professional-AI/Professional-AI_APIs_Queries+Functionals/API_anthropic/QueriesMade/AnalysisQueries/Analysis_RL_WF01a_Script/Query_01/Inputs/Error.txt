@@ -1,0 +1,209 @@
+
+IPython output:
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/Professional-AI/Professional-AI_APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01a/NewestScript/RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.2.py --wdir
+ROI centre: E 385526.4, N 2122245.4  (EPSG:32614)
+Scenes found (2022-01-01 to 2023-01-01, cloud < 60%): 60
+          date  n_tiles  tiles  scene_cloud_pct  roi_cover_pct  roi_clear_pct
+1   2022-01-01        1  14QLG              0.1            100           99.9
+2   2022-01-06        1  14QLG              0.8            100          100.0
+3   2022-01-11        1  14QLG             32.7            100           87.1
+4   2022-01-16        1  14QLG             20.6            100           16.2
+5   2022-01-21        1  14QLG             52.0            100           31.7
+6   2022-01-26        1  14QLG              3.3            100           98.0
+7   2022-01-31        1  14QLG             19.9            100           64.3
+8   2022-02-05        1  14QLG              9.6            100          100.0
+9   2022-02-10        1  14QLG             21.6            100           99.6
+10  2022-02-15        1  14QLG             22.5            100           98.8
+11  2022-02-20        1  14QLG             13.7            100           97.2
+12  2022-02-25        1  14QLG              7.9            100          100.0
+13  2022-03-02        1  14QLG              0.2            100          100.0
+14  2022-03-07        1  14QLG              5.4            100          100.0
+15  2022-03-12        1  14QLG              0.0            100          100.0
+16  2022-03-17        1  14QLG             22.7            100          100.0
+17  2022-03-22        1  14QLG             41.4            100           90.0
+18  2022-03-27        2  14QLG              0.6            100          100.0
+19  2022-04-01        1  14QLG              0.0            100          100.0
+20  2022-04-06        1  14QLG              0.1            100          100.0
+21  2022-04-11        1  14QLG             33.4            100           99.6
+22  2022-04-16        1  14QLG              3.5            100          100.0
+23  2022-04-21        1  14QLG              0.5            100          100.0
+24  2022-05-01        1  14QLG              1.9            100          100.0
+25  2022-05-06        1  14QLG             10.1            100          100.0
+26  2022-05-11        1  14QLG             27.4            100           98.8
+27  2022-05-16        1  14QLG              2.0            100          100.0
+28  2022-05-21        1  14QLG              1.9            100          100.0
+29  2022-05-26        1  14QLG              3.4            100          100.0
+30  2022-05-31        1  14QLG             17.1            100          100.0
+31  2022-06-10        1  14QLG             10.9            100          100.0
+32  2022-06-15        1  14QLG             56.0            100           67.5
+33  2022-06-20        1  14QLG             32.9            100           98.9
+34  2022-06-30        1  14QLG             33.7            100           61.1
+35  2022-07-10        1  14QLG             20.0            100           75.9
+36  2022-07-20        1  14QLG             22.0            100           94.7
+37  2022-07-25        1  14QLG             54.7            100           33.7
+38  2022-07-30        1  14QLG             38.2            100           98.6
+39  2022-08-04        1  14QLG             41.5            100           47.4
+40  2022-08-19        1  14QLG             45.1            100           43.7
+41  2022-08-24        1  14QLG             28.7            100           68.6
+42  2022-09-13        1  14QLG             44.4            100           52.3
+43  2022-09-23        1  14QLG             22.1            100           29.2
+44  2022-09-28        1  14QLG             44.8            100           68.4
+45  2022-10-03        1  14QLG             58.2            100           43.3
+46  2022-10-08        1  14QLG             35.0            100           77.7
+47  2022-10-13        1  14QLG              6.3            100          100.0
+48  2022-10-23        1  14QLG             41.0            100           88.1
+49  2022-10-28        1  14QLG             23.6            100           98.7
+50  2022-11-02        1  14QLG             20.6            100          100.0
+51  2022-11-12        1  14QLG              2.2            100          100.0
+52  2022-11-17        1  14QLG             10.5            100          100.0
+53  2022-11-22        1  14QLG             16.1            100          100.0
+54  2022-11-27        1  14QLG              8.5            100           99.0
+55  2022-12-02        1  14QLG              2.0            100          100.0
+56  2022-12-07        1  14QLG              0.2            100          100.0
+57  2022-12-17        1  14QLG              5.3            100          100.0
+58  2022-12-22        1  14QLG             12.4            100          100.0
+59  2022-12-27        1  14QLG             21.4            100           95.4
+
+Pick ONE date (a high roi_clear_pct is best).
+Enter a date (YYYY-MM-DD) or row number, or q to quit: 2
+
+Selected date: 2022-01-06
+         date  n_tiles  tiles  scene_cloud_pct  roi_cover_pct  roi_clear_pct
+2  2022-01-06        1  14QLG         0.764328            100          100.0
+Output folder: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06
+Tiles on this date: ['14QLG']
+RGB PNG saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_RGB.png
+Export started: UMA_S2_20220106_roistats  (task id GX27RCX7WTY4K2FANN2P6FMP)
+Export started: UMA_S2_20220106_pixels  (task id GITQYM4VJOVFEJLRS5CFM6W4)
+Export started: UMA_S2_20220106_ndvi  (task id H5ZKO2CGDRSEDQXWGSS3EAE7)
+Export started: UMA_S2_20220106_raoq  (task id U2VIIKPOOGI7BEP6RFLN3THJ)
+Export started: UMA_S2_20220106_mesh_patches  (task id A3BVEUNK3ZLZ3PXRTMGE5S3G)
+  [   1s] waiting on 5 export(s)...
+  [  17s] waiting on 5 export(s)...
+  [  33s] UMA_S2_20220106_roistats: COMPLETED
+  [  33s] UMA_S2_20220106_pixels: COMPLETED
+  [  34s] waiting on 3 export(s)...
+  [  50s] waiting on 3 export(s)...
+  [  65s] UMA_S2_20220106_ndvi: COMPLETED
+  [  66s] waiting on 2 export(s)...
+  [  81s] UMA_S2_20220106_mesh_patches: COMPLETED
+  [  81s] waiting on 1 export(s)...
+  [  97s] waiting on 1 export(s)...
+  [ 112s] waiting on 1 export(s)...
+  [ 128s] waiting on 1 export(s)...
+  [ 143s] waiting on 1 export(s)...
+  [ 158s] waiting on 1 export(s)...
+  [ 174s] UMA_S2_20220106_raoq: COMPLETED
+Downloaded UMA_S2_20220106_roistats.csv -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_roistats.csv
+Downloaded UMA_S2_20220106_pixels.csv -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_pixels.csv
+Downloaded UMA_S2_20220106_ndvi.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndvi.tif
+Downloaded UMA_S2_20220106_raoq.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_raoq.tif
+Downloaded UMA_S2_20220106_mesh_patches.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_mesh_patches.tif
+
+ROI statistics - UMA 2022-01-06
+  date                       2022-01-06
+  cloud_mask                 True
+  n_px_total                 278365
+  ndvi_threshold             0.25
+  n_px_ndvi_le_0p25          7678
+  n_px_ndvi_gt_0p25          270687
+  ratio_gt_0p25_to_total     0.9724175093851598
+  ndvi_unbiased              0.6784546439160438
+  raoq_roi                   0.28470108614468526
+  mesh_relative              0.9435577332891277
+  ndvi_mean_all              0.6805290960736479
+  ndvi_mean_gt_0p25          0.6947940015472805
+  n_px_raoq                  278345
+  raoq_radius_px             1
+  raoq_normalized            True
+  mesh_raw_m2                26277851.103527997
+  mesh_raw_ha                2627.7851103527996
+  n_patches                  13
+  area_total_m2              27849754.367362976
+  mesh_total_area            valid
+NDVI bias check (> 0.25): unbiased 0.67845 - mean-of-pixels 0.69479 = -0.01634  (-2.41 % of unbiased)
+Pixel CSV rows: 278,365  |  valid ROI pixels (roistats): 278,365
+/home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/Professional-AI/Professional-AI_APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01a/NewestScript/RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.2.py:876: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+  fig.tight_layout(rect=(0, 0.10, 1, 1))        # leave the bottom 10% free
+[20. 10.] 144.0 (2880, 1440)
+Free RAM: 3.5 GB
+---------------------------------------------------------------------------
+MemoryError                               Traceback (most recent call last)
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backend_bases.py:2289, in FigureCanvasBase.print_figure(self, filename, dpi, facecolor, edgecolor, orientation, format, bbox_inches, pad_inches, bbox_extra_artists, backend, **kwargs)
+   2285 try:
+   2286     # _get_renderer may change the figure dpi (as vector formats
+   2287     # force the figure dpi to 72), so we need to set it again here.
+   2288     with cbook._setattr_cm(self.figure, dpi=dpi):
+-> 2289         result = print_method(
+   2290             filename,
+   2291             facecolor=facecolor,
+   2292             edgecolor=edgecolor,
+   2293             orientation=orientation,
+   2294             bbox_inches_restore=_bbox_inches_restore,
+   2295             **kwargs)
+   2296 finally:
+   2297     if bbox_inches and restore_bbox:
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backend_bases.py:2146, in FigureCanvasBase._switch_canvas_and_return_print_method.<locals>.<lambda>(*args, **kwargs)
+   2142     optional_kws = {  # Passed by print_figure for other renderers.
+   2143         "dpi", "facecolor", "edgecolor", "orientation",
+   2144         "bbox_inches_restore"}
+   2145     skip = optional_kws - {*inspect.signature(meth).parameters}
+-> 2146     print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+   2147         *args, **{k: v for k, v in kwargs.items() if k not in skip}))
+   2148 else:  # Let third-parties do as they see fit.
+   2149     print_method = meth
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:537, in FigureCanvasAgg.print_png(self, filename_or_obj, metadata, pil_kwargs)
+    490 def print_png(self, filename_or_obj, *, metadata=None, pil_kwargs=None):
+    491     """
+    492     Write the figure to a PNG file.
+    493 
+   (...)    535         *metadata*, including the default 'Software' key.
+    536     """
+--> 537     self._print_pil(filename_or_obj, "png", pil_kwargs, metadata)
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:485, in FigureCanvasAgg._print_pil(self, filename_or_obj, fmt, pil_kwargs, metadata)
+    480 def _print_pil(self, filename_or_obj, fmt, pil_kwargs, metadata=None):
+    481     """
+    482     Draw the canvas, then save it using `.image.imsave` (to which
+    483     *pil_kwargs* and *metadata* are forwarded).
+    484     """
+--> 485     FigureCanvasAgg.draw(self)
+    486     mpl.image.imsave(
+    487         filename_or_obj, self.buffer_rgba(), format=fmt, origin="upper",
+    488         dpi=self.figure.dpi, metadata=metadata, pil_kwargs=pil_kwargs)
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:433, in FigureCanvasAgg.draw(self)
+    431 def draw(self):
+    432     # docstring inherited
+--> 433     self.renderer = self.get_renderer()
+    434     self.renderer.clear()
+    435     # Acquire a lock on the shared font cache.
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:448, in FigureCanvasAgg.get_renderer(self)
+    446 reuse_renderer = (self._lastKey == key)
+    447 if not reuse_renderer:
+--> 448     self.renderer = RendererAgg(w, h, self.figure.dpi)
+    449     self._lastKey = key
+    450 return self.renderer
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:71, in RendererAgg.__init__(self, width, height, dpi)
+     69 self.width = width
+     70 self.height = height
+---> 71 self._renderer = _RendererAgg(int(width), int(height), dpi)
+     72 self._filter_renderers = []
+     74 self._update_methods()
+
+MemoryError: std::bad_alloc
+<Figure size 2880x1440 with 2 Axes>
+Graphic saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndvi_classes+histogram.png
+  <= 0.25  (bare / excluded)       2.8%
+  0.25 - 0.40  (sparse veg)        5.7%
+  0.40 - 0.60  (moderate veg)     17.3%
+  0.60 - 0.80  (dense veg)        47.3%
+  > 0.80  (very dense veg)        26.9%
+Map saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_map.html
+All outputs in: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06
+Done.

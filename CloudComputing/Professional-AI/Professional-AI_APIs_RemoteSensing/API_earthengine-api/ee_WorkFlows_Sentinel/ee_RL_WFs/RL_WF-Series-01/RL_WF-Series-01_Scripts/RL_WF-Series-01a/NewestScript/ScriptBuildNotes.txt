@@ -1,0 +1,220 @@
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        29 Nov 2026
+Revised:        
+
+
+---------------------------------------------------
+rebuilt v1.3 with Analysis Query to claude-opus-5-5
+
+
+--------------------------------------------------
+all good except throwing an error creating the .png. NB the script pulls an older version of the .png
+
+IPython output:
+/home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/Professional-AI/Professional-AI_APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01a/NewestScript/RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.2.py:876: UserWarning: Tight layout not applied. The bottom and top margins cannot be made large enough to accommodate all Axes decorations.
+  fig.tight_layout(rect=(0, 0.10, 1, 1))        # leave the bottom 10% free
+[20. 10.] 144.0 (2880, 1440)
+Free RAM: 3.5 GB
+---------------------------------------------------------------------------
+MemoryError                               Traceback (most recent call last)
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backend_bases.py:2289, in FigureCanvasBase.print_figure(self, filename, dpi, facecolor, edgecolor, orientation, format, bbox_inches, pad_inches, bbox_extra_artists, backend, **kwargs)
+   2285 try:
+   2286     # _get_renderer may change the figure dpi (as vector formats
+   2287     # force the figure dpi to 72), so we need to set it again here.
+   2288     with cbook._setattr_cm(self.figure, dpi=dpi):
+-> 2289         result = print_method(
+   2290             filename,
+   2291             facecolor=facecolor,
+   2292             edgecolor=edgecolor,
+   2293             orientation=orientation,
+   2294             bbox_inches_restore=_bbox_inches_restore,
+   2295             **kwargs)
+   2296 finally:
+   2297     if bbox_inches and restore_bbox:
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backend_bases.py:2146, in FigureCanvasBase._switch_canvas_and_return_print_method.<locals>.<lambda>(*args, **kwargs)
+   2142     optional_kws = {  # Passed by print_figure for other renderers.
+   2143         "dpi", "facecolor", "edgecolor", "orientation",
+   2144         "bbox_inches_restore"}
+   2145     skip = optional_kws - {*inspect.signature(meth).parameters}
+-> 2146     print_method = functools.wraps(meth)(lambda *args, **kwargs: meth(
+   2147         *args, **{k: v for k, v in kwargs.items() if k not in skip}))
+   2148 else:  # Let third-parties do as they see fit.
+   2149     print_method = meth
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:537, in FigureCanvasAgg.print_png(self, filename_or_obj, metadata, pil_kwargs)
+    490 def print_png(self, filename_or_obj, *, metadata=None, pil_kwargs=None):
+    491     """
+    492     Write the figure to a PNG file.
+    493 
+   (...)    535         *metadata*, including the default 'Software' key.
+    536     """
+--> 537     self._print_pil(filename_or_obj, "png", pil_kwargs, metadata)
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:485, in FigureCanvasAgg._print_pil(self, filename_or_obj, fmt, pil_kwargs, metadata)
+    480 def _print_pil(self, filename_or_obj, fmt, pil_kwargs, metadata=None):
+    481     """
+    482     Draw the canvas, then save it using `.image.imsave` (to which
+    483     *pil_kwargs* and *metadata* are forwarded).
+    484     """
+--> 485     FigureCanvasAgg.draw(self)
+    486     mpl.image.imsave(
+    487         filename_or_obj, self.buffer_rgba(), format=fmt, origin="upper",
+    488         dpi=self.figure.dpi, metadata=metadata, pil_kwargs=pil_kwargs)
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:433, in FigureCanvasAgg.draw(self)
+    431 def draw(self):
+    432     # docstring inherited
+--> 433     self.renderer = self.get_renderer()
+    434     self.renderer.clear()
+    435     # Acquire a lock on the shared font cache.
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:448, in FigureCanvasAgg.get_renderer(self)
+    446 reuse_renderer = (self._lastKey == key)
+    447 if not reuse_renderer:
+--> 448     self.renderer = RendererAgg(w, h, self.figure.dpi)
+    449     self._lastKey = key
+    450 return self.renderer
+
+File ~/spyder-6/envs/ai-apis/lib/python3.12/site-packages/matplotlib/backends/backend_agg.py:71, in RendererAgg.__init__(self, width, height, dpi)
+     69 self.width = width
+     70 self.height = height
+---> 71 self._renderer = _RendererAgg(int(width), int(height), dpi)
+     72 self._filter_renderers = []
+     74 self._update_methods()
+
+MemoryError: std::bad_alloc
+<Figure size 2880x1440 with 2 Axes>
+Graphic saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndvi_classes+histogram.png
+  <= 0.25  (bare / excluded)       2.8%
+  0.25 - 0.40  (sparse veg)        5.7%
+  0.40 - 0.60  (moderate veg)     17.3%
+  0.60 - 0.80  (dense veg)        47.3%
+  > 0.80  (very dense veg)        26.9%
+Map saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_map.html
+All outputs in: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06
+Done.
+
+
+
+--------------------------------------------------
+Changes to
+RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.1.py ==> go to v2.0 after changes
+
+
+Yes, please build v1.2 that
+  * generates a MESH-patch GeoTIFF export
+
+  * adds a one-line check that prints the difference between `ndvi_unbiased` and `ndvi_mean_gt_0p25`, so you can see how large the bias is for your site.
+
+  * Changes the column sequence for output file, "UMA_S2_20220106_roistats.csv" as follows: G, T, H, I, A, B, C, D, E, F, J, K, Q, R, S, L, M, N, O, P
+
+  * The pixelated diagram "NDVI class - UMA 2022-01-06 (Sentinel-2, 10 m)" in the output file, "UMA_S2_20220106_ndvi_classes+histogram.png" should look like the pixelated diagram in "Figure01.png" showing concentric rings at 100, 500, 1000, and 2000 m from the center as well as a denser array of pixels. NB. "UMA_S2_20220106_ndvi_classes+histogram.png" and "Figure01.png" are the same ROI.
+
+I'll start by checking which files are in the workspace, since I need the script on disk and want to see whether the current PNG output is there too.
+
+The V1.2 edits compile and the column order checks out, so I'm marking the task done and sending you the script.
+
+V1.2 is built, but I only checked that it compiles. I have no Earth Engine access here, so none of it has run. The PNG change in particular is a best guess.
+
+**What changed**
+
+1. **MESH-patch GeoTIFF.** A new switch `EXPORT_MESH_TIF = True` writes `UMA_S2_20220106_mesh_patches.tif`, a 2-band file.
+   - Band 1 is `patch_id` (1 = largest patch).
+   - Band 2 is `patch_area_m2`, the area of the patch each pixel belongs to.
+   - Pixels outside any patch are 0. Squaring band 2 once per patch and dividing by the total area should reproduce your MESH numerator.
+   - It uses polygon vectorisation, which is heavier than the centroid version used for the statistics. If it fails with a memory error, raise `TILE_SCALE` to 16.
+2. **Bias check.** After the download, one line prints `ndvi_unbiased − ndvi_mean_gt_0p25` as an absolute difference and as a percentage of `ndvi_unbiased`. It prints "n/a" if no pixels are above 0.25.
+3. **Column order of `roistats.csv`.** Now G, T, H, I, A, B, C, D, E, F, J, K, Q, R, S, L, M, N, O, P, using the V1.1 column letters. The sequence is:
+   `date, cloud_mask, n_px_total, ndvi_threshold, n_px_ndvi_le_0p25, n_px_ndvi_gt_0p25, ratio_gt_0p25_to_total, ndvi_unbiased, raoq_roi, mesh_relative, ndvi_mean_all, ndvi_mean_gt_0p25, n_px_raoq, raoq_radius_px, raoq_normalized, mesh_raw_m2, mesh_raw_ha, n_patches, area_total_m2, mesh_total_area`.
+   The code had been reading the first three columns by position, so I switched it to named columns.
+4. **NDVI-class PNG.** The canvas is now larger (`FIG_SIZE` 20×10 in, `FIG_DPI` 250), and the map panel gets most of the width so each 10 m pixel is drawn several device pixels wide. The 100/500/1000/2000 m rings were already in V1.1 and are unchanged.
+
+**The PNG change may not fix the pixel density.** I only received Figure01, not your current `ndvi_classes+histogram.png`, so I can't tell why it looks sparser. Last turn I wrongly said Figure01 came from an older version of this script. It more likely came from your GEOTIFF-1 template, which reads the full raster, while V1.1 rebuilds the map from `pixels.csv`.
+
+If the sampled CSV has fewer rows than valid pixels, the map will have gaps that a bigger canvas won't close. V1.2 now prints the CSV row count next to `n_px_total` and warns if they differ by more than 1%. Please run it and send me that printed line and the new PNG. If the rows are short, the fix is to draw the map from `_ndvi.tif` instead.
+
+The class edges are still the V1.1 values (0.25, 0.40, 0.60, 0.80), so the legend won't match Figure01's "< 0.2 / 0.2–0.4" labels.
+
+Files are in /home/claude:
+- RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.2.py
+
+--------------------------------------------------
+Checks 
+RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.1.py
+
+Review the attached ee API script, "RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.1.py" and please answer the following queries:
+
+  * Is the script calculating a weighted average of pixel-level NDVI values (excluding pixels with ndvi<= 0.25) (See Formula01.png)? OR is the script calculating the physically true NDVI of the entire region (what a sensor would measure over the whole area at once excluding pixels with ndvi<= 0.25) as the ratio of the area-weighted average reflectances? (See Formula02.png)? The script should be calculating "Unbiased (true) ROI NDVI" as the ratio of the area-weighted average reflectances
+
+  * Does the script output file, "UMA_S2_20220106_ndvi.tif" provide the raw, per-pixel ndvi values for all pixels (ie, the same values as the "ndvi" column in the script output file, "UMA_S2_20220106_pixels.csv")?
+
+  * What exactly are the columns, "ndvi_unbiased", "ndvi_mean_all", and  "ndvi_mean_gt_0p25" in the script output file, "UMA_S2_20220106_roistats.csv" reporting?
+
+  * Can the script generate a GEOtif file that shows the patches determined by the MESH calculation?
+
+
+
+Now that Formula01 and Formula02 have come through, I can confirm the assumption I made last turn was right. Your descriptions matched the images, so my answers stand.
+
+**Formula01 (eq. 1)** is the weighted mean of per-pixel NDVI, Σ wᵢ·(NIRᵢ − Redᵢ)/(NIRᵢ + Redᵢ). In the script this is `ndvi_mean_gt_0p25`, the plain mean of the `ndvi` band over pixels with ndvi > 0.25.
+
+**Formula02 (eq. 2)** is the ratio of area-weighted mean reflectances, (Σ wᵢNIRᵢ − Σ wᵢRedᵢ)/(Σ wᵢNIRᵢ + Σ wᵢRedᵢ). In the script this is `ndvi_unbiased`, which is (B8̄ − B4̄)/(B8̄ + B4̄) over the same pixels.
+
+On the weights wᵢ: the script uses `ee.Reducer.mean().unweighted()` on a fixed 10 m UTM grid. Every pixel has the same area, so wᵢ = 1/N for all pixels. That is exactly the area-weighted case in eq. 2, so the script meets your requirement. The threshold mask (ndvi > 0.25) is applied to B8 and B4 before averaging, so numerator and denominator use identical pixels.
+
+**About your NDVI class map:** the PNG legend shows "< 0.2 / 0.2–0.4 / … / >= 0.8", but the V1.1 script defines classes at 0.25, 0.40, 0.60 and 0.80, with labels like "<= 0.25 (bare / excluded)". So this image was made with an older version (V1.0, or an earlier edit) that used 0.2 as the first edge. The class shares and any red/yellow boundary in this plot will not match V1.1's roistats counts, which split at 0.25. If you compare the two, regenerate the PNG with V1.1.
+
+Two other things I notice in the image:
+- The map's title reads "lat …, lon … 2022", while V1.1 titles it `NDVI classes - UMA <date>`. That is further evidence it came from an older version.
+- The thin white spot near (387100 E, 2124100 N) is probably a masked (cloud/defective) pixel group. That is expected given `APPLY_CLOUD_MASK = True`.
+
+I can apply the MESH-patch GeoTIFF export and bump the script to V1.2 if you'd like. I can also add a one-line check that prints the difference between `ndvi_unbiased` and `ndvi_mean_gt_0p25`, so you can see how large the bias is for your site.
+
+
+
+  
+
+
+
+
+
+---------------------------------------------------
+Initial Build
+
+Region-Level Workflow 01a:
+                * EXTRACT Sentinel2 EO data (B4(Red), B8(NIR)) for a specific, single DATE
+                * CALCULATE per-pixel ndvi (a ppstat), and per-pixel Rao's Q (a ppstat) across all pixels
+                * CALCULATE the Rao's Q value for the entire roi (a roistat), the raw effective mesh size (raw 
+                  MESH) for the entire roi (an roistat), the relative effective mesh size (relative MESH) for the entire roi (an roistat), and a modified, unbiased (true) ndvi for the entire roi (an roistat) that is modified because it excludes from the calculation those pixels that have a ppstat ndvi value =< 0.25,
+                * EXPORT a .png graphic that maps binned ppstat ndvi values to the roi and includes a 
+                  side-by-side histogram of the ppstat ndvi data 
+                * EXPORT a .csv file that contains columns x, y, B4, B8 , ndvi (ppstat), raoq (ppstat)
+                * EXPORT a .csv file that reports i) the count of pixels with ppstat ndvi values =< 0.25, ii)   
+                  the count of pixels with ppstat ndvi values > 0.25, iii) the ratio of the count of pixels with ppstat ndvi values > 0.25 to the total count of pixels, iv) the (modified) unbiased ndvi for the entire roi (an roistat), the Rao's Q value for the entire roi (an roistat), the MESH value for the entire roi (an roistat)
+                * EXPORT an interactive .html map
+
+
+
+
+-------------------------------------------------------
+Partial Build
+
+I wrote `region_ndvi_fractal.py` and ran it on your new CSV (278,378 pixels). Usage is `python3 region_ndvi_fractal.py path/to/UMA_S2_2022_04_B8B4_stats.csv`.
+
+The CSV has no NDVI column, so the script computes each pixel's NDVI from the same statistic's bands, for example `(B8_mean − B4_mean) / (B8_mean + B4_mean)`. It keeps pixels with NDVI > 0.25 and takes the area-weighted mean NIR and Red separately. Then it computes the region NDVI once from those two means, finds the bin, and applies the exponent. Pixels are all 10 m × 10 m, so the weights are equal. If you have per-pixel areas, put the column name in `AREA_COL`.
+
+| Statistic | Pixels used | Mean NIR | Mean Red | Region NDVI | Bin → exponent | NDVI^exp |
+|---|---|---|---|---|---|---|
+| mean | 273,480 | 0.24950 | 0.05947 | **0.61503** | 0.6–1.0 → 3.0 | **0.23264** |
+| min | 275,721 | 0.16726 | 0.02607 | 0.73034 | 0.6–1.0 → 3.0 | 0.38957 |
+| max | 264,705 | 0.34878 | 0.11054 | 0.51867 | 0.4–0.6 → 2.5 | 0.19374 |
+
+- **Use the mean row:** Min and max are taken per band across dates, so NIR and Red can come from different days at the same pixel. The mean row is the only one that describes a consistent average state. I kept min and max in the output because you exported them, and you can drop them via `STATS_TO_RUN`.
+- **Bin edge:** The mean-based region NDVI (0.615) is only 0.015 above the 0.6 bin edge. A slightly different mask or cloud filter could drop it into the 2.5 bin, so the exponent choice is sensitive here.
+- **Error in my v1_4 docstring:** I said the `x`/`y` columns are in metres, but they are pixel-grid indices (38539.5 here means 385,395 m in UTM). This doesn't affect the calculation above. To fix it, multiply the coordinates by `EXPORT_SCALE` in the export cell, and I can patch v1_4 if you want.
+
+
+You're welcome! Enjoy the rest of your Friday. If you want the `x`/`y` coordinate fix in v1_4, or an NDVI column added to the band-stats CSV, bring the script back and I'll patch it.

@@ -1,9 +1,0 @@
-[0] Config.pm:329> INFO - This is Biber 2.22
-[0] Config.pm:332> INFO - Logfile is 'Logic+Assumptions_WF-Series-01.blg'
-[56] biber:342> INFO - === Sat Nov 28, 2026, 12:51:59
-[68] Biber.pm:421> INFO - Reading 'Logic+Assumptions_WF-Series-01.bcf'
-[107] Biber.pm:1002> INFO - Found 0 citekeys in bib section 0
-[116] bbl.pm:676> INFO - Writing 'Logic+Assumptions_WF-Series-01.bbl' with encoding 'UTF-8'
-[116] bbl.pm:779> INFO - Output to Logic+Assumptions_WF-Series-01.bbl
-[116] Biber.pm:132> WARN - The file 'Logic+Assumptions_WF-Series-01.bcf' does not contain any citations!
-[116] Biber.pm:134> INFO - WARNINGS: 1

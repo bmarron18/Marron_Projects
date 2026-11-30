@@ -146,10 +146,10 @@ INPUT_FILES = [
  #    "Woods_Resilience.pdf",
 
     # ---- Plain text / source code -----------------------------------
-    "Partial_Response.txt",
-    "Analysis.txt",
-    "Script.txt",
-    "A_Template_AnalysisQuery_anthropic_v3.4.py",
+    "RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.2.py",
+    "UMA_S2_20220106_ndvi_classes+histogram.png",
+    "Error.txt",
+    "Concentric.png",
 
     # ---- Images -----------------------------------------------------
     # "Screenshot.png",
@@ -202,20 +202,17 @@ INPUT_FILES = [
 
     # User-level message
 usr_msg = (
-    "Review a) Partial_Response.txt (sample of a truncated run), b) Analysis.txt (analysis of what "
-    "went wrong), c) Script.txt (earlier attempt), d) A_Template_AnalysisQuery_anthropic_v3.4.py (format "
-    "template). Write a new script named `A_Template_DataTableQuery_anthropic_v2.0.py` for "
-    "`claude-opus-5-5` that turns given, partial, or sourced data (user to specify: files / URL / web "
-    "search) into an organized table. Requirements: (1) stream the API call; (2) the model emits one "
-    "JSON object per line for each chunk, and Python parses, de-duplicates, sorts and merges them, "
-    "tolerating a cut-off final line; (3) keep d)'s structure and fold in c)'s parse/sort/write logic, "
-    "fixing c)'s bugs; (4) write three files: `.md` table, `.csv` table, and `.txt` commentary covering "
-    "data sufficiency, completeness, accuracy, table construction, legend and flags. Data source, "
-    "columns, key column, sort order and overwrite/ append are all per-run settings, editable in SECTION "
-    "1 and overridable by CLI flags. When left blank, columns are inferred from the first chunk, "
-    "de-duplication uses the whole row, and order is the arrival order. Constraints: stdlib plus "
-    "`anthropic` only; save partial output if interrupted; [overwrite/append]; keep the v3.4 header and "
-    "docstring style."
+    "Please review the following attached files: i) "
+    "RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.2.py ii) "
+    "UMA_S2_20220106_ndvi_classes+histogram.png iii) Error.txt iv) Concentric.png The .py script "
+    "functions perfectly EXCEPT when trying to build the graphic in attached document ii) The script "
+    "delivers an older version of the graphic and throws the errors listed in attached document iii) The "
+    "histogram portion of attached document ii) as well as the legends and data summary box are fine. "
+    "But the pixelated graphic of ndvi values on the left is missing the concentric rings (as shown in "
+    "attached document iv) as well being scaled incorrectly: the pixelated graphic of ndvi values on the "
+    "left of attached document ii) should look virtually identical to the attached doc iv) because it is "
+    "the same ROI but a different satellite EO data pull date. Please evaluate the error and provide a "
+    "modified script that fixes the problem. Thank you!"
 )
 
     # System-level message, Optional (None = no system prompt)

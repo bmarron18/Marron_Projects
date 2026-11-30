@@ -1,2 +1,0 @@
-n_px_ndvi_le_0p25,n_px_ndvi_gt_0p25,ratio_gt_0p25_to_total,ndvi_unbiased,raoq_roi,mesh_relative,date,n_px_total,ndvi_threshold,ndvi_mean_all,ndvi_mean_gt_0p25,mesh_raw_m2,mesh_raw_ha,n_patches,area_total_m2,mesh_total_area,n_px_raoq,raoq_radius_px,raoq_normalized,cloud_mask
-7678,270687,0.9724175093851598,0.6784546439160438,0.28470108614468514,0.9435577332886106,2022-01-06,278365,0.25,0.6805290960736481,0.6947940015472805,2.6277851103520792E7,2627.7851103520793,13,2.7849754367370605E7,valid,278345,1,True,True

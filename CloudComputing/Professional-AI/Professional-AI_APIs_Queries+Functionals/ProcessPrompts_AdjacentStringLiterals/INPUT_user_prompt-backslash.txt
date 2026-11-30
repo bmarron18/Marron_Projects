@@ -1,20 +1,12 @@
-Please review the attached files i) A_Template_GEOTIFF-1_EXTRACT-ppstat_BUILD-csv+histo+graphics_V1.6.py, \
-ii) A_Template_PULL-sentinel2_DATE-timestack_CALC-ppstats-raw-eodata_BUILD-csvs_geotifs-maps_v1_4.py \
-iii) -100.088829,19.190335_medianNDVI_2022_map.png, iv) UMA_S2_2022_04_RGB.png, and v) Python-snippets.txt. \
-You will reference these to construct a new Python script for queries and computations directed to the Google Earth Engine API. \
+Please review the following attached files: \
+i) RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_V1.2.py \
+ii) UMA_S2_20220106_ndvi_classes+histogram.png \
+iii) Error.txt \
+iv) Concentric.png \
 
-The new GEE Python script must do the following \
-* SEARCH the Sentinel-2 EO database for a listing of dates available for a specific roi for a given data range \
-* PAUSE the script to allow the user to select and then enter a single DATE \
-* EXTRACT the following Sentinel-2 EO data bands for the user-specified single DATE: B2, B3, B4, B5, B6, B7, B8, and B8A \
-* CALCULATE the per-pixel ndvi (a per-pixel statistic or ppstat), and the per-pixel Rao's Q (a ppstat) across all pixels \
-* CALCULATE the i) Rao's Q value for the entire roi (a Region of Interest statistic or roistat), ii) the RAW effective mesh size (raw MESH) for the entire roi (an roistat), iii) the RELATIVE effective mesh size (relative MESH) for the entire roi (an roistat), and a modified, unbiased (true) ndvi for the entire roi (an roistat) that is modified because it excludes from the calculation those pixels that have a ppstat ndvi value =< 0.25 \
-* EXPORT a .png graphic that maps binned ppstat ndvi values to the ROI and includes a side-by-side histogram of the ppstat ndvi data (see attachments) \
-* EXPORT an RGB .png of the ROI (see attachments) \
-* EXPORT a .csv file that contains columns x, y, B2, B3, B4, B5, B6, B7, B8, B8A, ndvi (ppstat), raoq (ppstat) \
-* EXPORT a .csv file that reports i) the count of pixels with ppstat ndvi values =< 0.25, ii) the count of pixels with ppstat ndvi values > 0.25, iii) the ratio of the count of pixels with ppstat ndvi values > 0.25 to the total count of pixels, iv) the (modified) unbiased ndvi for the entire roi, v) the Rao's Q value for the entire roi (an roistat), vi) the RELATIVE MESH value for the entire roi \
-* EXPORT an interactive .html map of the ROI\
-When building the new script i) keep the modular configuration of the two reference scripts (ie, break the script into blocks separated by the Spyder delimiter, "# %% "), \
-ii) place configuration variables and settings to the greatest extent possible at the beginning of the script \
-iii) be sure to include the shebang and "Quick Start" sections \
-iv) use server-side computations to the greatest extent possible. Thank you!
+The .py script functions perfectly EXCEPT when trying to build the graphic in attached document ii) \
+The script delivers an older version of the graphic and throws the errors listed in attached document iii) \
+The histogram portion of attached document ii) as well as the legends and data summary box are fine. \
+But the pixelated graphic of ndvi values on the left is missing the concentric rings (as shown in attached document iv) \
+as well being scaled incorrectly: the pixelated graphic of ndvi values on the left of attached document ii) should look virtually identical to the attached doc iv) because it is the same ROI but a different satellite EO data pull date. \
+Please evaluate the error and provide a modified script that fixes the problem. Thank you!
