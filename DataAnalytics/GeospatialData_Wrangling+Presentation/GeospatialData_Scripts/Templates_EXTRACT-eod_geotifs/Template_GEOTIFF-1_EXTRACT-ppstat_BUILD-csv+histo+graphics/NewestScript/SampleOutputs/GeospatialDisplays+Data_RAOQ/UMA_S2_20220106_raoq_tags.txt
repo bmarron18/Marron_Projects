@@ -1,0 +1,43 @@
+===================================
+TIFF FILE: UMA_S2_20220106_raoq.tif
+Path: /home/bruce-vdb/Desktop/UMA_S2_20220106_raoq.tif
+Pages: 1
+===================================
+
+--- Page 0 ---
+shape: (599, 598), dtype: float32, compression: LZW
+min: 0.009941119700670242, max: 1.1607857942581177, mean: 0.2846
+ImageWidth: 598
+ImageLength: 599
+BitsPerSample: 32
+Compression: 5
+PhotometricInterpretation: 1
+SamplesPerPixel: 1
+PlanarConfiguration: 1
+Predictor: 1
+TileWidth: 256
+TileLength: 256
+TileOffsets: (768, 211817, 477812, 520490, 790936, 1084515, 1161726, 1203696, 1277349)
+TileByteCounts: (211049, 265995, 42678, 270446, 293579, 77211, 41970, 73653, 1637)
+SampleFormat: 3
+ModelPixelScaleTag: (10.0, 10.0, 0.0)
+ModelTiepointTag: (0.0, 0.0, 0.0, 382540.0, 2125240.0, 0.0)
+GeoKeyDirectoryTag: (1, 1, 0, 7, 1024, 0, 1, 1, 1025, 0, 1, 1, 1026, 34737, 22, 0, 2049, 34737, 7, 22, 2054, 0, 1, 9102, 3072, 0, 1, 32614, 3076, 0, 1, 9001)
+GeoAsciiParamsTag: WGS 84 / UTM zone 14N|WGS 84|
+GDAL_METADATA: <GDALMetadata>
+  <Item name="DESCRIPTION" sample="0" role="description">raoq</Item>
+</GDALMetadata>
+
+--- GeoTIFF metadata ---
+KeyDirectoryVersion: 1
+KeyRevision: 1
+KeyRevisionMinor: 0
+GTModelTypeGeoKey: 1
+GTRasterTypeGeoKey: 1
+GTCitationGeoKey: WGS 84 / UTM zone 14N
+GeogCitationGeoKey: WGS 84
+GeogAngularUnitsGeoKey: 9102
+ProjectedCSTypeGeoKey: 32614
+ProjLinearUnitsGeoKey: 9001
+ModelPixelScale: [10.0, 10.0, 0.0]
+ModelTiepoint: [0.0, 0.0, 0.0, 382540.0, 2125240.0, 0.0]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Created : 28 Nov 2026
+Ceated : 28 Nov 2026
 Authors : bruce-vdb, claude
 
 -----------------------------------------------------------------------------
@@ -62,6 +62,21 @@ Method notes
     centre is in the ROI, so counts, ratio and MESH use the same pixel set.
   * Rao's Q in the ROI is the mean of the moving-window Rao's Q. A Rao's Q
     over ALL pixel pairs in the ROI (~280,000^2 pairs) cannot be computed in GEE.
+    
+  NB
+    * The script PAUSES after the date search and waits for keyboard input
+      (in Spyder: type in the IPython console). For unattended runs set
+      SELECTED_DATE = "YYYY-MM-DD" in the configuration.
+    * The Earth Engine Python API is stateless: ee.Initialize() stores the
+      credentials/project in memory; each .getInfo() or export is an
+      independent HTTPS request. Nothing needs to be closed at the end.
+    * The map (.html) is optional; set MAKE_MAP = False to skip it.
+    * The GeoTIFFs are optional; set EXPORT_GEOTIFFS = False to skip them
+      (<prefix>_ndvi.tif can be fed straight into the GEOTIFF-1 template).
+    * Rao's Q is memory hungry (N^2 pairs per pixel). Keep RAOQ_RADIUS_PX at
+      1 (3x3) or 2 (5x5). If an export fails with "User memory limit
+      exceeded", raise TILE_SCALE (8 -> 16) or lower the radius.
+
 
 ## Choices you may want to revisit
 
@@ -90,12 +105,11 @@ Set `RGB_APPLY_CLOUD_MASK = True` to mask them.
           cd ~/spyder-6/envs && source ./ai-apis/bin/activate
 
           python3 -m pip install --upgrade pip &&
-          pip install --upgrade earthengine-api geemap google-cloud-storage \
-                                numpy pandas matplotlib &&
+          pip install --upgrade earthengine-api geemap google-cloud-storage numpy pandas matplotlib &&
           pip list &&
           deactivate
    >>>
-
+   NB. Restart Spyder kernel after new package updates
 
   2. Service Account credentials: set GOOGLE_APPLICATION_CREDENTIALS in
      ~/.bashrc to the path of the Service-Account.json file.
@@ -108,19 +122,6 @@ Set `RGB_APPLY_CLOUD_MASK = True` to mask them.
 
 3. Run:  python3 this_script.py   (or run cell by cell in Spyder)
 
-  NB
-    * The script PAUSES after the date search and waits for keyboard input
-      (in Spyder: type in the IPython console). For unattended runs set
-      SELECTED_DATE = "YYYY-MM-DD" in the configuration.
-    * The Earth Engine Python API is stateless: ee.Initialize() stores the
-      credentials/project in memory; each .getInfo() or export is an
-      independent HTTPS request. Nothing needs to be closed at the end.
-    * The map (.html) is optional; set MAKE_MAP = False to skip it.
-    * The GeoTIFFs are optional; set EXPORT_GEOTIFFS = False to skip them
-      (<prefix>_ndvi.tif can be fed straight into the GEOTIFF-1 template).
-    * Rao's Q is memory hungry (N^2 pairs per pixel). Keep RAOQ_RADIUS_PX at
-      1 (3x3) or 2 (5x5). If an export fails with "User memory limit
-      exceeded", raise TILE_SCALE (8 -> 16) or lower the radius.
 
 4. Clean GCP bucket
 <<< bash
@@ -140,6 +141,7 @@ Set `RGB_APPLY_CLOUD_MASK = True` to mask them.
 
 """
 # %%
+import psutil
 import json
 import os
 import sys
@@ -769,7 +771,8 @@ if PIXELS_CSV.is_file():
         axis.set_xlim(xlim)
         axis.set_ylim(ylim)
 
-    fig, ax = plt.subplots(1, 2, figsize=(15, 6.5), gridspec_kw={"width_ratios": [1.1, 1]})
+    plt.close("all")
+    fig, ax = plt.subplots(1, 2, figsize=(15, 7.5), gridspec_kw={"width_ratios": [1.1, 1]})
 
     # --- left: binned map
     ax[0].imshow(cls_grid, cmap=cmap_cls, norm=norm_cls, extent=extent,
@@ -807,11 +810,16 @@ if PIXELS_CSV.is_file():
         f"MESH raw: {rs('mesh_raw_ha', '{:,.1f}')} ha   |   "
         f"MESH relative: {rs('mesh_relative')}"
     )
-    fig.text(0.5, -0.04, stats_txt, ha="center", va="top", fontsize=9,
-             bbox=dict(facecolor="white", edgecolor="grey", pad=6))
-
-    fig.tight_layout()
-    fig.savefig(PLOT_PNG, dpi=200, bbox_inches="tight")   # save before show()
+        
+    fig.tight_layout(rect=(0, 0.10, 1, 1))        # leave the bottom 10% free
+    fig.text(0.5, 0.02, stats_txt, ha="center", va="bottom", fontsize=9,
+         bbox=dict(facecolor="white", edgecolor="grey", pad=6))
+    print(fig.get_size_inches(), fig.dpi, fig.canvas.get_width_height())
+    print(f"Free RAM: {psutil.virtual_memory().available / 1e9:.1f} GB")
+    fig.savefig(PLOT_PNG, dpi=200)                # no bbox_inches="tight"
+    
+    
+    
     plt.show()
     print("Graphic saved:", PLOT_PNG)
 

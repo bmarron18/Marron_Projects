@@ -5,17 +5,83 @@ Created:        19 Nov 2026
 Revised:        
 
 
-######
-TO DO:
-#######
-- **Nodata masking:** the script gets the nodata value with `getattr(tif.pages[0], "nodata", None)`. I wasn't certain how `tifffile` behaves when a file defines no nodata value. Compare the min/max in the tags .txt with the stats printed in Cell 6 to confirm masking behaves as you expect.
+-----------------------------------------------
+V1.9 is ready. I tested the class logic on synthetic data but haven't run the full script on your GeoTIFF.
+
+- **Per-PPSTAT schemes:** the old `EDGES`, `LABELS` and `COLORS` are replaced by a `CLASS_SCHEMES` dictionary with one entry per PPSTAT. The names are matched case-insensitively. The script still sets `EDGES`, `LABELS` and `COLORS` after loading the file, so the plotting cells are unchanged.
+- **NDVI:** it keeps your fixed vegetation classes, the `RdYlGn` colormap and green histogram bars.
+- **Anything else, such as `PPSTAT = "RaoQ"`:** it uses `DEFAULT_SCHEME`. That gives five quantile classes of this scene's valid pixels, each holding about 20% of them. The labels show the numeric range with a heterogeneity name, for example `0.092 - 0.342  (very high)`. The colormap is viridis, and the histogram bars are steel blue.
+- **Fixed breaks for Rao's Q:** if you want the same scale across dates, uncomment the `"RaoQ"` example in `CLASS_SCHEMES` and set the edges from your own data. The edges in that example are placeholders.
+- **Histogram bins:** `HIST_BINS = 60` is one shared setting.
+- **Console print:** the run prints which scheme was used, so you can see whether the default was applied.
+
+- **Quantile breaks:** they change with every scene, so two dates' class maps aren't directly comparable. Use fixed breaks for comparisons.
+- **Continuous map scale:** `VMIN_FIXED` and `VMAX_FIXED` are NDVI-scale values. They only apply if you turn `AUTO_SCALE` off, so leave it on for Rao's Q.
+
+If you'd like the same per-statistic classes in the Earth Engine workflow script, which currently has NDVI-only classes and labels, I can add them there too.
+
+
+-----------------------------------------------
+No. The class breaks should differ between the two statistics. The 60-bin histogram setting is a separate matter and can stay the same.
+
+**Class breaks and labels**
+- **NDVI:** the breaks (0.2 / 0.4 / 0.6 / 0.8) and labels ("bare", "sparse veg", "dense veg") are ecological categories on a bounded scale of about -1 to 1.
+- **Rao's Q:** the number has no vegetation meaning. In your workflow the bands are rescaled to 0-1 and the value is a mean pairwise spectral distance in a 3×3 window. It is bounded only loosely, and typical values for one scene are probably a small fraction of 1. Your 0.2-0.8 breaks would likely put almost every pixel in the first class or two. I haven't seen your Rao's Q values, so check the actual range first.
+- **Colours:** the red-to-green ramp suggests "bad to good", which doesn't fit a heterogeneity measure. A sequential palette such as viridis reads better.
+
+**What to use for Rao's Q**
+- **Within one scene:** use quantile breaks, for example 20/40/60/80th percentiles, so each class holds about the same number of pixels. Label the classes "very low" to "very high" heterogeneity.
+- **Comparing dates or sites:** use fixed breaks chosen from a few scenes. Be careful here, because your script rescales each band using that scene's own 2nd and 98th percentiles (`RAOQ_NORMALIZE`). Rao's Q values are therefore only roughly comparable between dates. If cross-date comparison matters, consider fixing the normalization limits across dates.
+
+**Histogram bins**
+The `bins=60` setting is just resolution, so keeping it is fine. The x-range will adapt to the data.
+
+**Code change:** I can make `EDGES`, `LABELS`, `COLORS` and the colormap depend on `PPSTAT`, using a small dictionary with one entry for NDVI and an automatic quantile option for anything else. I can also drop the NDVI-specific "excluded" class and the 0.25 threshold line when `PPSTAT` isn't NDVI. Want me to put that in as V1.9?
+
+
+
+------------------------------------------------
+I've made that change in V1.8. The script parses, but I haven't run it on your GeoTIFF. The folder line is now:
+
+```python
+# Outputs go in a sub-folder next to the .tif (i.e. inside the .tif's folder)
+# The folder name carries the PPSTAT tag: GeospatialDisplays+Data_NDVI
+OUT_DIR = TIF_PATH.parent / f"GeospatialDisplays+Data_{PPSTAT.replace(' ', '-')}"
+```
+
+With `PPSTAT = "NDVI"` the outputs go to `GeospatialDisplays+Data_NDVI`, and with `PPSTAT = "RaoQ"` they go to `GeospatialDisplays+Data_RaoQ`. A space in the name becomes `-`. This works because `PPSTAT` is defined above that line in the parameters cell. If you move the two blocks around, keep `PPSTAT` first.
+
+Your existing `GeospatialDisplays+Data` folder from earlier runs won't be touched, and new runs write to the tagged folder. The next-step script mentioned in the docstring ("Extract-NDVI-Data_Mult-GEOtif-Files...") points at this output folder, so you'll need to give it the new folder name. I haven't seen that script, so I can't say whether it expects the old name.
 
 
 
 
-#############
-Script Build
-###############
+
+---------------------------------------------
+I'll write the changes into a V1.7 copy of your template and send it back.
+
+I've updated your template to V1.7. I checked that it parses, but I haven't run it on your GeoTIFF.
+
+The parameter block now looks like this:
+
+```python
+PPSTAT = "NDVI"        # name of the plotted per-pixel statistic (e.g. "NDVI", "RaoQ")
+SITE_NAME = "LatLon"   # "LatLon" = ROI centre coordinates; or any text, e.g. "UMA"
+YEAR = "2022"
+LATLON_DECIMALS = 5
+CENTER_LON_LAT = None  # optional exact ROI centre, e.g. [-100.088829, 19.190335]
+```
+
+- **Titles:** with `SITE_NAME = "LatLon"` the titles read `NDVI - lat 19.19034, lon -100.08883 2022` and `NDVI classes - lat ..., lon ... 2022`. Any other text, such as `"UMA"`, is used as typed.
+- **PNG names:** they become `<tif stem>_<PPSTAT>_<site>_map.png` and `..._classes.png`. Set `PNG_NAME_WITH_SITE = False` to get the old names back.
+- **PPSTAT:** it also sets the colourbar label, histogram title and axis, legend title, summary print and the CSV value column.
+- **Where the lat/lon comes from:** the script reads the EPSG code from the GeoTIFF (falling back to 32614) and converts the ring centre with `pyproj`. By default that centre is the raster's geometric centre, which can sit up to a pixel from your true ROI point. Set `CENTER_LON_LAT = [-100.088829, 19.190335]` to use the exact ROI point.
+- **Moved code:** the titles are now built in the "LOAD" cell, because they need the coordinates and so can't be set in the parameters cell as before. You can still override them with `MAP_TITLE_OVERRIDE` and `CLASS_TITLE_OVERRIDE`.
+
+- **CSV column:** it is `<ppstat lowercase>-in-tif`, so `NDVI` still gives `ndvi-in-tif` and your downstream multi-file script should keep working.
+- **Class breaks:** `EDGES` and `LABELS` are still tuned for NDVI. If you set `PPSTAT = "RaoQ"`, retune them or the classes will be meaningless.
+
+If you want this applied to the Earth Engine workflow script too, so its PNG is named by lat/lon as well, I can do that next.
 
 -------------
 me:

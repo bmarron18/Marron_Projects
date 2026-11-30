@@ -1,0 +1,178 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+% Approximate viridis colours used by the default quantile scheme in the script
+\definecolor{rqA}{HTML}{481769}
+\definecolor{rqB}{HTML}{38598C}
+\definecolor{rqC}{HTML}{21918C}
+\definecolor{rqD}{HTML}{5AC864}
+\definecolor{rqE}{HTML}{F8E621}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+\title{Rao's~Q quantile classes and what they can look like on the ground}
+\author{Companion note to the GEOTIFF-1 template (V1.9)}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\section{What the classes are}
+
+In the Earth Engine workflow, Rao's~Q is computed for each 10\,m pixel from its
+$3\times3$ neighbourhood (a $30\times30$\,m window, $N=9$ pixels) using the
+eight Sentinel-2 bands B2--B8A, each rescaled to 0--1:
+\begin{equation}
+  Q \;=\; \frac{1}{N^{2}} \sum_{i=1}^{N}\sum_{j=1}^{N} d_{ij},
+  \qquad
+  d_{ij} = \sqrt{\sum_{b}\bigl(x_{ib}-x_{jb}\bigr)^{2}} ,
+\end{equation}
+where $d_{ij}$ is the spectral (Euclidean) distance between pixels $i$ and $j$
+in the window. $Q$ is large when the window contains spectrally different
+surfaces and small when all nine pixels look alike.
+
+The default scheme in V1.9 splits the valid pixels of one scene at the
+20th, 40th, 60th and 80th percentiles. Each class therefore holds about
+20\,\% of the pixels \emph{by construction}. The class names describe rank
+within the scene, not an absolute amount of heterogeneity.
+
+\section{Class table}
+
+The examples below are \emph{expected tendencies} for a $30$\,m window on
+10\,m Sentinel-2 data. They are not measured results from your scene.
+Section~\ref{sec:check} gives a worksheet for recording what you actually find in each class.
+
+\begin{table}[!t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}c c c l Y Y@{}}
+\toprule
+ & \textbf{Percentile} & \textbf{Share} & \textbf{Label} &
+ \textbf{Typical on-the-ground examples} &
+ \textbf{Why $Q$ falls in this class} \\
+\midrule
+\cellcolor{rqA} & 0--20 & $\approx 20\,\%$ & Very low &
+ Interior of a closed-canopy forest stand; large uniform crop or pasture
+ field; uniform fallow or bare-soil field; open water far from shore. &
+ All nine pixels are nearly the same colour and brightness, so every
+ $d_{ij}$ is small. \\
+
+\cellcolor{rqB} & 20--40 & $\approx 20\,\%$ & Low &
+ Mature plantation or orchard with a regular canopy; dense secondary forest
+ with small canopy gaps; pasture with mild patchiness; crop at an even growth
+ stage. &
+ Mostly one cover type, with weak texture from crown shadow or small
+ brightness differences. \\
+
+\cellcolor{rqC} & 40--60 & $\approx 20\,\%$ & Moderate &
+ Open woodland or tree--grass mix; widely spaced trees or rows with some
+ visible soil; field with partial crop cover; gradual transition between two
+ similar covers. &
+ Two related surfaces share the window (for example green canopy and
+ grass), so some pairs differ but not strongly. \\
+
+\cellcolor{rqD} & 60--80 & $\approx 20\,\%$ & High &
+ Forest--field boundary; boundary between fields with different crops or
+ stages; track or road corridor through vegetation; riparian strip; scattered
+ houses with gardens. &
+ The window straddles an edge between two clearly different covers, so a large
+ share of the pairs are dissimilar. \\
+
+\cellcolor{rqE} & 80--100 & $\approx 20\,\%$ & Very high &
+ Shoreline (water against land); village or town fabric mixing roofs, paving
+ and trees; bare soil or clearing next to dense vegetation; quarry, landslide
+ or burn-scar edge; sparse tree crowns over bright soil. &
+ Strong contrast between the most different surfaces in the scene
+ (for example water vs.\ vegetation, or roof vs.\ canopy) inside a single
+ window. \\
+\bottomrule
+\end{tabularx}
+\caption{Quantile classes of Rao's~Q and the surfaces that tend to fall in each.
+The colour swatches approximate the viridis colours the script draws.}
+\end{table}
+
+\section{How to read the classes}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.2em]
+  \item \textbf{Relative, not absolute.} In a very uniform landscape the
+        ``very high'' class may still contain only mild contrast. In a patchy
+        mosaic, ``very low'' may already hold moderate variation. Class shares
+        are always about 20\,\% each, so they say nothing about how
+        heterogeneous the landscape is overall.
+  \item \textbf{Use the numbers.} The legend prints the actual value range
+        of every class. Those four break values ($Q_{20}$, $Q_{40}$, $Q_{60}$,
+        $Q_{80}$) carry the real information, and they change from scene to
+        scene.
+  \item \textbf{Edges dominate.} A window with two very different surfaces
+        scores higher than a window with several similar greens. High and
+        very high classes therefore trace boundaries between covers rather than
+        ``diversity'' in the ecological sense.
+  \item \textbf{Scale.} A $3\times3$ window at 10\,m looks at 30\,m. Individual
+        tree crowns (roughly 5--15\,m) contribute to $Q$, so ``very low''
+        inside forest needs an unusually even canopy. A $5\times5$ window
+        ($50$\,m) smooths this and captures more spatial context.
+  \item \textbf{Comparing dates or sites.} Quantile breaks are recomputed for
+        every scene, and the band rescaling also uses that scene's own 2nd and
+        98th percentiles. For comparisons use fixed breaks (a \texttt{mode="fixed"}
+        entry in \texttt{CLASS\_SCHEMES}) and keep the normalisation consistent.
+\end{itemize}
+
+\section{Things that look like heterogeneity but are not}
+
+These can push pixels into the high classes without any change on the ground:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.2em]
+  \item Residual cloud edges, thin cirrus and cloud-shadow boundaries that the
+        SCL mask did not remove.
+  \item Seams where tiles of the same date are mosaicked.
+  \item The 20\,m bands (B5, B6, B7, B8A) resampled to 10\,m by nearest
+        neighbour, which creates $2\times2$ blocks and artificial small steps.
+  \item Pixels next to masked areas: windows that contain a masked pixel are
+        removed, so class shares are computed on the remaining valid pixels
+        only.
+\end{itemize}
+
+\section{Checking the classes against your site}\label{sec:check}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em]
+  \item Open the RGB PNG and the interactive map, and compare the Rao's~Q
+        layer with the true-colour image.
+  \item Pick about ten pixels in each class, spread across the ROI.
+  \item Identify the land cover at each pixel from the RGB image, very
+        high-resolution imagery or a field visit.
+  \item Record what you find below and compare it with Table~1.
+\end{enumerate}
+
+\begin{table}[!t]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l c c Y@{}}
+\toprule
+\textbf{Class} & \textbf{Lower break} & \textbf{Upper break} &
+\textbf{Observed land covers in my scene} \\
+\midrule
+Very low  & \rule{2.2cm}{0.4pt} & \rule{2.2cm}{0.4pt} & \\[1.2em]
+Low       & \rule{2.2cm}{0.4pt} & \rule{2.2cm}{0.4pt} & \\[1.2em]
+Moderate  & \rule{2.2cm}{0.4pt} & \rule{2.2cm}{0.4pt} & \\[1.2em]
+High      & \rule{2.2cm}{0.4pt} & \rule{2.2cm}{0.4pt} & \\[1.2em]
+Very high & \rule{2.2cm}{0.4pt} & \rule{2.2cm}{0.4pt} & \\[1.2em]
+\bottomrule
+\end{tabularx}
+\caption{Worksheet: fill in the class breaks printed in the legend and the
+land covers you actually find in each class.}
+\end{table}
+
+\end{document}

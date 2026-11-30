@@ -16,7 +16,6 @@ Extract the per pixel statistic (ppstat) data from one (1) GeoTIFF and
     with a histogram of the entire data set; and
     3) buils a graphic that bins the statPP data into classes
 
-NB. The actual ppstat is calculated from a composte built from n satellite image collection.
 
 Changes in V1.6:
   - The plot titles are no longer typed into the plotting code. Edit SITE_NAME
@@ -130,8 +129,8 @@ from matplotlib.patches import Patch, Circle
 #=========================
 # GEOTIFF FILE TO PROCESS AND PARAMETERS (edit)
 #==============================)
-TIF_DIR = "/home/bruce-vdb/Desktop/LANDSAT_-100.088829,19.190335_2022-01-04,2022-12-22"   # folder holding the .tif
-TIF_NAME = "-100.088829,19.190335_medianNDVI_2022.tif"                                     # file name (with .tif)
+TIF_DIR = "/home/bruce-vdb/Desktop/"   # folder holding the .tif
+TIF_NAME = "UMA_S2_20220106_ndvi.tif"                                     # file name (with .tif)
 
 # Python combines the two entries above; no need to edit these two lines
 TIF_PATH = Path(TIF_DIR).expanduser() / TIF_NAME
@@ -349,13 +348,13 @@ for i, lab in enumerate(LABELS):
 
 # %% 
 #============================================
-# EXPORT NDVI DATA TO .csv (x, y, ndvi-composite-median)
+# EXPORT NDVI DATA TO .csv (x, y, ndvi-in-tif)
 #==========================================
 cols, rows = np.meshgrid(np.arange(ncols), np.arange(nrows))
 df = pd.DataFrame({
     "x": (x0 + (cols + 0.5) * sx).ravel(),      # pixel centres, flattened to 1D
     "y": (y0 - (rows + 0.5) * sy).ravel(),
-    "ndvi-composite-median": np.ma.filled(ndvi, np.nan).ravel(),
+    "ndvi-in-tif": np.ma.filled(ndvi, np.nan).ravel(),
 }).dropna()
 
 print(df.head())
