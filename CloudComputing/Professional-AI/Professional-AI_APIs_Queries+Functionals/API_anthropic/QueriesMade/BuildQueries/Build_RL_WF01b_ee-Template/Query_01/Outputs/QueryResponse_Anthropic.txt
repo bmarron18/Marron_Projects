@@ -1,0 +1,70 @@
+
+
+======================================================================
+ Run: 2026-11-30 16:29:03  |  Model: claude-opus-5-5
+ Files: Template_Extract-geotif-data.py [document], UMA_S2_20220106_mesh_patches.tif [container], UMA_S2_20220106_roistats.csv [document], VIBE-Index.png [image]
+ [Runtime: 3m 33s]
+======================================================================
+
+[message id: msg_011ChZuHmuAz1HWRBusWPKMA]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+
+[... Claude is running code in the sandbox ...]
+I've built **`RL_WF01b_CALC-vbstat_BUILD-tif-pngs_v1.0.py`**. I ran it end to end on your example files, and it made both MESH maps and the VIBE Index CSV. For that run I typed in 26 growing weeks as a test value; you'll be asked for your own number when you run it.
+
+**Result for your example file (UMA_S2_20220106):**
+
+| | Value |
+|---|---|
+| m (`ratio_gt_0p25_to_total`) | 0.9724 |
+| f = 26 / 52 | 0.5000 |
+| A (`ndvi_unbiased`) = 0.6785, which falls in the 0.6–1.0 bin, so exponent 3.0 | A³ = 0.3123 |
+| d: MESH 0.944 is High, RaoQ 0.285 is Low | 0.8 |
+| **VIBE Index** | **0.060736** |
+
+The output CSV has the four columns you asked for: `date, Lat, Lon, VIBE-Index` → `2022-01-06, 19.19033, -100.08879, 0.060736`. Lat/Lon are the centre of the area covered by the GeoTIFF.
+
+**Finding the files:** you only set `DATA_DIR`. The script looks there for `*_mesh_patches.tif`. If there's more than one, it takes the newest unless you set `FILE_PREFIX`. It then uses the `*_roistats.csv` with the same prefix, or the newest one if there's no match (and prints a warning).
+
+**MESH graphics** (same style as your NDVI/RaoQ images):
+- **`…_MESH_<lat>_<lon>_map.png`:** a map of patch area in hectares on a log colour scale, with a colour bar. The log scale is needed because one patch is about 2,705 ha and the others are under 0.5 ha. Beside it is a bar chart of the patch sizes, with the MESH values in a box.
+- **`…_patches.png`:** a map coloured by patch, with a legend giving each patch's area and its share of the total.
+- Both maps have a metric scale bar (chosen automatically, about 1/5 of the map width) and your dashed distance rings.
+
+**Things you should know:**
+1. **The pause for growing weeks:** the script stops and asks for a whole number from 1 to 52, and asks again if the entry is invalid. For runs without someone at the keyboard, set `GROWING_WEEKS` to a number.
+2. **Values on a bin boundary:** the VIBE sheet doesn't say which bin a value like exactly 0.4 belongs to. I put it in the higher bin (0.4 gives exponent 2.5, and 1.0 counts in the top bin). "High" means greater than 0.5, as your table says. If `ndvi_unbiased` is below 0.2, there's no matching bin, so the script writes NaN and prints a warning. These rules are settings at the top of the script, so they're easy to change.
+3. **Two fixes to the template's GeoTIFF reading:**
+   - The mesh file has two layers (patch number and patch area). The template's way of picking a layer would have picked a row of pixels instead, so the script now finds each layer by name.
+   - The template treated every 0 pixel as missing data. In the mesh file, 0 means "inside the area but not part of a patch," so those pixels are now kept.
+4. **Check against your CSV:** the script recalculates MESH from the GeoTIFF and prints it next to the CSV value. For your file it gives 2,627.79 ha and a relative value of 0.9436, matching the CSV exactly. The patch count also matches (13).
+5. **One extra file:** `…_VIBE-Index_components.csv` records m, f, A, the exponent and d for each date, so you can audit the result. The main CSV keeps only the four columns. If the roistats CSV has several dates, you get one row per date.
+6. **How I tested it:** my test environment lacks the `imagecodecs` package, so I used a stand-in for it there. The script itself is unchanged and will use your real `imagecodecs` in the ai-apis environment.
+
+Files are in the output folder:
+- RL_WF01b_CALC-vbstat_BUILD-tif-pngs_v1.0.py
+- UMA_S2_20220106_VIBE-Index.csv
+- UMA_S2_20220106_VIBE-Index_components.csv
+- UMA_S2_20220106_mesh_patches_MESH_lat19.19033_lon-100.08879_map.png
+- UMA_S2_20220106_mesh_patches_MESH_lat19.19033_lon-100.08879_patches.png
+
+

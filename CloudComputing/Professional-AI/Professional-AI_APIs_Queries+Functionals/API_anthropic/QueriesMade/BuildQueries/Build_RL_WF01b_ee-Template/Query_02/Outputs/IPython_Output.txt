@@ -1,0 +1,20 @@
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/Professional-AI/Professional-AI_APIs_Queries+Functionals/API_anthropic/QueriesMade/BuildQueries/Build_RL_WF01b_ee-Template/Query_02/A_Template_AnalysisQuery_anthropic_v3.6.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+Template_01.py                           document   text/plain
+Template_02.py                           document   text/plain
+
+Uploaded Template_01.py [document] -> file_01QLcbrrTqJKxhXSFwyakt3w
+Uploaded Template_02.py [document] -> file_01PJxxsEjkKe6QBLBAQWqgPt
+Pass 1: message id = msg_011Cha3YZHVnsjYym2gBV5mC
+Pass 1: stop_reason = end_turn, input tokens = 23729, output tokens = 32616
+Runtime: 3m 57s
+Response written to /home/bruce-vdb/Desktop/QueryResponse_Anthropic.txt
+Deleted Template_01.py (file_01QLcbrrTqJKxhXSFwyakt3w)
+Deleted Template_02.py (file_01PJxxsEjkKe6QBLBAQWqgPt)
+
+

@@ -13,6 +13,34 @@ See 'Logic+Assumptions_WF-Series-01.tex'
 
 
 
+VIBE Index  = (m)(f^2)(A^exponent)(d)
+
+      m     = (the count of ppstat ndvi values > 0.25) / (total count of ppstat ndvi values)
+            = use the value listed under Column G, "ratio_gt_0p25_to_total"
+
+      f     = (no. of active "growing" weeks set by user) / (52 weeks)
+            = PAUSE script and allow user to enter a number from 1 - 52 then continue the calculation of "f"
+
+      A     = the value listed under Column H, "ndvi_unbiased". Using the table below find the bin in which 
+          "ndvi_unbiased" would fall. Select the appropriate exponent and continue the calculation of "A^exponent"
+
+            If "ndvi_unbiased" falls in           exponent
+            ---------------------------           --------------
+            Bin 0.2 to 0.4                          2.0
+            Bin 0.4 to 0.6                          2.5
+            Bin 0.6 to 1.0                          3.0
+
+      d     = obtain the d-factor by referencing the table below given the value listed in Column J, "mesh_relative" coupled 
+          with the value listed in Column I, "raoq_roi"
+
+
+          MESH            Rao Q             d-factor
+          -------------   -------------     ---------
+           High (> 0.5)     Low (<= 0.5)        0.8
+           High (> 0.5)     High (> 0.5)        1.3
+           Low (<= 0.5)     Low (<= 0.5)        0.7
+           Low (<= 0.5)     High (> 0.5)        0.6
+
 
 VIBE  = (m)(f^2)(A)(d)
 

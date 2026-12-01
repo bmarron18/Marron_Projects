@@ -1,0 +1,135 @@
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        29 Nov 2026
+Revised:        
+
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/Professional-AI/Professional-AI_APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01b/NewestScript/RL_WF01b_EXTRACT-ppstats_CALC-vbstat_BUILD-csvs+histos+graphics_v2.0.py --wdir
+Preflight check OK: all input files found.
+
+============================================================
+  PART A  |  NDVI  |  UMA_S2_20220106_ndvi.tif
+============================================================
+Saved tags to /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_NDVI/UMA_S2_20220106_ndvi_tags.txt
+raw shape: (599, 598)
+Class scheme for NDVI: fixed, 5 classes
+continuous colour scale: vmin 0.214, vmax 0.856
+CRS: EPSG:32614
+ring centre: E 385530.0, N 2122245.0
+ROI centre lat/lon: 19.19033, -100.08879
+Map title:   NDVI - lat 19.19033, lon -100.08879 2022
+Class title: NDVI classes - lat 19.19033, lon -100.08879 2022
+Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_NDVI/UMA_S2_20220106_ndvi_NDVI_lat19.19033_lon-100.08879_map.png
+
+ 
+Important
+Figures are displayed in the Plots pane by default. To make them also appear inline in the console, you need to uncheck "Mute inline plotting" under the options menu of Plots.
+ Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_NDVI/UMA_S2_20220106_ndvi_NDVI_lat19.19033_lon-100.08879_classes.png
+NDVI: valid pixels: 279,463 of 358,202
+min -0.322 | max 0.936 | mean 0.681 | median 0.750 | std 0.167
+< 0.2  (bare / very sparse): 1.7%
+0.2 - 0.4  (sparse veg): 6.8%
+0.4 - 0.6  (moderate veg): 17.3%
+0.6 - 0.8  (dense veg): 47.3%
+>= 0.8  (very dense veg): 27.0%
+            x          y  ndvi-in-tif
+298  385525.0  2125235.0     0.812886
+299  385535.0  2125235.0     0.757202
+300  385545.0  2125235.0     0.765647
+301  385555.0  2125235.0     0.754839
+302  385565.0  2125235.0     0.806676
+rows: 279,463
+Saved table to /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_NDVI/UMA_S2_20220106_ndvi.csv
+All outputs in: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_NDVI
+
+============================================================
+  PART A  |  RAOQ  |  UMA_S2_20220106_raoq.tif
+============================================================
+Saved tags to /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_RAOQ/UMA_S2_20220106_raoq_tags.txt
+raw shape: (599, 598)
+Class scheme for RAOQ: quantile (default scheme: no CLASS_SCHEMES entry), 5 classes
+continuous colour scale: vmin 0.084, vmax 0.687
+CRS: EPSG:32614
+ring centre: E 385530.0, N 2122245.0
+ROI centre lat/lon: 19.19033, -100.08879
+Map title:   RAOQ - lat 19.19033, lon -100.08879 2022
+Class title: RAOQ classes - lat 19.19033, lon -100.08879 2022
+Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_RAOQ/UMA_S2_20220106_raoq_RAOQ_lat19.19033_lon-100.08879_map.png
+Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_RAOQ/UMA_S2_20220106_raoq_RAOQ_lat19.19033_lon-100.08879_classes.png
+RAOQ: valid pixels: 279,443 of 358,202
+min 0.010 | max 1.161 | mean 0.285 | median 0.243 | std 0.152
+0.010 - 0.159  (very low): 20.0%
+0.159 - 0.212  (low): 20.0%
+0.212 - 0.282  (moderate): 20.0%
+0.282 - 0.404  (high): 20.0%
+0.404 - 1.161  (very high): 20.0%
+            x          y  raoq-in-tif
+298  385525.0  2125235.0     0.313733
+299  385535.0  2125235.0     0.265878
+300  385545.0  2125235.0     0.345285
+301  385555.0  2125235.0     0.414044
+302  385565.0  2125235.0     0.484632
+rows: 279,443
+Saved table to /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_RAOQ/UMA_S2_20220106_raoq.csv
+All outputs in: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_RAOQ
+
+============================================================
+  PART B  |  MESH
+============================================================
+MESH GeoTIFF : /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_mesh_patches.tif
+ROI stats    : /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_roistats.csv
+roistats rows: 1
+Saved tags to /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_MESH/UMA_S2_20220106_mesh_patches_tags.txt
+raw shape: (599, 598, 2)
+bands: patch_id = 0, patch_area_m2 = 1
+CRS: EPSG:32614
+ROI centre lat/lon: 19.19033, -100.08879
+patches: 13 (roistats: 13)
+MESH from raster: 2,627.79 ha, relative 0.9436 | roistats: 2,627.79 ha, relative 0.9436
+Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_MESH/UMA_S2_20220106_mesh_patches_MESH_lat19.19033_lon-100.08879_map.png
+Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_MESH/UMA_S2_20220106_mesh_patches_MESH_lat19.19033_lon-100.08879_patches.png
+MESH: pixels inside ROI: 279,475 of 358,202; in a patch: 277,311 (99.2%)
+  patch   1:    2,705.239 ha  (100.0%)
+  patch   2:        0.460 ha  (  0.0%)
+  patch   3:        0.092 ha  (  0.0%)
+  patch   4:        0.060 ha  (  0.0%)
+  patch   5:        0.040 ha  (  0.0%)
+  patch   6:        0.030 ha  (  0.0%)
+  patch   7:        0.020 ha  (  0.0%)
+  patch   8:        0.010 ha  (  0.0%)
+  patch   9:        0.010 ha  (  0.0%)
+  patch  10:        0.010 ha  (  0.0%)
+  patch  11:        0.010 ha  (  0.0%)
+  patch  12:        0.010 ha  (  0.0%)
+  patch  13:        0.009 ha  (  0.0%)
+rows: 279,475  ->  saved table to /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_MESH/UMA_S2_20220106_mesh_patches.csv
+
+============================================================
+  PART C  |  VIBE INDEX
+============================================================
+
+Enter the number of active growing weeks (1-52): 45
+growing weeks = 45  ->  f = 45/52 = 0.8654
+
+2022-01-06:
+  m = 0.9724   f = 0.8654 (f^2 = 0.7489)
+  A = 0.6785  exponent = 3.0  1/A = 1.4739  (1/A)^exponent = 3.2021
+  MESH 0.9436 (High), RaoQ 0.2847 (Low)  ->  d = 0.8
+  VIBE Index = 1.865515
+
+      date      Lat        Lon  VIBE-Index
+2022-01-06 19.19033 -100.08879    1.865515
+
+Saved VIBE Index to /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_MESH/UMA_S2_20220106_VIBE-Index.csv
+Saved components to /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_MESH/UMA_S2_20220106_VIBE-Index_components.csv
+All outputs in: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_MESH
+
+============================================================
+  DONE
+============================================================
+  NDVI: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_NDVI
+  RAOQ: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_RAOQ
+  MESH: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/GeospatialDisplays+Data_MESH  (incl. VIBE-Index .csv files)
