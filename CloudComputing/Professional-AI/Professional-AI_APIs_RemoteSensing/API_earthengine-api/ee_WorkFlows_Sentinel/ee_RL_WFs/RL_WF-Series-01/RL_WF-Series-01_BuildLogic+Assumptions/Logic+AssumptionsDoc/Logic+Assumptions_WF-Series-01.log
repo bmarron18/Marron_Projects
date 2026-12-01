@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.4)  30 NOV 2026 09:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.4)  1 DEC 2026 15:21
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1215,33 +1215,163 @@ Package everypage Warning: You appear to be running a version of LaTeX
 (/usr/local/texlive/2026/texmf-dist/tex/latex/draftwatermark/draftwatermark.sty
 Package: draftwatermark 2024/03/04 3.3 Put a gray textual watermark on document
  pages
+) (/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/hyperref.sty
+Package: hyperref 2026-06-17 v7.01r Hypertext links for LaTeX
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/kvdefinekeys/kvdefinekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/pdfescape/pdfescape.sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hycolor/hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/nameref.sty
+Package: nameref 2026-01-29 v2.58 Cross-referencing by name of section
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/refcount/refcount.sty
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/gettitlestring/gettitlestring.s
+ty
+Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
+)
+\c@section@level=\count535
+) (/usr/local/texlive/2026/texmf-dist/tex/generic/stringenc/stringenc.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
+)
+)
+\@linkdim=\dimen329
+\Hy@linkcounter=\count536
+\Hy@pagecounter=\count537
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/pd1enc.def
+File: pd1enc.def 2026-06-17 v7.01r Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
+)
+(/usr/local/texlive/2026/texmf-dist/tex/generic/intcalc/intcalc.sty
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count538
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/puenc.def
+File: puenc.def 2026-06-17 v7.01r Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
+)
+Package hyperref Info: Option `hyperfootnotes' set `false' on input line 4070.
+Package hyperref Info: Hyper figures OFF on input line 4199.
+Package hyperref Info: Link nesting OFF on input line 4204.
+Package hyperref Info: Hyper index ON on input line 4207.
+Package hyperref Info: Plain pages OFF on input line 4214.
+Package hyperref Info: Backreferencing OFF on input line 4219.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4466.
+\c@Hy@tempcnt=\count539
+LaTeX Info: Redefining \url on input line 4805.
+\XeTeXLinkMargin=\dimen330
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/bitset/bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/bigintcalc/bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
+)
+))
+\Fld@menulength=\count540
+\Field@Width=\dimen331
+\Fld@charsize=\dimen332
+Package hyperref Info: Hyper figures OFF on input line 6091.
+Package hyperref Info: Link nesting OFF on input line 6096.
+Package hyperref Info: Hyper index ON on input line 6099.
+Package hyperref Info: backreferencing OFF on input line 6106.
+Package hyperref Info: Link coloring OFF on input line 6111.
+Package hyperref Info: Link coloring with OCG OFF on input line 6116.
+Package hyperref Info: PDF/A mode OFF on input line 6121.
+\Hy@abspage=\count541
+\c@Item=\count542
+)
+Package hyperref Info: Driver (autodetected): hpdftex.
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/hyperref/hpdftex.def
+File: hpdftex.def 2026-06-17 v7.01r Hyperref driver for pdfTeX
+\Fld@listcount=\count543
+\c@bookmark@seq@number=\count544
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/rerunfilecheck/rerunfilecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+
+(/usr/local/texlive/2026/texmf-dist/tex/generic/uniquecounter/uniquecounter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+84.
+)
+\Hy@SectionHShift=\skip114
+) (/usr/local/texlive/2026/texmf-dist/tex/latex/listings/listings.sty
+\lst@mode=\count545
+\lst@gtempboxa=\box88
+\lst@token=\toks58
+\lst@length=\count546
+\lst@currlwidth=\dimen333
+\lst@column=\count547
+\lst@pos=\count548
+\lst@lostspace=\dimen334
+\lst@width=\dimen335
+\lst@newlines=\count549
+\lst@lineno=\count550
+\lst@maxwidth=\dimen336
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/listings/lstpatch.sty
+File: lstpatch.sty 2025/11/14 1.11b (Carsten Heinz)
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/listings/lstmisc.sty
+File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
+\c@lstnumber=\count551
+\lst@skipnumbers=\count552
+\lst@framebox=\box89
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/listings/listings.cfg
+File: listings.cfg 2025/11/14 1.11b listings configuration
+))
+Package: listings 2025/11/14 1.11b (Carsten Heinz)
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/listings/lstlang1.sty
+File: lstlang1.sty 2025/11/14 1.11b listings language file
 )
 Package csquotes Info: Checking for multilingual support...
 Package csquotes Info: ... found 'babel' package.
 Package csquotes Info: Adjusting default style.
 Package csquotes Info: Redefining alias 'default' -> 'english'.
-LaTeX Font Info:    Trying to load font information for T1+pplx on input line 1
-99.
- (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/t1pplx.fd
+LaTeX Font Info:    Trying to load font information for T1+pplx on input line 2
+19.
+
+(/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/t1pplx.fd
 File: t1pplx.fd 2004/09/06 font definitions for T1/pplx.
 )
 (./Logic+Assumptions_WF-Series-01.aux)
 \openout1 = `Logic+Assumptions_WF-Series-01.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 199.
-LaTeX Font Info:    ... okay on input line 199.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 199.
-LaTeX Font Info:    ... okay on input line 199.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 199.
-LaTeX Font Info:    ... okay on input line 199.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 199.
-LaTeX Font Info:    ... okay on input line 199.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 199.
-LaTeX Font Info:    ... okay on input line 199.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 199.
-LaTeX Font Info:    ... okay on input line 199.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 199.
-LaTeX Font Info:    ... okay on input line 199.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 219.
+LaTeX Font Info:    ... okay on input line 219.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -1322,22 +1452,22 @@ Package biblatex Info: Trying to load bibliographic data...
 Package biblatex Info: ... file 'Logic+Assumptions_WF-Series-01.bbl' found.
 
 (./Logic+Assumptions_WF-Series-01.bbl)
-Package biblatex Info: Reference section=0 on input line 199.
-Package biblatex Info: Reference segment=0 on input line 199.
+Package biblatex Info: Reference section=0 on input line 219.
+Package biblatex Info: Reference segment=0 on input line 219.
 
 (/usr/local/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count535
-\scratchdimen=\dimen329
-\scratchbox=\box88
-\nofMPsegments=\count536
-\nofMParguments=\count537
-\everyMPshowfont=\toks58
-\MPscratchCnt=\count538
-\MPscratchDim=\dimen330
-\MPnumerator=\count539
-\makeMPintoPDFobject=\count540
-\everyMPtoPDFconversion=\toks59
+\scratchcounter=\count553
+\scratchdimen=\dimen337
+\scratchbox=\box90
+\nofMPsegments=\count554
+\nofMParguments=\count555
+\everyMPshowfont=\toks59
+\MPscratchCnt=\count556
+\MPscratchDim=\dimen338
+\MPnumerator=\count557
+\makeMPintoPDFobject=\count558
+\everyMPtoPDFconversion=\toks60
 ) (/usr/local/texlive/2026/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -1360,17 +1490,17 @@ Package: lscape 2020/05/28 v3.02 Landscape Pages (DPC)
 Package pdflscape Info: Auto-detected driver: pdftex on input line 81.
 ))
 \footinsdefault=\insert251
-\FN@cache251=\box89
-LaTeX Info: Redefining \microtypecontext on input line 199.
-Package microtype Info: Applying patch `item' on input line 199.
-Package microtype Info: Applying patch `toc' on input line 199.
-Package microtype Info: Applying patch `eqnum' on input line 199.
+\FN@cache251=\box91
+LaTeX Info: Redefining \microtypecontext on input line 219.
+Package microtype Info: Applying patch `item' on input line 219.
+Package microtype Info: Applying patch `toc' on input line 219.
+Package microtype Info: Applying patch `eqnum' on input line 219.
 
 
-Package microtype Warning: Unable to apply patch `footnote' on input line 199.
+Package microtype Warning: Unable to apply patch `footnote' on input line 219.
 
-Package microtype Info: Applying patch `verbatim' on input line 199.
-LaTeX Info: Redefining \microtypesetup on input line 199.
+Package microtype Info: Applying patch `verbatim' on input line 219.
+LaTeX Info: Redefining \microtypesetup on input line 219.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
@@ -1385,17 +1515,26 @@ Package microtype Info: No adjustment of character kerning.
 File: mt-ppl.cfg 2005/11/16 v1.6 microtype config. file: Palatino (RS)
 )
 Package caption Info: Begin \AtBeginDocument code.
+Package caption Info: hyperref package is loaded.
+Package caption Info: listings package is loaded.
 Package caption Info: End \AtBeginDocument code.
+Package hyperref Info: Link coloring OFF on input line 219.
+
+(./Logic+Assumptions_WF-Series-01.out) (./Logic+Assumptions_WF-Series-01.out)
+\@outlinefile=\write5
+\openout5 = `Logic+Assumptions_WF-Series-01.out'.
+
+\c@lstlisting=\count559
 Package babel Info: Main language set to 'english'.
 
-Underfull \hbox (badness 10000) in paragraph at lines 223--224
+Underfull \hbox (badness 10000) in paragraph at lines 243--244
 
  []
 
-<graphics/UMA_Logo.png, id=4, 495.8525pt x 158.5925pt>
+<graphics/UMA_Logo.png, id=95, 495.8525pt x 158.5925pt>
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 229.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 249.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1410,7 +1549,7 @@ ocal/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc}
  <./graphics/UMA_Logo.png>]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 267.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 287.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1425,50 +1564,50 @@ Package microtype Info: Character `029' is missing
 (microtype)             in font `T1/pplx/m/sc/14.4'.
 (microtype)             Ignoring protrusion settings for this character.
 LaTeX Font Info:    Trying to load font information for OT1+pplx on input line 
-300.
+320.
  (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/ot1pplx.fd
 File: ot1pplx.fd 2004/09/06 font definitions for OT1/pplx.
 )
 LaTeX Font Info:    Trying to load font information for OML+zplm on input line 
-300.
+320.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/omlzplm.fd
 File: omlzplm.fd 2002/09/08 Fontinst v1.914 font definitions for OML/zplm.
 )
 LaTeX Font Info:    Trying to load font information for OMS+zplm on input line 
-300.
+320.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/omszplm.fd
 File: omszplm.fd 2002/09/08 Fontinst v1.914 font definitions for OMS/zplm.
 )
 LaTeX Font Info:    Trying to load font information for OMX+zplm on input line 
-300.
+320.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/omxzplm.fd
 File: omxzplm.fd 2002/09/08 Fontinst v1.914 font definitions for OMX/zplm.
 )
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 11.40997pt on input line 300.
+(Font)              scaled to size 11.40997pt on input line 320.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 8.33606pt on input line 300.
+(Font)              scaled to size 8.33606pt on input line 320.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 6.25204pt on input line 300.
+(Font)              scaled to size 6.25204pt on input line 320.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 11.40997pt on input line 300.
+(Font)              scaled to size 11.40997pt on input line 320.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 8.33606pt on input line 300.
+(Font)              scaled to size 8.33606pt on input line 320.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 6.25204pt on input line 300.
+(Font)              scaled to size 6.25204pt on input line 320.
 LaTeX Font Info:    Trying to load font information for OT1+zplm on input line 
-300.
+320.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/ot1zplm.fd
 File: ot1zplm.fd 2002/09/08 Fontinst v1.914 font definitions for OT1/zplm.
@@ -1478,17 +1617,17 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 10.42007pt on input line 302.
+(Font)              scaled to size 10.42007pt on input line 322.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 7.91925pt on input line 302.
+(Font)              scaled to size 7.91925pt on input line 322.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 10.42007pt on input line 302.
+(Font)              scaled to size 10.42007pt on input line 322.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 7.91925pt on input line 302.
+(Font)              scaled to size 7.91925pt on input line 322.
  [3]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 362.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 382.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1499,13 +1638,13 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [4]
-Overfull \hbox (29.20473pt too wide) in paragraph at lines 399--410
+Overfull \hbox (29.20473pt too wide) in paragraph at lines 419--430
  [][] 
  []
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 412.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 432.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1517,33 +1656,33 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [5
 
 ]
-Overfull \hbox (120.14157pt too wide) in alignment at lines 418--423
+Overfull \hbox (120.14157pt too wide) in alignment at lines 438--443
  [] [] [] 
  []
 
 
-Overfull \hbox (120.14157pt too wide) in alignment at lines 423--429
+Overfull \hbox (120.14157pt too wide) in alignment at lines 443--449
  [] [] [] 
  []
 
 
-Overfull \hbox (120.14157pt too wide) in alignment at lines 429--433
+Overfull \hbox (120.14157pt too wide) in alignment at lines 449--453
  [] [] [] 
  []
 
 
-Overfull \hbox (120.14157pt too wide) in alignment at lines 433--436
+Overfull \hbox (120.14157pt too wide) in alignment at lines 453--456
  [] [] [] 
  []
 
 
-Overfull \hbox (120.14157pt too wide) in alignment at lines 436--498
+Overfull \hbox (120.14157pt too wide) in alignment at lines 456--518
  [] [] [] 
  []
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 498.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 518.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1556,79 +1695,79 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 ]
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 12.50409pt on input line 518.
+(Font)              scaled to size 12.50409pt on input line 538.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 9.37807pt on input line 518.
+(Font)              scaled to size 9.37807pt on input line 538.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 7.29405pt on input line 518.
+(Font)              scaled to size 7.29405pt on input line 538.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 12.50409pt on input line 518.
+(Font)              scaled to size 12.50409pt on input line 538.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 9.37807pt on input line 518.
+(Font)              scaled to size 9.37807pt on input line 538.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 7.29405pt on input line 518.
+(Font)              scaled to size 7.29405pt on input line 538.
 LaTeX Font Info:    Trying to load font information for TS1+pplx on input line 
-523.
+543.
  (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/ts1pplx.fd
 File: ts1pplx.fd 2004/09/06 font definitions for TS1/pplx.
 )
-Underfull \hbox (badness 3701) in paragraph at lines 545--545
+Underfull \hbox (badness 3701) in paragraph at lines 565--565
 \T1/pplx/m/n/12 (+20) near -1.0, while shal-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 545--545
+Underfull \hbox (badness 10000) in paragraph at lines 565--565
 []|\T1/pplx/m/n/12 (+20) Impervious sur-faces
  []
 
 
-Underfull \hbox (badness 1997) in paragraph at lines 545--545
+Underfull \hbox (badness 1997) in paragraph at lines 565--565
 \T1/pplx/m/n/12 (+20) (con-crete, as-phalt), ex-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 545--545
+Underfull \hbox (badness 10000) in paragraph at lines 565--565
 \T1/pplx/m/n/12 (+20) posed bedrock, dry
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 545--545
+Underfull \hbox (badness 10000) in paragraph at lines 565--565
 \T1/pplx/m/n/12 (+20) sand, or com-pletely
  []
 
 
-Underfull \hbox (badness 7116) in paragraph at lines 545--545
+Underfull \hbox (badness 7116) in paragraph at lines 565--565
 \T1/pplx/m/n/12 (+20) dead/dormant ground
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 545--545
+Underfull \hbox (badness 10000) in paragraph at lines 565--565
 []|\T1/pplx/m/n/12 (+20) Grasslands, shrub-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 545--545
+Underfull \hbox (badness 10000) in paragraph at lines 565--565
 \T1/pplx/m/n/12 (+20) crops, or veg-e-ta-tion
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 545--545
+Underfull \hbox (badness 10000) in paragraph at lines 565--565
 \T1/pplx/m/n/12 (+20) ex-pe-ri-enc-ing mod-er-ate
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 545--545
+Underfull \hbox (badness 10000) in paragraph at lines 565--565
 []|\T1/pplx/m/n/12 (+20) Closed-canopy forests
  []
 
 
-Underfull \hbox (badness 5563) in paragraph at lines 545--545
+Underfull \hbox (badness 5563) in paragraph at lines 565--565
 \T1/pplx/m/n/12 (+20) peak-season de-cid-u-ous
  []
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 547.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 567.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1640,7 +1779,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [7]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 558.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 578.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1651,38 +1790,38 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [8]
-Underfull \hbox (badness 10000) in paragraph at lines 573--573
+Underfull \hbox (badness 10000) in paragraph at lines 593--593
 []|\T1/pplx/b/n/12 (+20) NDVI
  []
 
 
-Underfull \hbox (badness 1789) in paragraph at lines 573--573
+Underfull \hbox (badness 1789) in paragraph at lines 593--593
 \T1/pplx/m/n/12 (+20) posed bedrock, dry sand, or com-pletely
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 573--573
+Underfull \hbox (badness 10000) in paragraph at lines 593--593
 []|\T1/pplx/m/n/12 (+20) Bare Soil or Very
  []
 
 
-Underfull \hbox (badness 3417) in paragraph at lines 573--573
+Underfull \hbox (badness 3417) in paragraph at lines 593--593
 []|\T1/pplx/m/n/12 (+20) Sparse to Mod-er-ate
  []
 
 
-Underfull \hbox (badness 1701) in paragraph at lines 573--573
+Underfull \hbox (badness 1701) in paragraph at lines 593--593
 []|\T1/pplx/m/n/12 (+20) Grasslands, shrub-lands, senesc-ing (ag-ing)
  []
 
 
-Underfull \hbox (badness 1502) in paragraph at lines 573--573
+Underfull \hbox (badness 1502) in paragraph at lines 593--593
 \T1/pplx/m/n/12 (+20) peak-season de-cid-u-ous forests) and peak-
  []
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 599.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 619.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1694,7 +1833,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [9]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 630.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 650.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1707,7 +1846,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [10]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 660.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 680.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1718,33 +1857,33 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [11]
-Underfull \hbox (badness 4072) in paragraph at lines 680--680
+Underfull \hbox (badness 4072) in paragraph at lines 700--700
 []|\T1/pplx/m/n/12 (+20) Infinite; self-similarity
  []
 
 
-Underfull \hbox (badness 6910) in paragraph at lines 680--680
+Underfull \hbox (badness 6910) in paragraph at lines 700--700
 []|\T1/pplx/m/n/12 (+20) Often ex-act and de-
  []
 
 
-Underfull \hbox (badness 1521) in paragraph at lines 680--680
+Underfull \hbox (badness 1521) in paragraph at lines 700--700
 \T1/pplx/m/n/12 (+20) ter-min-is-tic (e.g., Koch
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 680--680
+Underfull \hbox (badness 10000) in paragraph at lines 700--700
 \T1/pplx/m/n/12 (+20) snowflake, Menger
  []
 
 
-Underfull \hbox (badness 1960) in paragraph at lines 680--680
+Underfull \hbox (badness 1960) in paragraph at lines 700--700
 []|\T1/pplx/m/n/12 (+20) Discrete lower cut-offs (cell di-am-e-
  []
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 687.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 707.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1756,7 +1895,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [12]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 718.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 738.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1767,13 +1906,13 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [13]
-Underfull \hbox (badness 10000) in paragraph at lines 759--760
+Underfull \hbox (badness 10000) in paragraph at lines 779--780
 
  []
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 760.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 780.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1783,12 +1922,12 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [14]
-Underfull \hbox (badness 10000) in paragraph at lines 800--800
+Underfull \hbox (badness 10000) in paragraph at lines 820--820
 []|\T1/pplx/m/n/12 (+20) Tangible ma-te-rial or en-ergy
  []
 
 
-Underfull \hbox (badness 5533) in paragraph at lines 800--800
+Underfull \hbox (badness 5533) in paragraph at lines 820--820
 []|\T1/pplx/m/n/12 (+20) Food crops, tim-ber, fresh-wa-
  []
 
@@ -1797,7 +1936,7 @@ LaTeX Warning: `!h' float specifier changed to `!ht'.
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 808.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 828.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1807,48 +1946,48 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [15]
-Underfull \hbox (badness 10000) in paragraph at lines 844--844
+Underfull \hbox (badness 10000) in paragraph at lines 864--864
 []|\T1/pplx/m/n/12 (+20) General Curve
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 844--844
+Underfull \hbox (badness 10000) in paragraph at lines 864--864
 []|\T1/pplx/b/n/12 (+20) Deciduous For-est
  []
 
 
-Underfull \hbox (badness 5504) in paragraph at lines 844--844
+Underfull \hbox (badness 5504) in paragraph at lines 864--864
 []|\T1/pplx/m/n/12 (+20) Smooth,single bell
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 844--844
+Underfull \hbox (badness 10000) in paragraph at lines 864--864
 []|\T1/pplx/b/n/12 (+20) Single-Crop Agri-
  []
 
 
-Underfull \hbox (badness 2735) in paragraph at lines 844--844
+Underfull \hbox (badness 2735) in paragraph at lines 864--864
 []|\T1/pplx/m/n/12 (+20) Bimodal (two dis-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 844--844
+Underfull \hbox (badness 10000) in paragraph at lines 864--864
 []|\T1/pplx/b/n/12 (+20) Semi-Arid /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 844--844
+Underfull \hbox (badness 10000) in paragraph at lines 864--864
 \T1/pplx/b/n/12 (+20) Mediter-ranean
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 844--844
+Underfull \hbox (badness 10000) in paragraph at lines 864--864
 []|\T1/pplx/m/n/12 (+20) Asymmetric or
  []
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 846.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 866.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1860,7 +1999,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [16]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 857.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 877.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1873,7 +2012,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [17]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 902.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 922.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1886,11 +2025,11 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [18]
 
 Package paralist Warning: Incorrect label; no or multiple counters.
-(paralist)                The label is: leftmargin=1.5em on input line 923.
+(paralist)                The label is: leftmargin=1.5em on input line 943.
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 963.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 983.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -1902,7 +2041,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [19]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1007.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1027.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1914,16 +2053,16 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [20]
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 21.61124pt on input line 1015.
+(Font)              scaled to size 21.61124pt on input line 1035.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 15.0049pt on input line 1015.
+(Font)              scaled to size 15.0049pt on input line 1035.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 21.61124pt on input line 1015.
+(Font)              scaled to size 21.61124pt on input line 1035.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 15.0049pt on input line 1015.
+(Font)              scaled to size 15.0049pt on input line 1035.
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1038.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1058.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1934,177 +2073,177 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [21]
-Underfull \hbox (badness 7151) in paragraph at lines 1069--1069
+Underfull \hbox (badness 7151) in paragraph at lines 1089--1089
 []|\T1/pplx/m/n/12 (+20) Real-World EO
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 []|\T1/pplx/b/n/12 (+20) Homogeneous
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/b/n/12 (+20) Con-tin-uum:
  []
 
 
-Underfull \hbox (badness 3746) in paragraph at lines 1069--1069
+Underfull \hbox (badness 3746) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) A sin-gle large,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) un-in-ter-rupted,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) spec-trally uni-
  []
 
 
-Underfull \hbox (badness 3364) in paragraph at lines 1069--1069
+Underfull \hbox (badness 3364) in paragraph at lines 1089--1089
 []|\T1/pplx/m/n/12 (+20) Intact mono-cul-
  []
 
 
-Underfull \hbox (badness 5756) in paragraph at lines 1069--1069
+Underfull \hbox (badness 5756) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) ture plan-ta-tion,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) con-tin-u-ous
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 []|\T1/pplx/b/n/12 (+20) Coarse-Grained
  []
 
 
-Underfull \hbox (badness 1688) in paragraph at lines 1069--1069
+Underfull \hbox (badness 1688) in paragraph at lines 1089--1089
 \T1/pplx/b/n/12 (+20) Mo-saic: \T1/pplx/m/n/12 (+20) Large,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) con-tigu-ous
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) patches that
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) dif-fer sharply
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 []|\T1/pplx/m/n/12 (+20) Large for-est
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) block ad-ja-cent
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) cul-tural field
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) or lake (low
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) frag-men-ta-tion,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 []|\T1/pplx/b/n/12 (+20) Subtle / Soft
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/b/n/12 (+20) Frag-men-ta-tion:
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) Many small,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) dis-con-nected
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) patches sep-a-
  []
 
 
-Underfull \hbox (badness 3838) in paragraph at lines 1069--1069
+Underfull \hbox (badness 3838) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) rated by weak
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) bound-aries or
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 []|\T1/pplx/m/n/12 (+20) Forest bro-ken
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) by se-lec-tive
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) log-ging, skid
  []
 
 
-Underfull \hbox (badness 1953) in paragraph at lines 1069--1069
+Underfull \hbox (badness 1953) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) trails, or early-
  []
 
 
-Underfull \hbox (badness 4205) in paragraph at lines 1069--1069
+Underfull \hbox (badness 4205) in paragraph at lines 1089--1089
 []|\T1/pplx/b/n/12 (+20) Severe / Hard
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/b/n/12 (+20) Frag-men-ta-tion:
  []
 
 
-Underfull \hbox (badness 1783) in paragraph at lines 1069--1069
+Underfull \hbox (badness 1783) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) lated frag-ments
  []
 
 
-Underfull \hbox (badness 1028) in paragraph at lines 1069--1069
+Underfull \hbox (badness 1028) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) starkly con-trast-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 1069--1069
+Underfull \hbox (badness 10000) in paragraph at lines 1089--1089
 \T1/pplx/m/n/12 (+20) iso-lated within
  []
 
@@ -2113,7 +2252,7 @@ LaTeX Warning: `!h' float specifier changed to `!ht'.
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1080.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1100.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -2129,7 +2268,7 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             See the microtype manual for details.
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1091.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1111.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -2141,13 +2280,13 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [23{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc
 }]
-Overfull \hbox (4.58592pt too wide) in paragraph at lines 1121--1132
+Overfull \hbox (4.58592pt too wide) in paragraph at lines 1141--1152
  [][] 
  []
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1141.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1161.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -2159,7 +2298,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [24]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1141.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1161.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -2175,7 +2314,7 @@ LaTeX Warning: `!h' float specifier changed to `!ht'.
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1205.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1225.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -2187,7 +2326,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [26]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1225.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1240.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -2198,25 +2337,171 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [27]
+Overfull \hbox (41.79262pt too wide) in paragraph at lines 1253--1262
+ [][] 
+ []
 
-LaTeX Warning: Empty bibliography on input line 1228.
+
+Overfull \hbox (4.67293pt too wide) in paragraph at lines 1273--1274
+\T1/pplx/m/n/12 (-20) The rainy sea-son ar-rives around mid-to-late May and ta-
+pers off in Oc-to-ber/November,
+ []
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1274.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[28]
+Overfull \hbox (50.47908pt too wide) in paragraph at lines 1288--1296
+ [][] 
+ []
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1321.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[29]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1367.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[30]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1415.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[31]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1463.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[32]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1516.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[33]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1562.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+
+LaTeX Font Warning: Font shape `T1/cmtt/m/n' in size <153.57375> not available
+(Font)              size <35.83> substituted on input line 1562.
+
+[34] (/usr/local/texlive/2026/texmf-dist/tex/latex/listings/lstlang1.sty
+File: lstlang1.sty 2025/11/14 1.11b listings language file
+)
+(/usr/local/texlive/2026/texmf-dist/tex/latex/listings/lstlang1.sty
+File: lstlang1.sty 2025/11/14 1.11b listings language file
+)
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1612.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[35]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1627.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[36]
+
+LaTeX Warning: Empty bibliography on input line 1630.
 
 (./Logic+Assumptions_WF-Series-01.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
  ***********
+
+
+LaTeX Font Warning: Size substitutions with differences
+(Font)              up to 117.74374pt have occurred.
+
+Package rerunfilecheck Info: File `Logic+Assumptions_WF-Series-01.out' has not 
+changed.
+(rerunfilecheck)             Checksum: 45972E5E2688AB3EA811AE504B920E60;4282.
 Package logreq Info: Writing requests to 'Logic+Assumptions_WF-Series-01.run.xm
 l'.
 \openout1 = `Logic+Assumptions_WF-Series-01.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 34507 strings out of 467099
- 682092 string characters out of 5408266
- 1757362 words of memory out of 5000000
- 62542 multiletter control sequences out of 15000+600000
- 759352 words of font info for 648 fonts, out of 8000000 for 9000
+ 42756 strings out of 467099
+ 805090 string characters out of 5408266
+ 2131275 words of memory out of 5000000
+ 70449 multiletter control sequences out of 15000+600000
+ 765199 words of font info for 697 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  107i,17n,108p,1207b,5160s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
@@ -2225,15 +2510,20 @@ Here is how much of TeX's memory you used:
 usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></u
 sr/local/texlive/2026/texmf-dist/fonts/type1/public/mathpazo/fplmr.pfb></usr/lo
 cal/texlive/2026/texmf-dist/fonts/type1/public/mathpazo/fplmri.pfb></usr/local/
-texlive/2026/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb></usr/local/te
-xlive/2026/texmf-dist/fonts/type1/urw/palatino/uplb8a.pfb></usr/local/texlive/2
-026/texmf-dist/fonts/type1/urw/palatino/uplbi8a.pfb></usr/local/texlive/2026/te
-xmf-dist/fonts/type1/urw/palatino/uplr8a.pfb></usr/local/texlive/2026/texmf-dis
-t/fonts/type1/urw/palatino/uplri8a.pfb>
-Output written on Logic+Assumptions_WF-Series-01.pdf (27 pages, 249314 bytes).
+texlive/2026/texmf-dist/fonts/type1/public/fpl/fplrc8a.pfb></usr/local/texlive/
+2026/texmf-dist/fonts/type1/public/cm-super/sfit1095.pfb></usr/local/texlive/20
+26/texmf-dist/fonts/type1/public/cm-super/sftc1440.pfb></usr/local/texlive/2026
+/texmf-dist/fonts/type1/public/cm-super/sftt1095.pfb></usr/local/texlive/2026/t
+exmf-dist/fonts/type1/public/cm-super/sftt1200.pfb></usr/local/texlive/2026/tex
+mf-dist/fonts/type1/public/cm-super/sftt3583.pfb></usr/local/texlive/2026/texmf
+-dist/fonts/type1/urw/palatino/uplb8a.pfb></usr/local/texlive/2026/texmf-dist/f
+onts/type1/urw/palatino/uplbi8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/t
+ype1/urw/palatino/uplr8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/ur
+w/palatino/uplri8a.pfb>
+Output written on Logic+Assumptions_WF-Series-01.pdf (36 pages, 396838 bytes).
 PDF statistics:
- 154 PDF objects out of 1000 (max. 8388607)
- 100 compressed objects within 1 object stream
- 0 named destinations out of 1000 (max. 500000)
- 171538 words of extra memory for PDF output out of 184870 (max. 10000000)
+ 515 PDF objects out of 1000 (max. 8388607)
+ 438 compressed objects within 5 object streams
+ 194 named destinations out of 1000 (max. 500000)
+ 176322 words of extra memory for PDF output out of 184870 (max. 10000000)
 
