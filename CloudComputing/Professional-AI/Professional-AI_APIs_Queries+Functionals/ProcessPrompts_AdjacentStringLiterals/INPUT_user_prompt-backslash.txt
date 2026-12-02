@@ -1,7 +1,7 @@
-Please modify the attached script so that the script can run in a Spyder venv pointing to the .csv files \
-and sending all outputs to a Desktop folder....something like this \
-<<< IPython in Spyder \
-    ndvi_A = /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_ndvi.csv \
-    ndvi_B = /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_pixels.csv \
-    OUTPUTS = /home/bruce-vdb/Desktop/COMPARE__ecdfs \
->>> Thank you!
+The attached script works perfectly. Please make the following slight mofifications \
+* place all outputs in a new folder on the Desktop (/home/bruce-vdb/Desktop) labeled, Outputs_AnalysisQuery_anthropic \
+* generate file types as appropriate to the response. For example, if a .py script is called for, write the .py \
+script as a separate document, if a .tex document is called for, write the .tex doc as a separate document, etc \
+* keep the original script's output .txt file for comments, notes, and general information only
+* move the total-time-spent output to the header of the original script's output .txt file
+thank you!

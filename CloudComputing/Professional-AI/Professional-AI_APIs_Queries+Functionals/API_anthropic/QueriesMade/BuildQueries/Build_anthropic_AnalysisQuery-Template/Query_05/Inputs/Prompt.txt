@@ -1,0 +1,28 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        03 Dec 2026
+Revised:        
+
+
+
+
+The attached script works perfectly. Please make the following slight mofifications \
+* place all outputs in a new folder on the Desktop (/home/bruce-vdb/Desktop) labeled, Outputs_AnalysisQuery_anthropic \
+* generate file types as appropriate to the response. For example, if a .py script is called for, write the .py \
+script as a separate document, if a .tex document is called for, write the .tex doc as a separate document, etc \
+* keep the original script's output .txt file for comments, notes, and general information only
+* move the total-time-spent output to the header of the original script's output .txt file
+thank you!
+
+usr_msg = (
+    "The attached script works perfectly. Please make the following slight mofifications * Place all "
+    "outputs in a new folder on the Desktop (/home/bruce-vdb/Desktop) labeled, "
+    "Outputs_AnalysisQuery_anthropic * Generate file types as appropriate to the response. For example, "
+    "if a .py script is called for, write the .py script as a separate document, if a .tex document is "
+    "called for, write the .tex doc as a separate document, etc * Keep the original script's output .txt "
+    "file for comments, notes, and general information only * Move the total-time-spent output to the "
+    "header of the original script's output .txt file. Thank you!"
+)
+
+
