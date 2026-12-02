@@ -1,0 +1,23 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        02 Dec
+Revised:        
+
+
+Please modify the attached script so that the script can run in a Spyder venv pointing to the .csv files \
+and sending all outputs to a Desktop folder....something like this \
+<<< IPython in Spyder \
+    ndvi_A = /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_ndvi.csv \
+    ndvi_B = /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_pixels.csv \
+    OUTPUTS = /home/bruce-vdb/Desktop/COMPARE__ecdfs \
+>>> Thank you!
+
+
+usr_msg = (
+    "Please modify the attached script so that the script can run in a Spyder venv pointing to the .csv "
+    "files and sending all outputs to a Desktop folder....something like this <<< IPython in Spyder "
+    "ndvi_A = /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_ndvi.csv ndvi_B = "
+    "/home/bruce-vdb/Desktop/Test/UMA_S2_20220106_pixels.csv OUTPUTS = "
+    "/home/bruce-vdb/Desktop/COMPARE__ecdfs >>> Thank you!"
+)

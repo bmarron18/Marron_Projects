@@ -1,0 +1,126 @@
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        01 Dec 2026
+Revised:        
+
+
+
+
+-----------------------------------------
+[message id: msg_011ChdNAXfsnPrJ9WD4Q6Y62]
+# Modified script: `A_tmplt_COMPARE-ndvi-ecdfs_v1.1.py`
+
+## What changed
+
+1. **USER SETTINGS block near the top.** Set `ndvi_A`, `ndvi_B`, `OUTPUTS`, the column names and the options there, then press **F5** in Spyder.
+2. **Two run modes:**
+   - **Spyder / IPython (no command-line arguments):** the script uses the USER SETTINGS.
+   - **Terminal (with arguments):** the original CLI still works. There is a new `--outputs` option.
+3. **All outputs go to `OUTPUTS`.** The folder is created if it does not exist.
+   - `<prefix>_ecdf.png`: the ECDF figure
+   - `<prefix>_summary.txt`: a copy of everything printed to the console, plus the run settings
+   - `<prefix>_metrics.csv`: one row with all metrics (n, mean, D, W, AD, and so on), handy for stacking many runs
+   - `<prefix>_shift-function.csv`: the quantile shift function
+   - `<prefix>_bootstrap-W.csv`: the bootstrap replicates (only if the bootstrap is run)
+4. **No `sys.exit()` inside the analysis.** `sys.exit()` raises a `SystemExit` in the Spyder console. The analysis now raises a clear error instead, and the Spyder branch prints it cleanly.
+5. **Results stay in Spyder.** The figure appears in the Plots pane, and a `results` dict appears in the Variable Explorer.
+6. **Minor fixes:**
+   - `spearmanr(...)[0]` is used instead of `.statistic`, so it works on older SciPy too.
+   - Input files are checked for existence before reading.
+   - Labels default to the file names when the two samples come from different files.
+
+   ## Using it in Spyder
+
+1. Save the script anywhere, for example next to your CSVs. It no longer matters where it lives, because all paths are absolute.
+2. In the USER SETTINGS block, set **`COL_A` / `COL_B`** to the actual column names in your two files. I don't know what they are. If a name is wrong, the script prints the list of available columns so you can correct it. Your `_pixels.csv` file may well use a different column name than `_ndvi.csv`, in which case set `COL_B`.
+3. Press **F5**. You get:
+   - the figure in the Plots pane
+   - the summary in the console
+   - `results["metrics"]` and `results["shift"]` in the Variable Explorer
+   - all files in `/home/bruce-vdb/Desktop/COMPARE__ecdfs/`
+4. Set **`PAIRED = True`** only if both files list the same pixels in the same row order. Set `XY_COLS = ("x", "y")` and `BLOCK_SIZE = 300` (or similar) to get the bootstrap CI.
+
+**Tip:** if the Plots pane stays empty, check *Tools → Preferences → IPython console → Graphics → Backend*. "Inline" or "Automatic" both work with `plt.show()`.
+
+
+
+
+
+
+--------------------------------------
+In the definition
+
+$$D_{n,m}=\sup_{t}\,\bigl|\hat F_n(t)-\hat G_m(t)\bigr|,$$
+
+**$t$ is simply a value on the x-axis**, a position along the scale of your variable (for example, a height in metres, an NDVI value, or a concentration). It is the point at which you "evaluate" the two ECDFs.
+
+**What the ECDFs do with it.** $\hat F_n(t)$ is the fraction of sample-1 observations that are less than or equal to $t$. $\hat G_m(t)$ is the same fraction for sample 2. So for any chosen $t$, you get two numbers between 0 and 1, and their difference is the vertical gap between the curves at that spot.
+
+**Why it appears under the sup.** $\sup_t$ means "try every possible value of $t$ and keep the largest gap". In practice, since ECDFs only jump at observed data points, you only need to check $t$ at the values that appear in your pooled data.
+
+**Example.** If sample 1 is $\{1,2,3,4\}$ and sample 2 is $\{3,4,5,6\}$, then at $t=2$:
+- $\hat F_4(2)=2/4=0.50$
+- $\hat G_4(2)=0/4=0.00$
+- the gap is $0.50$.
+
+At $t=3$ the gap is $|0.75-0.25|=0.50$, and at $t=4$ it is $|1.00-0.50|=0.50$, so here $D=0.50$ and the maximum is reached at several values of $t$ ($t^\ast=2$ is the first one).
+
+$t$ is just a dummy variable, a placeholder you could rename $x$ or $s$ without changing anything. It is the "where along the axis" that the sup scans over.
+
+
+
+----------------------------------------
+`stat_metrics_explained.tex` now has a "Reading the notation in plain English" subsection in each of the four metric sections. Each one sits right after the definition and before the interpretation, the same place as the KS one. Each contains the plain-English readings of the formulas, a symbol-by-symbol table, a worked example, and a vocabulary list for reading the math aloud.
+
+The worked examples are:
+- **Wasserstein:** samples {1,2,3} and {2,3,4} give W₁ = 1, which matches the area between the ECDFs and the pure-shift rule.
+- **Shift function:** medians 10 and 13 and 90th percentiles 20 and 30 give Δ(0.5) = +3 and Δ(0.9) = +10, so group 2 has a heavier upper tail.
+- **Anderson–Darling:** A² = 3.2 is checked against approximate critical values of about 1.96 at 5% and 3.75 at 1%, and the capped significance level is explained.
+
+I wrote those two Anderson–Darling critical values from memory of SciPy's `anderson_ksamp` table, so check them against your SciPy version before relying on them. The file is still uncompiled, so give it a build to confirm the wider tables fit the page.
+
+
+-----------------------------------
+I'll write up the four metrics as a LaTeX document now.
+
+I've written the explanation to `stat_metrics_explained.tex`. I haven't compiled it, so run it through pdflatex or Overleaf to check it builds.
+
+It covers each metric with its formula, interpretation, and limitations:
+- **KS D and the "KS gap":** the largest vertical distance between the two ECDFs, the location where it occurs, and how its p-value is obtained.
+- **Wasserstein distance:** the area between the ECDFs, in the data's own units, and how it differs from KS.
+- **Shift function:** the quantile-by-quantile difference between groups, and how to read a constant, increasing, or decreasing shift.
+- **Anderson–Darling:** the tail-weighted statistic, including SciPy's capped significance level (0.001 to 0.25).
+
+It ends with a comparison table, a guide to reading the four together, and cautions. The main cautions are ties, very large samples, spatially autocorrelated data such as neighbouring raster pixels, and multiple testing across deciles.
+
+If you tell me which script or plot these metrics came from, I can tailor the explanation to your actual numbers.
+
+
+ndvi ECDF (empirical cumulative dist fxn) comparison
+---------------------------------------------------
+I'll write the script and the LaTeX file, then test the script on synthetic data.
+
+Both modes work. I'll silence the SciPy AD warnings (cosmetic) and view the plot.
+
+The script and plot work. Next is the LaTeX file.
+
+I've written both files. I ran the script on synthetic NDVI data (paired and two-file modes, plus the bootstrap) and compiled the `.tex` with no errors or warnings.
+
+**`ecdf_compare.py`** reads one or two CSV columns and plots the two ECDFs. A dashed vertical segment marks where the KS gap is largest, and the legend shows the KS D and the Wasserstein distance. The console output also gives the shift function and the Anderson-Darling statistic. Basic usage:
+
+```
+python ecdf_compare.py roi_a.csv --file-b roi_b.csv --col-a ndvi
+python ecdf_compare.py data.csv --col-a ndvi_t1 --col-b ndvi_t2 --paired
+```
+
+`--paired` is for case (a) (same pixels, two dates). It adds the pixel-wise difference summary, Spearman rho and a Wilcoxon test, using only pixels valid in both dates.
+
+Adding `--xy-cols x y --block-size 300` gives a spatial block bootstrap confidence interval for W. Block size is in your CSV's coordinate units, and you need coordinate columns in the file for this.
+
+The bootstrap resamples the two dates independently, so for paired data the interval is conservative. Resampling the same blocks for both dates would give a tighter one, which I can add if you want.
+
+**`ndvi_distribution_comparison.tex`** contains the earlier explanations (method choice, the NDVI-specific cases, the review of your two snippets) plus a short section on the script. It compiles with plain `pdflatex`.
+
+**Sources:** none; this is computed locally. The p-values the script prints are shown for completeness only and will be overconfident for spatially autocorrelated pixels, so rely on D, W, the shift function and the bootstrap interval.
+

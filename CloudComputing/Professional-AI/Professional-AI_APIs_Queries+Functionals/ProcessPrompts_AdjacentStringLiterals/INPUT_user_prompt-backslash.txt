@@ -1,6 +1,7 @@
-Review the attached docuents: (i) Template_01.py and (ii) Template_02.py. These scripts work perfectly. Given the correct \
-input files, they send their outputs to distinct folders (GeospatialDisplays+Data_NDVI, GeospatialDisplays+Data_RAOQ, and \
-GeospatialDisplays+Data_MESH). Combine the two scripts into ONE script, named \
-RL_WF01b_EXTRACT-ppstats_CALC-vbstat_BUILD-csvs+histos+graphics_v2.0.py. The combined script must execute and output all \
-the exact same items as the separate scripts. Keep all sections modularized for easy code reading. Send the outputs to the \
-above named folders exactly as in the separate scripts. Thank you!
+Please modify the attached script so that the script can run in a Spyder venv pointing to the .csv files \
+and sending all outputs to a Desktop folder....something like this \
+<<< IPython in Spyder \
+    ndvi_A = /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_ndvi.csv \
+    ndvi_B = /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_pixels.csv \
+    OUTPUTS = /home/bruce-vdb/Desktop/COMPARE__ecdfs \
+>>> Thank you!

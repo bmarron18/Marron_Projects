@@ -1,27 +1,65 @@
 #!/usr/bin/env python3
 """
-ecdf_compare.py
-Compare two NDVI (or any continuous) samples read from CSV columns.
+Created: 01 Dec 2026
+Modified: 
 
-Outputs
+@author: bruce-vdb, claude
+
+
+---------------------------------------------------------------------------
+A_tmplt_COMPARE-ndvi-ecdfs_v1.0.py
+----------------------------------------------------------------------------
+Compare two NDVI (or any continuous) samples read from CSV columns.
+See folder, "EXPLANATION_stat-metrics" interpretation of results
+
+
+-------
+OUTPUTS
+-------
   - ECDF overlay with the KS statistic marked (location of the largest gap)
     and the Wasserstein distance shown in the legend
-  - Console summary: KS D, Wasserstein W, Anderson-Darling, quantile shift function
+  - Console summary: KS D, Wasserstein W, quantile shift function, Anderson-Darling
+  
   - Optional paired analysis (--paired): pixel-wise differences, Spearman, Wilcoxon
   - Optional spatial block bootstrap CI for W (--xy-cols X Y --block-size B)
 
-Examples
-  # two columns in the same CSV
-  python ecdf_compare.py data.csv --col-a ndvi_t1 --col-b ndvi_t2
+-----------------
+QUICK START
+-----------------
+1. Place a copy of the script in the folder containing the .csv file(s)
 
-  # two files, same column name, independent samples (e.g. two ROIs)
-  python ecdf_compare.py roi_a.csv --file-b roi_b.csv --col-a ndvi \
-      --label-a "ROI A" --label-b "ROI B"
 
-  # same pixels at two dates (paired), with block bootstrap CI
-  python ecdf_compare.py data.csv --col-a ndvi_t1 --col-b ndvi_t2 --paired \
-      --xy-cols x y --block-size 300
+2. IFF the data are in two columns in the same CSV, run:
+    
+    python A_tmplt_COMPARE-ndvi-ecdfs_v1.0.py data.csv --col-a ndvi_t1 --col-b ndvi_t2
+
+3. IFF the data are in two files AND share same column name, run:
+    
+    python A_tmplt_COMPARE-ndvi-ecdfs_v1.0.py roi_a.csv --file-b roi_b.csv --col-a ndvi \
+    --label-a "ROI A" --label-b "ROI B"
+
+
+  Example:
+
+<<< IPython in Spyder
+    ndvi_A = "/home/bruce-vdb/Desktop/Test/UMA_S2_20220106_ndvi.csv"
+    ndvi_B = "/home/bruce-vdb/Desktop/Test/UMA_S2_20220106_pixels.csv"
+    OUTPUTS = "/home/bruce-vdb/Desktop/COMPARE__ecdfs
+>>>
+    
+    
+    
+
+4. IFF the data have the exact same pixels but at two separate dates (paired), can use a block bootstrap CI,
+and obtain pixel-wise differences (Spearman, Wilcoxon) run:
+
+    python A_tmplt_COMPARE-ndvi-ecdfs_v1.0.py data.csv --col-a ndvi_t1 --col-b ndvi_t2 --paired \
+    --xy-cols x y --block-size 300
+
 """
+# %%
+
+
 import argparse
 import sys
 import warnings

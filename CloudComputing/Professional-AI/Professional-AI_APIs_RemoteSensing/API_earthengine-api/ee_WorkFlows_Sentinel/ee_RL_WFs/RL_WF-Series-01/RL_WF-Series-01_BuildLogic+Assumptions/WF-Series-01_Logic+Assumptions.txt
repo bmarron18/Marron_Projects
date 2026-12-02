@@ -84,33 +84,6 @@ Important Caveat: connectedComponents requires a maxSize parameter (in pixels). 
 
 
 
-ndvi ECDF (empirical cumulative dist fxn) comparison
----------------------------------------------------
-I'll write the script and the LaTeX file, then test the script on synthetic data.
-
-Both modes work. I'll silence the SciPy AD warnings (cosmetic) and view the plot.
-
-The script and plot work. Next is the LaTeX file.
-
-I've written both files. I ran the script on synthetic NDVI data (paired and two-file modes, plus the bootstrap) and compiled the `.tex` with no errors or warnings.
-
-**`ecdf_compare.py`** reads one or two CSV columns and plots the two ECDFs. A dashed vertical segment marks where the KS gap is largest, and the legend shows the KS D and the Wasserstein distance. The console output also gives the shift function and the Anderson-Darling statistic. Basic usage:
-
-```
-python ecdf_compare.py roi_a.csv --file-b roi_b.csv --col-a ndvi
-python ecdf_compare.py data.csv --col-a ndvi_t1 --col-b ndvi_t2 --paired
-```
-
-`--paired` is for case (a) (same pixels, two dates). It adds the pixel-wise difference summary, Spearman rho and a Wilcoxon test, using only pixels valid in both dates.
-
-Adding `--xy-cols x y --block-size 300` gives a spatial block bootstrap confidence interval for W. Block size is in your CSV's coordinate units, and you need coordinate columns in the file for this.
-
-The bootstrap resamples the two dates independently, so for paired data the interval is conservative. Resampling the same blocks for both dates would give a tighter one, which I can add if you want.
-
-**`ndvi_distribution_comparison.tex`** contains the earlier explanations (method choice, the NDVI-specific cases, the review of your two snippets) plus a short section on the script. It compiles with plain `pdflatex`.
-
-**Sources:** none; this is computed locally. The p-values the script prints are shown for completeness only and will be overconfident for spatially autocorrelated pixels, so rely on D, W, the shift function and the bootstrap interval.
-
 
 
 

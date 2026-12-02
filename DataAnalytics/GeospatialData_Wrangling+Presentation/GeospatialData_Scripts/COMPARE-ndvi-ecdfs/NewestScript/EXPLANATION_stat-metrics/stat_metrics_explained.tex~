@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{hyperref}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\newcommand{\ecdf}{\hat{F}}
+\DeclareMathOperator*{\supp}{sup}
+
+\title{Comparing Two Distributions:\\KS, Wasserstein, Shift Function and Anderson--Darling}
+\author{}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Context}
+
+The sentence under discussion reads:
+\begin{quote}
+\emph{The KS gap is largest, and the legend shows the KS $D$ and the Wasserstein distance. The console output also gives the shift function and the Anderson--Darling statistic.}
+\end{quote}
+It describes a two-sample comparison between distributions, for instance two groups, two time periods, or two sensors. A plot typically overlays the two empirical cumulative distribution functions (ECDFs), marks the point where they are furthest apart (the ``KS gap''), and reports summary numbers. This document explains each quantity: what it measures, how it is computed, how to read it, and its weaknesses.
+
+Throughout, let $X_1,\dots,X_n$ and $Y_1,\dots,Y_m$ be two independent samples with unknown distribution functions $F$ and $G$, and ECDFs
+\[
+\ecdf_n(t)=\frac1n\sum_{i=1}^n \mathbf 1\{X_i\le t\},\qquad
+\hat G_m(t)=\frac1m\sum_{j=1}^m \mathbf 1\{Y_j\le t\}.
+\]
+The null hypothesis for all tests below is $H_0: F=G$.
+
+%-------------------------------------------------------------
+\section{Kolmogorov--Smirnov statistic $D$ and the ``KS gap''}
+
+\subsection{Definition}
+The two-sample KS statistic is the largest vertical distance between the two ECDFs:
+\[
+D_{n,m}=\supp_{t}\,\bigl|\ecdf_n(t)-\hat G_m(t)\bigr|.
+\]
+The location
+\[
+t^\ast=\arg\max_t \bigl|\ecdf_n(t)-\hat G_m(t)\bigr|
+\]
+is the point where the ``KS gap is largest''. Plots usually draw a vertical segment at $t^\ast$ between the two ECDF curves. This segment is the visual meaning of $D$.
+
+\subsection{Reading the notation in plain English}
+
+\paragraph{The statistic.}
+\[
+D_{n,m}=\supp_{t}\,\bigl|\ecdf_n(t)-\hat G_m(t)\bigr|
+\]
+\emph{Read aloud:} ``$D$ is the supremum, over all values $t$, of the absolute difference between the two empirical CDFs at $t$.''
+
+\begin{center}
+\small
+\begin{tabular}{p{3.2cm}p{10cm}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$D_{n,m}$ & The KS statistic. The subscripts are the sample sizes: $n$ observations in sample~1 and $m$ in sample~2.\\
+$\ecdf_n(t)$ & The empirical CDF of sample~1 at $t$: the fraction of sample-1 values that are $\le t$.\\
+$\hat G_m(t)$ & The same quantity for sample~2.\\
+$\ecdf_n(t)-\hat G_m(t)$ & How far apart the two curves are at one specific value $t$.\\
+$|\cdot|$ & Absolute value, so it does not matter which curve is higher.\\
+$\sup_t$ & ``Supremum over $t$'': try every possible $t$ and keep the largest result. For ECDFs, which are step functions, this is simply the maximum.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Plain English:} slide along the $x$-axis. At every point, measure the vertical gap between the two curves, ignoring the sign. $D$ is the biggest gap found.
+
+\paragraph{The location of the gap.}
+\[
+t^\ast=\arg\max_t \bigl|\ecdf_n(t)-\hat G_m(t)\bigr|
+\]
+\emph{Read aloud:} ``$t$-star is the argument that maximizes the absolute difference between the two ECDFs.''
+
+The two formulas differ in what they return:
+\begin{itemize}
+  \item $\sup$ (or $\max$) returns the \textbf{height} of the biggest gap, which is the value $D$.
+  \item $\arg\max$ returns the \textbf{location} of that gap, that is, the value $t^\ast$ at which it occurs.
+\end{itemize}
+\emph{Plain English:} $t^\ast$ is the $x$-value where the two curves are furthest apart.
+
+\paragraph{Putting it together.}
+``The KS statistic $D$ is the largest vertical distance between the two empirical CDFs, and it occurs at $t^\ast$. For example, if $D=0.30$ at $t^\ast=12$, then at the value $12$ the two samples differ by 30 percentage points in the share of observations below it.''
+
+\paragraph{Vocabulary for reading math aloud.}
+\begin{itemize}
+  \item $\sup$ is pronounced ``sup'' or ``supremum''. It is the least upper bound, which is the maximum for our purposes.
+  \item $\arg\max$ is pronounced ``arg max'' or ``the argument of the maximum''.
+  \item A hat, as in $\hat F$, means ``estimated from data'' (the empirical rather than the true CDF).
+  \item A star, as in $t^\ast$, usually marks a special or optimal value.
+\end{itemize}
+
+\subsection{Interpretation}
+\begin{itemize}
+  \item $D\in[0,1]$. $D=0$ means identical ECDFs. $D=1$ means the samples do not overlap at all.
+  \item $D$ is dimensionless and has a direct probabilistic reading: at $t^\ast$, the share of observations below $t^\ast$ differs by $D$ between the two groups (for example, $D=0.30$ means 30 percentage points).
+  \item The location $t^\ast$ tells you \emph{where} the distributions differ most, which is often more informative than the number itself.
+\end{itemize}
+
+\subsection{Hypothesis test}
+Under $H_0$ and continuous data, $D_{n,m}$ is distribution-free. Asymptotically,
+\[
+\sqrt{\tfrac{nm}{n+m}}\;D_{n,m}\;\xrightarrow{d}\;K,\qquad
+\Pr(K>\lambda)=2\sum_{k=1}^{\infty}(-1)^{k-1}e^{-2k^2\lambda^2}.
+\]
+The $p$-value is obtained from this distribution (or exactly for small samples). A rough critical value at level $\alpha$ is
+\[
+D_\alpha \approx c(\alpha)\sqrt{\frac{n+m}{nm}},\qquad c(0.05)\approx1.36,\; c(0.01)\approx1.63 .
+\]
+
+\subsection{Strengths and weaknesses}
+\begin{tabular}{p{0.45\textwidth}p{0.45\textwidth}}
+\toprule
+\textbf{Strengths} & \textbf{Weaknesses}\\
+\midrule
+Non-parametric, no distributional assumption & Most sensitive near the centre of the distribution, weak in the tails\\
+Detects shifts in location, scale and shape & Reports only one point (the maximum) and ignores the rest of the curve\\
+Easy to visualise and explain & Conservative for discrete data or with many ties\\
+Effect size ($D$) is on a bounded, intuitive scale & Says nothing about the size of the difference in the original units\\
+\bottomrule
+\end{tabular}
+
+%-------------------------------------------------------------
+\section{Wasserstein distance}
+
+\subsection{Definition}
+The (first-order) Wasserstein distance, also called the Earth Mover's Distance in one dimension, is
+\[
+W_1(F,G)=\int_{-\infty}^{\infty}\bigl|F(t)-G(t)\bigr|\,dt
+=\int_0^1\bigl|F^{-1}(u)-G^{-1}(u)\bigr|\,du .
+\]
+The empirical version replaces $F,G$ by $\ecdf_n,\hat G_m$. The two forms are equivalent in one dimension: the first is the \emph{area between the ECDFs}, the second is the average absolute difference between matching quantiles.
+
+More generally, for $p\ge1$,
+\[
+W_p(F,G)=\Bigl(\int_0^1\bigl|F^{-1}(u)-G^{-1}(u)\bigr|^p\,du\Bigr)^{1/p}.
+\]
+The value reported in a legend is almost always $W_1$.
+
+\subsection{Reading the notation in plain English}
+
+\paragraph{The statistic.}
+\[
+W_1(F,G)=\int_{-\infty}^{\infty}\bigl|F(t)-G(t)\bigr|\,dt
+=\int_0^1\bigl|F^{-1}(u)-G^{-1}(u)\bigr|\,du
+\]
+\emph{Read aloud (first form):} ``$W$-one of $F$ and $G$ is the integral, over the whole real line, of the absolute difference between the two CDFs.''
+
+\emph{Read aloud (second form):} ``$W$-one is the integral from zero to one of the absolute difference between the two quantile functions at level $u$.''
+
+\begin{center}
+\small
+\begin{tabular}{p{3.2cm}p{10cm}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$W_1(F,G)$ & First-order Wasserstein distance between distributions $F$ and $G$.\\
+$F(t),\,G(t)$ & The CDFs: the probability of being $\le t$ in group~1 and group~2. In practice the empirical versions $\ecdf_n,\hat G_m$ are used.\\
+$|F(t)-G(t)|$ & The vertical gap between the two curves at $t$.\\
+$\int_{-\infty}^{\infty}\!\dots\,dt$ & ``Add up'' the gap over every $t$. Geometrically, this is the \emph{area} between the two curves.\\
+$F^{-1}(u)$ & The quantile function: the value below which a fraction $u$ of group~1 lies. For example $F^{-1}(0.5)$ is the median.\\
+$u$ & A probability level between $0$ and $1$.\\
+$\int_0^1\!\dots\,du$ & Average over all quantile levels. Geometrically, the same area, measured horizontally instead of vertically.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Plain English:} the area trapped between the two ECDF curves. Equivalently, line up both samples from smallest to largest and average how far apart the matching values are.
+
+\paragraph{The general version.}
+\[
+W_p(F,G)=\Bigl(\int_0^1\bigl|F^{-1}(u)-G^{-1}(u)\bigr|^p\,du\Bigr)^{1/p}
+\]
+\emph{Read aloud:} ``$W$-$p$ is the $p$-th root of the integral from zero to one of the absolute quantile difference raised to the power $p$.'' Larger $p$ penalises big gaps more heavily. $p=1$ treats all gaps in proportion to their size.
+
+\paragraph{Worked example.}
+Let sample~1 be $\{1,2,3\}$ and sample~2 be $\{2,3,4\}$. Sorting and matching values gives the pairs $(1,2),(2,3),(3,4)$, each a distance of $1$ apart. So $W_1=\tfrac13(1+1+1)=1$. This agrees with the area view: the ECDFs differ by $1/3$ over each of three unit-length intervals, giving $3\times\tfrac13\times1=1$. It also agrees with the rule that a pure shift by $\delta$ gives $W_1=|\delta|$. In a legend, ``$W_1=2.4$'' for data in metres reads: ``on average, each observation would have to move $2.4$\,m to turn one distribution into the other.''
+
+\paragraph{Vocabulary for reading math aloud.}
+\begin{itemize}
+  \item $\int$ is pronounced ``the integral of''. It is a continuous sum, i.e.\ area under a curve.
+  \item $F^{-1}$ is pronounced ``$F$ inverse'' and means the \emph{quantile function} (not $1/F$).
+  \item $dt$ and $du$ say which variable you are integrating over: ``with respect to $t$'', ``with respect to $u$''.
+  \item $|\cdot|$ is ``the absolute value of'', and $(\cdot)^{1/p}$ is ``the $p$-th root''.
+\end{itemize}
+
+\subsection{Interpretation}
+\begin{itemize}
+  \item It has the \textbf{same units as the data}. If the variable is measured in metres, $W_1=2.4$ means that on average, mass must be moved $2.4$\,m to turn one distribution into the other.
+  \item $W_1=0$ if and only if the distributions are identical.
+  \item For a pure location shift ($G(t)=F(t-\delta)$), $W_1=|\delta|$.
+  \item Unlike $D$, it uses the \emph{whole} curve and grows with how far apart the distributions are, not only how much the probabilities differ.
+\end{itemize}
+
+\subsection{Relation to the KS statistic}
+$D$ is the \emph{maximum height} of the gap between the ECDFs, while $W_1$ is the \emph{area} of that gap. They can disagree:
+\begin{itemize}
+  \item Large $D$, small $W_1$: a narrow bump of disagreement (many observations differ, but only slightly in value).
+  \item Small $D$, large $W_1$: a few heavy-tailed outliers that move the area a lot without creating a tall gap.
+\end{itemize}
+Reporting both gives a more complete picture. Note that $W_1$ has no universal $p$-value, so significance is usually assessed by permutation or bootstrap.
+
+%-------------------------------------------------------------
+\section{Shift function}
+
+\subsection{Definition}
+The shift function describes \emph{how much each part of one distribution must be moved} to match the other. The Doksum shift function is
+\[
+\Delta(x)=G^{-1}\bigl(F(x)\bigr)-x ,
+\]
+that is, for a value $x$ at quantile level $q=F(x)$ in group~1, the shift is the difference to the value at the same quantile in group~2. Equivalently, in terms of quantiles,
+\[
+\Delta(q)=Q_G(q)-Q_F(q),\qquad q\in(0,1).
+\]
+In practice $\Delta(q)$ is estimated at a grid of quantiles (often the deciles $q=0.1,\dots,0.9$), using the Harrell--Davis quantile estimator, with confidence intervals from a bootstrap (Wilcox's shift function approach).
+
+\subsection{Reading the notation in plain English}
+
+\paragraph{The shift function.}
+\[
+\Delta(x)=G^{-1}\bigl(F(x)\bigr)-x
+\qquad\text{equivalently}\qquad
+\Delta(q)=Q_G(q)-Q_F(q)
+\]
+\emph{Read aloud (first form):} ``Delta of $x$ is $G$-inverse of $F$ of $x$, minus $x$.''
+
+\emph{Read aloud (second form):} ``Delta of $q$ is the $q$-th quantile of group~2 minus the $q$-th quantile of group~1.''
+
+\begin{center}
+\small
+\begin{tabular}{p{3.2cm}p{10cm}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$\Delta(x)$ or $\Delta(q)$ & The shift: how much group~2 must be moved (up or down) to match group~1 at that point of the distribution.\\
+$F(x)$ & The CDF of group~1 at $x$: the quantile level $q$ that $x$ occupies in group~1.\\
+$G^{-1}(\cdot)$ & The quantile function of group~2: converts a probability level into a value of the variable.\\
+$G^{-1}(F(x))$ & ``The value in group~2 that sits at the same rank as $x$ does in group~1.''\\
+$Q_F(q),\,Q_G(q)$ & Alternative notation for $F^{-1}(q)$ and $G^{-1}(q)$: the $q$-th quantile of each group.\\
+$q$ & A probability level in $(0,1)$, e.g.\ $0.5$ for the median or $0.9$ for the 90th percentile.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Plain English:} pick a rank (say, the 90th percentile), look up the value at that rank in each group, and subtract. Repeat for many ranks. The resulting curve shows how the groups differ at the bottom, middle and top of the distribution.
+
+\paragraph{Worked example.}
+Suppose group~1 has median $10$ and 90th percentile $20$, and group~2 has median $13$ and 90th percentile $30$. Then
+\[
+\Delta(0.5)=13-10=+3,\qquad \Delta(0.9)=30-20=+10 .
+\]
+Reading: group~2 is larger than group~1 at both points, and the gap grows toward the top. A shift that increases with $q$ means group~2 has a heavier upper tail (more spread), not just a uniform shift. If both values were $+3$, it would be a pure location shift.
+
+\paragraph{Vocabulary for reading math aloud.}
+\begin{itemize}
+  \item $G^{-1}(F(x))$ is a \emph{composition}: apply $F$ first, then $G^{-1}$ to the result. Say ``$G$-inverse of $F$ of $x$''.
+  \item $Q$ is the usual letter for a quantile function. $Q_F(0.5)$ is ``the median of $F$''.
+  \item $\Delta$ (capital delta) conventionally means ``a difference'' or ``a change''.
+  \item A hat on $\Delta$ or $Q$ means it is estimated from the sample (for instance with the Harrell--Davis estimator).
+\end{itemize}
+
+\subsection{Interpretation}
+\begin{itemize}
+  \item $\Delta(q)>0$: group~2 is larger than group~1 at that quantile; $\Delta(q)<0$: smaller.
+  \item A \textbf{constant} $\Delta(q)\equiv\delta$ means a pure location shift.
+  \item $\Delta(q)$ \textbf{increasing in $q$} means group~2 has a heavier upper tail (larger spread); \textbf{decreasing} means the opposite.
+  \item Confidence intervals that exclude $0$ at certain deciles show \emph{where} in the distribution the groups differ significantly, which a single test statistic cannot do.
+\end{itemize}
+Because it is in the original units, the shift function complements $D$ (probability scale) and $W_1$ (a single averaged number) with a quantile-by-quantile description. Multiple deciles are tested at once, so reported intervals should be adjusted for simultaneous coverage.
+
+%-------------------------------------------------------------
+\section{Anderson--Darling statistic}
+
+\subsection{Definition}
+The Anderson--Darling (AD) test is also an ECDF-based test, but it integrates the squared difference with a weight that emphasises the tails. For the one-sample case against a fully specified $F_0$,
+\[
+A^2=n\int_{-\infty}^{\infty}\frac{\bigl(\ecdf_n(t)-F_0(t)\bigr)^2}{F_0(t)\bigl(1-F_0(t)\bigr)}\,dF_0(t).
+\]
+For the two-sample (or $k$-sample) problem, as in Scholz and Stephens (1987), the same idea is applied to the pooled sample, comparing each sample's ECDF to the pooled ECDF $H_N$ with $N=n+m$:
+\[
+A^2_{n,m}=\frac{nm}{N}\int \frac{\bigl(\ecdf_n(t)-\hat G_m(t)\bigr)^2}{H_N(t)\bigl(1-H_N(t)\bigr)}\,dH_N(t)
+\]
+(in practice a rank-based computational form is used, which handles ties).
+
+\subsection{Reading the notation in plain English}
+
+\paragraph{The one-sample statistic.}
+\[
+A^2=n\int_{-\infty}^{\infty}\frac{\bigl(\ecdf_n(t)-F_0(t)\bigr)^2}{F_0(t)\bigl(1-F_0(t)\bigr)}\,dF_0(t)
+\]
+\emph{Read aloud:} ``$A$-squared is $n$ times the integral of the squared difference between the empirical CDF and the reference CDF, divided by $F_0$ times one-minus-$F_0$.''
+
+\paragraph{The two-sample statistic.}
+\[
+A^2_{n,m}=\frac{nm}{N}\int \frac{\bigl(\ecdf_n(t)-\hat G_m(t)\bigr)^2}{H_N(t)\bigl(1-H_N(t)\bigr)}\,dH_N(t)
+\]
+\emph{Read aloud:} ``$A$-squared is $nm$ over $N$ times the integral of the squared gap between the two ECDFs, divided by the pooled CDF times one-minus-the-pooled-CDF.''
+
+\begin{center}
+\small
+\begin{tabular}{p{3.2cm}p{10cm}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+$A^2$ & The Anderson--Darling statistic. Larger means stronger evidence of a difference.\\
+$n,\,m$ & Sizes of sample~1 and sample~2.\\
+$N=n+m$ & Size of the pooled (combined) sample.\\
+$\ecdf_n(t),\,\hat G_m(t)$ & The two empirical CDFs.\\
+$F_0(t)$ & In the one-sample case, the fully specified reference CDF being tested against.\\
+$H_N(t)$ & The pooled ECDF: the CDF of all $N$ observations together. It plays the role of $F_0$ in the two-sample case.\\
+$(\ecdf_n-\hat G_m)^2$ & The squared gap between the curves. Squaring makes all gaps positive and punishes large ones more.\\
+$H_N(1-H_N)$ & The denominator. It is small near the extremes ($H_N\approx0$ or $1$), so gaps in the tails get a \emph{large weight}; it is largest at the median, so gaps there get the smallest weight.\\
+$nm/N$ & A scaling factor that grows with sample size, so that the statistic has a stable distribution under $H_0$.\\
+$\int\!\dots\,dH_N(t)$ & Sum the weighted squared gaps over the data, with the pooled distribution as the measure.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\emph{Plain English:} measure the squared gap between the two ECDFs at every point, boost it where we are in the tails (where data are scarce and a gap is more surprising), and add everything up.
+
+\paragraph{Worked example.}
+Suppose a two-sample test returns $A^2=3.2$. SciPy's \texttt{anderson\_ksamp} for two samples has approximate critical values of about $1.96$ at the 5\% level and $3.75$ at the 1\% level. Since $3.2>1.96$ the null hypothesis of equal distributions is rejected at 5\%, but since $3.2<3.75$ it is not rejected at 1\%, so the significance level lies between $0.01$ and $0.05$. If the same function reports a significance level of $0.25$, read it as ``$p\ge0.25$'', because the value is capped at the ends of the range ($0.001$ to $0.25$).
+
+\paragraph{Vocabulary for reading math aloud.}
+\begin{itemize}
+  \item $A^2$ is pronounced ``$A$-squared''. The square is part of the name, not of an $A$.
+  \item $dF_0(t)$ or $dH_N(t)$ is pronounced ``with respect to $F_0$'' (or $H_N$) and means the integral is weighted by the distribution itself.
+  \item $1-F_0(t)$ is the \emph{survival function}: the probability of exceeding $t$.
+  \item $N$ (capital) is the total pooled sample size, $n$ and $m$ (lowercase) are the individual sizes.
+  \item A subscript $0$, as in $F_0$ or $H_0$, conventionally marks the ``null'' or ``reference'' quantity.
+\end{itemize}
+
+\subsection{Interpretation}
+\begin{itemize}
+  \item The weight $1/[H(1-H)]$ is large near $H=0$ and $H=1$, so AD is much more sensitive to \textbf{tail differences} than KS.
+  \item A large $A^2$ is evidence against $H_0:F=G$. The statistic is compared to tabulated critical values or a permutation distribution.
+  \item In SciPy, \texttt{scipy.stats.anderson\_ksamp} returns the statistic, critical values, and an approximate significance level, which is \emph{capped} to the interval $[0.001,\,0.25]$. A reported $0.25$ therefore means ``$p\ge0.25$'', and $0.001$ means ``$p\le0.001$''.
+  \item Like KS, it does not give an effect size in the data's units, so it should be read together with $W_1$ and the shift function.
+\end{itemize}
+
+%-------------------------------------------------------------
+\section{Side-by-side comparison}
+
+\begin{center}
+\small
+\begin{tabular}{p{2.6cm}p{3.2cm}p{3.4cm}p{4.2cm}}
+\toprule
+\textbf{Metric} & \textbf{What it summarises} & \textbf{Units / scale} & \textbf{Most sensitive to}\\
+\midrule
+KS $D$ & Maximum ECDF gap & Probability, $[0,1]$ & Differences near the centre\\
+Wasserstein $W_1$ & Area between ECDFs & Same as the data & Overall displacement, including tails and outliers\\
+Shift function $\Delta(q)$ & Quantile-wise difference & Same as the data, per quantile & Where and how the groups differ\\
+Anderson--Darling $A^2$ & Tail-weighted ECDF discrepancy & Dimensionless test statistic & Tail differences\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{How to read them together}
+
+\begin{enumerate}
+  \item Use the \textbf{KS $D$ and its location $t^\ast$} to see whether there is a clear difference and where the ECDFs separate the most.
+  \item Use \textbf{$W_1$} to quantify the magnitude in the original units.
+  \item Use the \textbf{shift function} to describe the nature of the difference (uniform shift, change in spread, tail-only difference).
+  \item Use \textbf{Anderson--Darling} as a check on whether the difference is concentrated in the tails, where KS has little power.
+  \item If KS is non-significant but AD is significant, suspect a tail difference. If $W_1$ is large but $D$ is small, suspect outliers or a heavy tail.
+\end{enumerate}
+
+\section{Practical cautions}
+\begin{itemize}
+  \item \textbf{Ties and discrete data:} KS and AD $p$-values assume continuous data and become approximate (usually conservative) with many ties.
+  \item \textbf{Sample size:} with large $n,m$, tiny and practically irrelevant differences become ``significant'', so judge $D$, $W_1$ and $\Delta(q)$ as effect sizes, not only the $p$-values.
+  \item \textbf{Spatial and temporal dependence:} all tests assume independent observations. For autocorrelated or spatially clustered data (e.g.\ neighbouring pixels in remote-sensing rasters) the effective sample size is much smaller, and $p$-values will be too optimistic. Subsampling or block bootstrap is advisable.
+  \item \textbf{Multiple testing:} the deciles in a shift function, and any multiple comparisons across variables, require adjustment.
+\end{itemize}
+
+\section*{References}
+\begin{itemize}
+  \item Kolmogorov, A. (1933); Smirnov, N. (1948). Foundational papers on the KS test.
+  \item Anderson, T.W.\ and Darling, D.A.\ (1952). Asymptotic theory of certain ``goodness of fit'' criteria based on stochastic processes. \emph{Annals of Mathematical Statistics}, 23.
+  \item Scholz, F.W.\ and Stephens, M.A.\ (1987). $K$-sample Anderson--Darling tests. \emph{JASA}, 82.
+  \item Doksum, K.A.\ (1974). Empirical probability plots and statistical inference for nonlinear models in the two-sample case. \emph{Annals of Statistics}, 2.
+  \item Wilcox, R.R.\ (2012). \emph{Introduction to Robust Estimation and Hypothesis Testing}, 3rd ed.\ (shift function).
+  \item Villani, C.\ (2009). \emph{Optimal Transport: Old and New} (Wasserstein distance).
+\end{itemize}
+
+\end{document}
