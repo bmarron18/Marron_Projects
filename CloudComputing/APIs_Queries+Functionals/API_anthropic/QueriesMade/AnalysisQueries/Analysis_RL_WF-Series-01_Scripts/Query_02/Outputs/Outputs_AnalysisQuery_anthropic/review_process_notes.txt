@@ -1,0 +1,125 @@
+REVIEW PROCESS NOTES
+====================
+
+Task
+----
+Review two Python scripts cell by cell. Cells are the Spyder "# %%"
+demarcations. For each script, write a detailed explanation of purpose and
+functionality to a .tex file.
+
+Deliverables
+  1. RL_WF01a_v1.3_code_explanation.tex
+       for RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+vbstats_BUILD-csv+png+html_v1.3.py
+  2. RL_WF01b_v2.0_code_explanation.tex
+       for RL_WF01b_EXTRACT-ppstats_CALC-vbstat_BUILD-csvs+histos+graphics_v2.0.py
+  3. review_process_notes.txt (this file)
+
+Method
+------
+1. Segmentation
+   Each script was split at every "# %%" marker. The code before the first
+   marker (shebang plus module docstring) is treated as Cell 0, because Spyder
+   also treats that region as a cell.
+     WF01a: 20 cells (0-19)
+     WF01b: 12 cells (0-11)
+
+2. Static reading
+   - Each cell was read line by line.
+   - The analysis recorded: what the cell creates (variables, functions, files),
+     what it depends on from earlier cells, and when it triggers computation.
+   - For the Earth Engine script, lazy (server-side) objects were separated
+     from the points where computation actually happens: getInfo, thumbnail
+     download, export tasks, and map tiles.
+
+3. Verification of the maths
+   The formulas were checked against the code:
+   - NDVI
+   - the ratio-of-means ("unbiased") NDVI
+   - Rao's Q, by tracing the array shapes [N,1] -> [N,nb] -> [N,N,nb]
+     -> [N,N,1] -> scalar
+   - raw and relative effective mesh size
+   - the VIBE Index
+   Numerical statements in the docstrings were also checked, for example:
+   - about 282,700 pixels in a 3 km circle at 10 m
+   - the 7.7x memory factor for a 5x5 window (625/81)
+   - 50 MB for the figure buffer
+
+4. Cross-script consistency
+   WF01b consumes WF01a's outputs, so these were compared between the scripts:
+   - roistats column names and letters
+   - class rules
+   - coordinate conventions
+   - no-data conventions
+   - file naming
+
+5. Writing
+   Each .tex file contains an overview, a cell map table, one subsection per
+   cell, and review observations (strengths, points to check). The files use
+   only standard packages: lmodern, geometry, amsmath, booktabs, longtable,
+   array, xcolor, listings, enumitem, underscore. Compile each with pdflatex,
+   twice so the table of contents resolves.
+
+Limitations
+-----------
+- The code was NOT executed. There was no Earth Engine account, GCS bucket or
+  data files available. Statements about run-time behaviour are inferred from
+  the code and from library documentation as understood at the time of
+  writing.
+- Items that depend on library details are marked "to verify" or "check" in
+  the .tex files:
+  - how GEE writes masked pixels in GeoTIFF exports and whether a GDAL_NODATA
+    tag is written
+  - what tifffile's page.nodata returns when no tag is present (this relies on
+    the note in the WF01b header)
+  - whether pixelCoordinates() gives pixel corners or centres
+- The opinions on the VIBE parameters (the 0.5 split, the exponent bins) are
+  observations about how the formula behaves. They are not ecological
+  judgements; the intended calibration should be confirmed by the authors.
+
+Main findings (details in the .tex files)
+-----------------------------------------
+WF01a v1.3
+  - The design is sound: one threshold rule everywhere, unweighted reducers on
+    a fixed 10 m grid, Rao's Q computed on a reprojected grid with a
+    completeness mask, and reduceToVectors for MESH.
+  - Check or improve:
+    - set an explicit no-data value for the GeoTIFF exports
+    - possible 5 m coordinate offset (corner vs centre) between the WF01a pixel
+      CSV and the WF01b CSVs
+    - sort + toList over patch polygons can be heavy when there are many
+      patches
+    - the scene-level cloud filter also removes tiles from the selected-date
+      mosaic
+    - when one export fails, the other tasks keep running on GEE
+    - the docstring has a typo ("Ceated") and a title that does not match the
+      file name
+
+WF01b v2.0
+  - The ring-label fix from WF01a v1.3 was not carried over (no guard, no
+    clip_on, bbox_inches="tight").
+  - The per-patch bar chart, legend and area loop grow with the number of
+    patches. There is a risk of very large or slow figures, and of a
+    ValueError when there are no patches.
+  - The no-data assumptions could hide real zeros (Part A) or merge the area
+    outside the ROI with "not in a patch" (Part B).
+  - NDVI class edges and interval conventions differ from WF01a.
+  - The Part A TIF names are hard-coded while MESH is auto-discovered.
+  - VIBE: the d factor is probably almost always 0.7 with a 0.5 split. The
+    exponent bins make VIBE discontinuous and non-monotonic in A. A > 0.25 is
+    guaranteed, so part of the first bin can never be reached.
+  - The column letters G/H/I/J are spreadsheet positions in the v1.3 CSV.
+    They are consistent with WF01a, which uses a different (V1.1) letter
+    scheme in its comments.
+
+Suggested verification checklist (run once on real data)
+--------------------------------------------------------
+[ ] Open a WF01a *_ndvi.tif and look in *_tags.txt for a GDAL_NODATA tag and
+    the value written outside the circle.
+[ ] Compare the x/y of a few pixels in WF01a *_pixels.csv and in the WF01b
+    NDVI CSV. Is the offset 0 or 5 m?
+[ ] Note n_patches in roistats. If it is in the hundreds or more, check the
+    size and readability of the two MESH PNGs.
+[ ] Check that WF01b's printed "MESH from raster" matches the roistats
+    mesh_raw_ha.
+[ ] Look at mesh_relative and raoq_roi over several dates against the 0.5
+    split used for d.

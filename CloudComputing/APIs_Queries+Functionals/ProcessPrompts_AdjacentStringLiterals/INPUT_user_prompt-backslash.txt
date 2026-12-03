@@ -1,0 +1,9 @@
+Please review the following attached .py scripts: \
+i) RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+vbstats_BUILD-csv+png+html_v1.3.py \
+ii) RL_WF01b_EXTRACT-ppstats_CALC-vbstat_BUILD-csvs+histos+graphics_v2.0.py \
+For each script listed above \
+** Analyze the Python code per Spyder demarcation (ie the code within each #%% box) \
+** Generate a detailed explanation of the code's purpose and functionality \
+** Write the detailed explanation to a .tex file \
+The output should contain two (2) separate .tex files and one (1) .txt file with details \
+about the query / evaluation process. Thank you!
