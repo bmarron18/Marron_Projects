@@ -82,14 +82,19 @@ WF01a v1.3
   - The design is sound: one threshold rule everywhere, unweighted reducers on
     a fixed 10 m grid, Rao's Q computed on a reprojected grid with a
     completeness mask, and reduceToVectors for MESH.
+
   - Check or improve:
     - set an explicit no-data value for the GeoTIFF exports
-    - possible 5 m coordinate offset (corner vs centre) between the WF01a pixel
+
+    - there is a possible 5 m coordinate offset (corner vs centre) between the WF01a pixel
       CSV and the WF01b CSVs
+
     - sort + toList over patch polygons can be heavy when there are many
       patches
+
     - the scene-level cloud filter also removes tiles from the selected-date
       mosaic
+      
     - when one export fails, the other tasks keep running on GEE
     - the docstring has a typo ("Ceated") and a title that does not match the
       file name
@@ -97,16 +102,22 @@ WF01a v1.3
 WF01b v2.0
   - The ring-label fix from WF01a v1.3 was not carried over (no guard, no
     clip_on, bbox_inches="tight").
+
   - The per-patch bar chart, legend and area loop grow with the number of
     patches. There is a risk of very large or slow figures, and of a
     ValueError when there are no patches.
+
   - The no-data assumptions could hide real zeros (Part A) or merge the area
     outside the ROI with "not in a patch" (Part B).
+
   - NDVI class edges and interval conventions differ from WF01a.
+
   - The Part A TIF names are hard-coded while MESH is auto-discovered.
+
   - VIBE: the d factor is probably almost always 0.7 with a 0.5 split. The
     exponent bins make VIBE discontinuous and non-monotonic in A. A > 0.25 is
     guaranteed, so part of the first bin can never be reached.
+
   - The column letters G/H/I/J are spreadsheet positions in the v1.3 CSV.
     They are consistent with WF01a, which uses a different (V1.1) letter
     scheme in its comments.

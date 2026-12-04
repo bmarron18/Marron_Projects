@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,booktabs,verbatim}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\title{Calibrating the disturbance/diversity factor $d$}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Diagnosis}
+The concern about fixed 0.5 thresholds is valid, with two corrections.
+
+\begin{itemize}
+\item With $m=\code{mesh_relative}=\sum_i (a_i/A)^2$, one patch covering more than about 71\% of $A$ is \emph{sufficient} for $m>0.5$, but not necessary. For example, two patches covering 65\% and 35\% give $m=0.545$.
+\item If Rao's $Q$ is almost always below 0.5, the table assigns $d=0.8$ (high MESH) or $d=1.3$ (low MESH), not 0.7. The value 0.7 requires \emph{high} $Q$. If the output is mostly 0.7, check the code for reversed conditions.
+\end{itemize}
+
+For a single band scaled to 0--1, a $3\times3$ window, absolute differences and $Q=\sum_{i,j} d_{ij}p_ip_j$, the maximum is $40/81\approx0.494$. A 0.5 threshold can then never be exceeded. Other distances, multiple bands or other normalisations change this bound.
+
+\section{Proposed solution: continuous $d$}
+Rescale each metric using fixed reference limits:
+\[
+x^{*}=\min\!\left(1,\max\!\left(0,\frac{x-P_{5}}{P_{95}-P_{5}}\right)\right).
+\]
+Apply this to $m$ and $Q$ to obtain $m^{*}$ and $q^{*}$. Then interpolate between the four original values:
+\[
+d = 1.3(1-m^{*})(1-q^{*}) + 0.7(1-m^{*})q^{*} + 0.8\,m^{*}(1-q^{*}) + 1.0\,m^{*}q^{*}.
+\]
+
+The four corner cases are unchanged, $d$ stays within $[0.7,1.3]$, and there are no jumps at a threshold.
+
+\section{Choosing the limits}
+\begin{itemize}
+\item Compute $P_5$ and $P_{95}$ once, from pooled data for all dates and sites being compared (or from a reference area), then keep them fixed.
+\item Calculate them separately for each sensor, window size and analysis unit, unless the data are harmonised.
+\item Report the limits. ``High'' and ``low'' are then relative to this reference, not absolute ecological states.
+\item Check that $P_{95}>P_5$.
+\end{itemize}
+
+\section{Implementation (NumPy)}
+\begin{verbatim}
+import numpy as np
+
+def rescale(x, lo, hi):
+    if hi <= lo:
+        raise ValueError("hi must exceed lo")
+    return np.clip((x - lo) / (hi - lo), 0, 1)
+
+def d_factor(mesh, rao, mesh_lim, rao_lim):
+    m = rescale(mesh, *mesh_lim)
+    q = rescale(rao, *rao_lim)
+    return (1.3*(1-m)*(1-q) + 0.7*(1-m)*q
+            + 0.8*m*(1-q) + 1.0*m*q)
+
+# mesh_ref, rao_ref: pooled reference values
+# mesh_lim = np.nanpercentile(mesh_ref, [5, 95])
+# rao_lim  = np.nanpercentile(rao_ref, [5, 95])
+\end{verbatim}
+
+\section{Validation}
+The four values of $d$ are assumptions, not quantities derived from MESH or $Q$. Justify them from literature, field data or expert judgement. Test sensitivity to the values and to the limits (for example $P_{10}$--$P_{90}$), and report $m$ and $Q$ alongside $d$.
+\end{document}

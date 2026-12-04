@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Ceated : 28 Nov 2026
+Created : 28 Nov 2026
 Authors : bruce-vdb, claude
 
 -----------------------------------------------------------------------------
-RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_v1.3.py
+RL_WF01a_v1.3.py
+RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+vbstats_BUILD-csv+png+html_v1.3.py
 -----------------------------------------------------------------------------
   1. SEARCH   COPERNICUS/S2_SR_HARMONIZED for every acquisition date that
               covers the ROI between START_DATE and END_DATE. For each date

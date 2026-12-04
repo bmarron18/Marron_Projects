@@ -1,0 +1,129 @@
+======================================================================
+ Run        : 2026-12-04 11:13:18
+ Runtime    : 10m 22s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011Chh4T7kLhNkkBUnYY29dD  (pass 1)
+ Input      : RL_WF01a_v1.3.py [document]
+              RL_WF01b_v2.0.py [document]
+              ScriptChangeSuggestions.tex [document]
+ Output     : RL_WF01a_v1.4.py  (1099 lines)
+              RL_WF01b_v2.1.py  (1318 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+I mapped each of your action items to a point in ScriptChangeSuggestions.tex and changed both scripts accordingly. The two updated files are RL_WF01a_v1.4.py and RL_WF01b_v2.1.py. Neither has been run against Earth Engine or your data, so check them with the tests listed at the end.
+
+**One thing to decide first: the d-factor snippet in the .tex file conflicts with your table**
+The snippet (.tex lines 115-133) uses these corner values: MESH Low and RaoQ Low gives 1.3, Low/High gives 0.7, High/Low gives 0.8, High/High gives 1.0. Your WF01b table gives 0.7, 0.6, 0.8 and 1.3.  You asked for "the corner cases stay the same", so v2.1 uses your table (`D_CORNERS`, the old `D_FACTOR`) with the snippet's bilinear interpolation:
+
+d = c_LL(1-m)(1-q) + c_LH(1-m)q + c_HL·m(1-q) + c_HH·m·q
+
+If the snippet's corners were the ones you meant, edit `D_CORNERS`.
+
+
+## Things to test on the first run
+1. Check that the `_tags.txt` files show `GDAL_NODATA: -9999`.
+2. Check that WF01b prints "pixel-centre check OK".
+3. In csplus mode, check the "tiles on this date" line. If Cloud Score+ were missing for a scene, `linkCollection` could fail. Coverage for S2_HARMONIZED should be complete.
+
+
+
+
+## Mapping: .tex list → action items → changes
+
+**RL_WF01a_v1.3.py → RL_WF01a_v1.4.py**
+
+- **Tex item 1, no-data value of the GeoTIFFs**
+  - Every GeoTIFF export now passes `formatOptions={"noData": GEOTIFF_NODATA}` (-9999).
+  - In `mesh_patches.tif`, 0 still means "inside the ROI, not in a patch"; -9999 means outside the ROI.
+  - The value is not verified yet: check the `GDAL_NODATA` line in WF01b's `_tags.txt` output.
+
+- **Tex item 2, pixel-coordinate convention (both scripts)**
+  - Exports, `sample()` and the Rao's Q reprojection all use the grid `crsTransform = [10,0,0,0,-10,0]`. Pixel edges therefore fall on multiples of 10 m.
+  - The CSV x/y are snapped server-side to `floor(coord/10)*10 + 5`. This gives exact pixel centres whether `pixelCoordinates` returns the corner or the centre of the 1 m cell.
+  - WF01b `georef()` now honours the tiepoint I/J values and `RasterPixelIsPoint`, so its CSVs are also pixel centres.
+  - WF01b checks the WF01a pixel CSV against the GeoTIFF grid and prints OK or WARNING.
+
+- **Tex item 4, scene cloud filter on the chosen date**
+  - New setting `CLOUD_MASK_METHOD`:
+    - `"csplus"`: the collection is linked to `GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED` via `.linkCollection(csPlus, ["cs","cs_cdf"])`. Pixels are kept where `cs_cdf >= CS_PLUS_THRESHOLD` (0.60).
+    - `"scl"`: the legacy V1.3 behaviour, unchanged.
+  - In csplus mode no scene-level filter is applied by default (`CSPLUS_SCENE_CLOUD_MAX = 100`), so every tile of the date is mosaicked.
+  - In both modes the script now reports how many tiles of the date the scene filter dropped.
+  - The date table's `roi_clear_pct` uses the active mask method.
+
+- **Tex item 5, fail-fast polling**
+  - A failed or cancelled task (or a failed task start) is reported and the other tasks keep running.
+  - A timeout is reported with the task ids instead of exiting.
+  - Only completed exports are downloaded, and a warning is printed if a local CSV could be left over from an earlier run.
+
+- **Tex item 6, percentile normalisation with `bestEffort=True`**
+  - The percentiles are computed once, at a fixed scale (`RAOQ_PCT_SCALE`), without `bestEffort`.
+  - They are fetched to the client and passed to GEE as constants, so every export task uses the same numbers.
+  - They are saved to `<prefix>_raoq_norm_limits.csv`.
+  - `RAOQ_NORM_MODE = "csv"` (with `RAOQ_LIMITS_CSV`) or `"fixed"` (with `RAOQ_FIXED_LIMITS`) reuses one set of limits across dates and sites.
+
+- **Tex item 9, letter systems (WF01a side)**
+  - A single `ROISTATS_SCHEMA` now defines the column order. Letters are the spreadsheet column positions (A = date … T = mesh_total_area), in the same order as v1.3.
+  - A `<prefix>_csv_column_key.csv` file (file, letter, column, description) is written for the roistats and pixel CSVs.
+  - Note: the `cloud_mask` column now holds the method, e.g. `csplus:cs_cdf>=0.6`, `scl` or `none`.
+
+**RL_WF01b_v2.0.py → RL_WF01b_v2.1.py**
+
+- **Ring fix**
+  - `draw_rings` is the WF01a v1.3 version: rings are only drawn when the centre lies inside the axes, and labels are clipped (`clip_on=True`).
+
+- **Very many patches**
+  - New setting `MESH_TOP_K` (default 20; None = all). The top k patches are shown and the rest are grouped as "other" in the bar chart, the legend and the console summary.
+  - Patch areas come from `np.unique(..., return_index=True, return_counts=True)`. Band 2 already holds the patch area, so one lookup per patch is enough; this is cheaper than a pandas groupby.
+  - The O(K·N) renumbering loop is replaced by a `searchsorted` lookup.
+
+- **No patches (K = 0)**
+  - The maps, bar chart, legend and summary all handle zero patches without errors.
+
+- **Class conventions**
+  - NDVI edges are now [-1, 0.25, 0.4, 0.6, 0.8, 1.0], with the same labels and colours as WF01a.
+  - Classes are (a, b] in both scripts (`np.digitize(..., right=True)`), so both scripts classify the same pixels the same way.
+
+- **Hard-coded file names**
+  - `PPSTAT_JOBS` now holds product names (`ndvi`, `raoq`). File names are built from one run prefix.
+  - The prefix is `FILE_PREFIX`, or the newest `*_roistats.csv` in `DATA_DIR`.
+  - The year comes from the `_YYYYMMDD` part of the prefix.
+  - Parts A, B and C always use the same date; the MESH and roistats files must match the prefix.
+
+- **VIBE d-factor calibration and shape**
+  - d is now continuous: MESH and Rao's Q are each rescaled to 0-1 between fixed P5 and P95 limits, then interpolated bilinearly between the four corners (see above).
+  - Where the limits come from, in order of priority:
+    1. `D_MESH_LIMITS` / `D_RAOQ_LIMITS`, if you set them.
+    2. A frozen file, `VIBE_d_reference_limits.json`, in the parent folder of `DATA_DIR`.
+    3. Otherwise, P5/P95 pooled from all `SENTINEL2_*/*_roistats.csv` files (at least `D_REF_MIN_N` values), which are then frozen to that JSON file.
+  - With too few reference values, provisional limits are used. A warning is printed and nothing is frozen.
+  - To re-calibrate later, delete the JSON file.
+  - The components CSV records the limits, the scaled values, the source of the limits, and the old 0.5-split d for comparison.
+
+- **Letter systems (WF01b side)**
+  - `ROISTATS_LETTERS` matches WF01a's A-T, and the roistats header is checked against it.
+  - A column key is written for the VIBE components CSV.
+
+- **Figures not closed**
+  - `plt.close(fig)` now follows every `plt.show()`.
+
+- **Exact Lat/Lon**
+  - `CENTER_LON_LAT = [-100.088829, 19.190335]`. The VIBE CSV Lat/Lon use these values directly.
+
+- **VIBE output folder**
+  - The VIBE files now go to `<DATA_DIR>/VIBE-Index`, as described in the docstring.
+
+- **No-data reading**
+  - Part A reads no-data only from the `GDAL_NODATA` tag.
+  - For pre-v1.4 files without the tag, `ZERO_IS_NODATA_WITHOUT_TAG = True` keeps the old behaviour and prints a warning.
+
+## Tex points not in your list (left unchanged)
+
+- WF01a item 3 (patch raster cost) and item 7 (Rao's Q map layer).
+- The VIBE A-exponent steps.
+
+[File saved: RL_WF01a_v1.4.py (1099 lines)]
+
+[File saved: RL_WF01b_v2.1.py (1318 lines)]

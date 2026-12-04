@@ -1,0 +1,133 @@
+%---------------------------------------------------
+\title{Code walk-through and review\\[4pt]
+\large\nolinkurl{RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+vbstats}\\
+\large\nolinkurl{BUILD-csv+png+html_v1.3.py}}
+\subsection{Points to check or improve: RL_WF01a_v1.3.py}
+\begin{enumerate}
+  \item \textbf{No-data value of the exported GeoTIFFs.} No
+        \code{formatOptions} \code{noData} is given, so it is not explicit how
+        masked pixels (outside the circle, clouds) are written. WF01b relies on
+        this when it masks pixels (see its review). Recommendation: set an
+        explicit no-data value, for example
+        \code{formatOptions=\{"noData": -9999\}}, and check the resulting
+        \code{GDAL_NODATA} tag (to verify).
+  \item \textbf{Pixel-coordinate convention.}
+        \code{pixelCoordinates(metre_proj)} sampled on the 10 m grid gives the
+        coordinate of the 1 m cell at the sample point. This may be a pixel
+        corner rather than a pixel centre (possible 5 m offset). WF01b writes
+        pixel \emph{centres}. Check this before joining the two CSVs on x/y.
+  \item \textbf{Patch raster cost.} \code{sort} + \code{toList} over all patch
+        polygons can be memory-heavy when NDVI noise creates thousands of
+        single-pixel patches. Watch for ``User memory limit'' or
+        ``Computation timed out'' in the \code{mesh_patches} task.
+  \item \textbf{Scene cloud filter applied to the chosen date.} A tile with
+        more than \code{LIST_CLOUD_MAX} scene cloud is silently left out of the
+        mosaic even if it is clear over the ROI.
+  \item \textbf{Fail-fast polling.} When one task fails, \code{sys.exit} stops
+        the script but leaves the other tasks running on GEE. Consider
+        cancelling them or reporting them.
+  \item \textbf{Percentile normalisation with \code{bestEffort=True}.} If GEE
+        coarsens the scale, the 2/98 percentiles change slightly from run to
+        run.
+  \item \textbf{Rao's Q map layer.} The forced 10 m reprojection can fail or be
+        slow when the HTML map is zoomed out.
+  \item \textbf{Cosmetic.} The ``Ceated'' typo and the docstring title
+        (\code{SELECT-1date}) do not match the file name.
+\end{enumerate}
+
+
+%---------------------------------------------------------------------------------------
+\title{Code walk-through and review\\[4pt]
+\large\nolinkurl{RL_WF01b_EXTRACT-ppstats_CALC-vbstat}\\
+\large\nolinkurl{BUILD-csvs+histos+graphics_v2.0.py}}
+
+\subsection{Points to check or improve: RL_WF01b_v2.0.py}
+\begin{enumerate}
+  \item \textbf{The V1.3 ring fix was not carried over.} \code{draw_rings} has
+        no ``centre inside axes'' guard and no \code{clip_on=True}, and all
+        figures are saved with \code{bbox_inches="tight"}. This is the same
+        combination that caused the WF01a V1.2 \code{MemoryError}. It could
+        recur if \code{CENTER_X}/\code{CENTER_Y} are given in the wrong units.
+        Recommendation: use the WF01a v1.3 version.
+  \item \textbf{Very many patches.} With 10 m NDVI and a 0.25 threshold, there
+        may be hundreds to thousands of patches. Three things then grow with
+        the number of patches $K$:
+        \begin{itemize}
+          \item the bar chart, with one y-tick per patch;
+          \item the legend, with one entry per patch, combined with a tight
+                bounding box (very large or unreadable images, high memory
+                use);
+          \item the per-patch area loop, which costs
+                $O(K\cdot N_{pixels})$.
+        \end{itemize}
+        Recommendation: show only the top $k$ patches (for example 20), group
+        the rest as ``other'', and compute the areas with
+        \code{pandas.groupby} or \code{np.unique(..., return_index=True)}.
+  \item \textbf{No patches.} If $K=0$, \code{patch_area_m2.min()} raises a
+        \code{ValueError} in \code{plot_mesh_map}.
+  \item \textbf{No-data handling in Part A.} Masking depends on
+        \code{page.nodata}. Per the header note, tifffile reports 0 when no
+        \code{GDAL_NODATA} tag exists, so real zeros (for example a Rao's Q of
+        0 in a perfectly uniform window) would be masked. In Part B, if GEE
+        writes masked pixels as 0 without a tag, the corners outside the
+        circle cannot be told apart from ``not in a patch''. The maps and the
+        ``pixels inside ROI'' count would then include the corners. Check the
+        tags (see the \code{_tags.txt} output) and set an explicit no-data
+        value in WF01a.
+  \item \textbf{Class conventions differ between the scripts.} The NDVI edges
+        start at 0.2 here but at 0.25 in WF01a. The class intervals are
+        $[a,b)$ here but $(a,b]$ in WF01a. The PNGs of the two scripts
+        therefore classify the same pixels differently.
+  \item \textbf{Hard-coded file names.} \code{PPSTAT_JOBS} file names and
+        \code{PPSTAT_YEAR} are fixed to 2022-01-06, while MESH is discovered
+        automatically (newest file). A folder with several dates could mix
+        dates between Part A and Parts B/C. Recommendation: derive the
+        \code{TIF_NAME} values and the year from the selected prefix.
+  \item \textbf{Calibration of the VIBE $d$ factor.} Both MESH and Rao's Q are
+        split at 0.5. \code{mesh_relative} $=\sum(a_i/A)^2$ exceeds 0.5 only
+        when one patch covers more than about 71 \% of the area. A $3\times3$
+        Rao's Q on 0--1 normalised bands is typically much smaller than 0.5.
+        $d$ may therefore almost always be 0.7. Check the intended thresholds
+        with real data.
+  \item \textbf{Shape of the VIBE exponent.} Because $e(A)$ is piecewise, VIBE
+        jumps at the bin edges. For example, $(1/A)^e$ is 6.25 just below
+        $A=0.4$ and 9.88 at $A=0.4$; at $A=0.6$ it jumps from about 3.6 to
+        4.63. VIBE is therefore not monotonic in $A$. Also, because
+        \code{ndvi_unbiased} is computed only from pixels with NDVI $>0.25$,
+        $A>0.25$ always holds, so the $[0.2,0.25]$ part of the first bin can
+        never be reached. Confirm that this behaviour is intended.
+  \item \textbf{Different letter systems.} The column letters here (G, H, I,
+        J) are spreadsheet positions in the v1.3 CSV. The WF01a code comments
+        use V1.1 letters (C, D, E, F). The two scripts agree; only the
+        labelling differs.
+  \item \textbf{Figures are not closed.} Each job leaves two figures open.
+        Adding \code{plt.close(fig)} after \code{show} avoids the matplotlib
+        ``more than 20 figures'' warning when there are many jobs.
+  \item \textbf{Exact Lat/Lon for the VIBE CSV.} Lat/Lon default to the raster
+        centre, which can differ from the WF01a ROI centre by a few metres
+        because of grid snapping. Set
+        \code{CENTER_LON_LAT = [-100.088829, 19.190335]} to get the exact
+        point.
+\end{enumerate}
+
+
+%-----------------------------------------------------
+\section{Implementation (NumPy)}
+\begin{verbatim}
+import numpy as np
+
+def rescale(x, lo, hi):
+    if hi <= lo:
+        raise ValueError("hi must exceed lo")
+    return np.clip((x - lo) / (hi - lo), 0, 1)
+
+def d_factor(mesh, rao, mesh_lim, rao_lim):
+    m = rescale(mesh, *mesh_lim)
+    q = rescale(rao, *rao_lim)
+    return (1.3*(1-m)*(1-q) + 0.7*(1-m)*q
+            + 0.8*m*(1-q) + 1.0*m*q)
+
+# mesh_ref, rao_ref: pooled reference values
+# mesh_lim = np.nanpercentile(mesh_ref, [5, 95])
+# rao_lim  = np.nanpercentile(rao_ref, [5, 95])
+\end{verbatim}

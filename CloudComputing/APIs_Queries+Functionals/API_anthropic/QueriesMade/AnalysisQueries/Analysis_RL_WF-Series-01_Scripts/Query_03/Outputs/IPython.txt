@@ -1,0 +1,26 @@
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/AnalysisQueries/Analysis_RL_WF-Series-01_Scripts/Query_03/A_tmplt_AnalysisQuery_anthropic_v4.0.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+RL_WF01a_v1.3.py                         document   text/plain
+RL_WF01b_v2.0.py                         document   text/plain
+ScriptChangeSuggestions.tex              document   text/plain
+
+Uploaded RL_WF01a_v1.3.py [document] -> file_01HfEnyEa3HXYCg76GiEWB74
+Uploaded RL_WF01b_v2.0.py [document] -> file_01JwEgLvVxEhbfgq9n8yWhmh
+Uploaded ScriptChangeSuggestions.tex [document] -> file_01U9SdyFE77fgJ8U7fVtb9xU
+Pass 1: message id = msg_011Chh4T7kLhNkkBUnYY29dD
+Pass 1: stop_reason = end_turn, input tokens = 47054, output tokens = 83250
+Runtime: 10m 22s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01a_v1.4.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01b_v2.1.py
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> RL_WF01a_v1.4.py
+  file  -> RL_WF01b_v2.1.py
+Deleted RL_WF01a_v1.3.py (file_01HfEnyEa3HXYCg76GiEWB74)
+Deleted RL_WF01b_v2.0.py (file_01JwEgLvVxEhbfgq9n8yWhmh)
+Deleted ScriptChangeSuggestions.tex (file_01U9SdyFE77fgJ8U7fVtb9xU)

@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.4)  2 DEC 2026 10:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.4)  4 DEC 2026 09:47
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -2635,9 +2635,24 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [45]
+
+LaTeX Warning: `h' float specifier changed to `ht'.
+
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 2022.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 2048.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[46]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 2060.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -2647,9 +2662,22 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                You might also make \topmargin smaller:
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
-[46]
+[47]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 2082.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
-LaTeX Warning: Empty bibliography on input line 2025.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[48]
+
+LaTeX Warning: Empty bibliography on input line 2085.
 
 (./Logic+Assumptions_WF-Series-01.aux)
  ***********
@@ -2670,11 +2698,11 @@ l'.
 
  ) 
 Here is how much of TeX's memory you used:
- 42941 strings out of 467099
- 806740 string characters out of 5408266
- 2226295 words of memory out of 5000000
- 70458 multiletter control sequences out of 15000+600000
- 773751 words of font info for 805 fonts, out of 8000000 for 9000
+ 42952 strings out of 467099
+ 806898 string characters out of 5408266
+ 2226303 words of memory out of 5000000
+ 70462 multiletter control sequences out of 15000+600000
+ 773809 words of font info for 807 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  107i,17n,108p,1207b,5160s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
@@ -2692,10 +2720,10 @@ mf-dist/fonts/type1/urw/palatino/uplb8a.pfb></usr/local/texlive/2026/texmf-dist
 /fonts/type1/urw/palatino/uplbi8a.pfb></usr/local/texlive/2026/texmf-dist/fonts
 /type1/urw/palatino/uplr8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/
 urw/palatino/uplri8a.pfb>
-Output written on Logic+Assumptions_WF-Series-01.pdf (46 pages, 418145 bytes).
+Output written on Logic+Assumptions_WF-Series-01.pdf (48 pages, 422919 bytes).
 PDF statistics:
- 591 PDF objects out of 1000 (max. 8388607)
- 505 compressed objects within 6 object streams
- 226 named destinations out of 1000 (max. 500000)
+ 603 PDF objects out of 1000 (max. 8388607)
+ 515 compressed objects within 6 object streams
+ 231 named destinations out of 1000 (max. 500000)
  184018 words of extra memory for PDF output out of 184870 (max. 10000000)
 

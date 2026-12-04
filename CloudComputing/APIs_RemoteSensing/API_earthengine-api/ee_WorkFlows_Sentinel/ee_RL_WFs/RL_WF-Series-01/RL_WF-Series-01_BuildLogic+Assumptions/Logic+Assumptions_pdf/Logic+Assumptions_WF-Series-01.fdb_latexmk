@@ -1,11 +1,11 @@
 # Fdb version 4
-["biber Logic+Assumptions_WF-Series-01"] 1796052780.95975 "Logic+Assumptions_WF-Series-01.bcf" "Logic+Assumptions_WF-Series-01.bbl" "Logic+Assumptions_WF-Series-01" 1796229898.89231 0
-  "Logic+Assumptions_WF-Series-01.bcf" 1796229898.67713 133407 b9542947e353646677ad03326b3398a4 "pdflatex"
+["biber Logic+Assumptions_WF-Series-01"] 1796052780.95975 "Logic+Assumptions_WF-Series-01.bcf" "Logic+Assumptions_WF-Series-01.bbl" "Logic+Assumptions_WF-Series-01" 1796399278.98132 0
+  "Logic+Assumptions_WF-Series-01.bcf" 1796399278.76729 133407 b9542947e353646677ad03326b3398a4 "pdflatex"
   (generated)
   "Logic+Assumptions_WF-Series-01.bbl"
   "Logic+Assumptions_WF-Series-01.blg"
   (rewritten before read)
-["pdflatex"] 1796229897.35257 "Logic+Assumptions_WF-Series-01.tex" "Logic+Assumptions_WF-Series-01.pdf" "Logic+Assumptions_WF-Series-01" 1796229898.89256 0
+["pdflatex"] 1796399277.45801 "Logic+Assumptions_WF-Series-01.tex" "Logic+Assumptions_WF-Series-01.pdf" "Logic+Assumptions_WF-Series-01" 1796399278.98204 0
   "/usr/local/share/texmf/tex/latex/biblatex/latex/bbx/standard.bbx" 1756502253.24981 25680 409c3f3d570418bc545e8065bebd0688 ""
   "/usr/local/share/texmf/tex/latex/biblatex/latex/biblatex.cfg" 1756502253.24981 69 249fa6df04d948e51b6d5c67bea30c42 ""
   "/usr/local/share/texmf/tex/latex/biblatex/latex/biblatex.def" 1756502253.24981 96838 ffbc2c4ed45b0b76660254a85df40e90 ""
@@ -280,11 +280,11 @@
   "/usr/local/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1788581441 5609353 13863466be7e2f3222bf573e23e6e97d ""
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1788581470 3658238 4e535c84a4e2b98eb209584d747fd9b2 ""
   "/usr/local/texlive/2026/texmf.cnf" 1788631954.43217 490 bda3fb63e318ca41966f63cd33cd8534 ""
-  "Logic+Assumptions_WF-Series-01.aux" 1796229898.67513 10411 5a1a612e6e434f9d8bf2d5857f4b0ecb "pdflatex"
+  "Logic+Assumptions_WF-Series-01.aux" 1796399278.76529 10496 e830a4b62cf21c38cee107cebd3d7176 "pdflatex"
   "Logic+Assumptions_WF-Series-01.bbl" 1796052783.51839 466 76d65a242ec496c9b4361af646ff12cb "biber Logic+Assumptions_WF-Series-01"
-  "Logic+Assumptions_WF-Series-01.out" 1796229898.67613 4110 99ea4c62f87610bbc4669dca8d098a8f "pdflatex"
-  "Logic+Assumptions_WF-Series-01.run.xml" 1796229898.67799 2631 5653069fa42bfe8cec67efb2e5455a67 "pdflatex"
-  "Logic+Assumptions_WF-Series-01.tex" 1796229895.68936 117134 bc7cabbb02cc21f1c4d6b2106ed65f6c ""
+  "Logic+Assumptions_WF-Series-01.out" 1796399278.76629 4110 99ea4c62f87610bbc4669dca8d098a8f "pdflatex"
+  "Logic+Assumptions_WF-Series-01.run.xml" 1796399278.768 2631 5653069fa42bfe8cec67efb2e5455a67 "pdflatex"
+  "Logic+Assumptions_WF-Series-01.tex" 1796399275.75115 121084 5d636147837d67d51affb1b05e1291ca ""
   "graphics/UMA_Logo.png" 1780596770.22188 43588 36a8d8a57fef06052740308ec09edea0 ""
   (generated)
   "Logic+Assumptions_WF-Series-01.aux"

@@ -2,19 +2,12 @@
 # -*- coding: utf-8 -*-
 """
 Created on Sat Oct 31 14:55:18 2026
-v2.0: 2026 (merge of A_Template ... _V1.9 and RL_WF01b_CALC-vbstat_BUILD-tif-pngs_v1.1)
-
 @author: bruce-vdb, claude
 
 ---------------------------------------------------------------------------
-RL_WF01b_EXTRACT-ppstats_CALC-vbstat_BUILD-csvs+histos+graphics_v2.0.py
+RL_WF01b_v2.0.py       <== short title
+RL_WF01b_EXTRACT-ppstats_CALC-vbstat_BUILD-csvs+histos+graphics_v2.0
 ---------------------------------------------------------------------------
-ONE script that does the work of:
-  (i)  A_Template_GEOTIFF-1_EXTRACT-ppstat_BUILD-csv+histo+graphics_V1.9.py
-       (per-pixel statistics: NDVI, RAOQ, ...)
-  (ii) RL_WF01b_CALC-vbstat_BUILD-tif-pngs_v1.1.py
-       (MESH graphics + VIBE Index)
-
   PART A  PER-PIXEL STATISTICS (one run per entry in PPSTAT_JOBS)
     For each GeoTIFF (e.g. NDVI, RAOQ):
       1) tags / GeoTIFF metadata -> .txt
@@ -31,7 +24,8 @@ ONE script that does the work of:
 
   PART C  VIBE INDEX (from the matching *_roistats.csv)
         VIBE Index = m * f^2 * (1/A)^exponent * d
-          m = ratio_gt_0p25_to_total (G), f = growing weeks / 52,
+          m = ratio_gt_0p25_to_total (G), 
+          f = growing weeks / 52,
           A = ndvi_unbiased (H); exponent chosen by comparing A (not 1/A):
               [0.2,0.4) -> 2.0 | [0.4,0.6) -> 2.5 | [0.6,1.0] -> 3.0
           d = from mesh_relative (J) and raoq_roi (I), High > 0.5 >= Low:
@@ -39,21 +33,24 @@ ONE script that does the work of:
               MESH Low  & RaoQ Low -> 0.7 | MESH Low  & RaoQ High -> 0.6
       -> <prefix>_VIBE-Index.csv (date, Lat, Lon, VIBE-Index)
       -> <prefix>_VIBE-Index_components.csv (audit trail)
-    Output folder: <DATA_DIR>/GeospatialDisplays+Data_MESH
+    Output folders: 
+        <DATA_DIR>/GeospatialDisplays+Data_MESH
+        <DATA_DIR>/VIBE-Index
     The script PAUSES here and asks for the number of growing weeks (1-52),
     unless GROWING_WEEKS is set.
 
-Outputs (identical to the two separate scripts)
+Outputs (identical to the two separate scripts, RL_WF01a and RL_WF01b)
   GeospatialDisplays+Data_<PPSTAT>   (one folder per PPSTAT job, e.g. NDVI, RAOQ)
     <tif stem>_tags.txt
     <tif stem>_<PPSTAT>_<site>_map.png
     <tif stem>_<PPSTAT>_<site>_classes.png
     <tif stem>.csv
-  GeospatialDisplays+Data_MESH
+  GeospatialDisplays+Data_MESH          (one folder for MESH)
     <tif stem>_tags.txt
     <tif stem>_MESH_<site>_map.png
     <tif stem>_MESH_<site>_patches.png
     <tif stem>.csv
+   VIBE-Index                          (one folder for VIBE-Index)
     <prefix>_VIBE-Index.csv
     <prefix>_VIBE-Index_components.csv
   (<site> = lat..._lon... when SITE_NAME = "LatLon", else SITE_NAME)

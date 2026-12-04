@@ -1,0 +1,66 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+
+\title{Rao's $Q$ + MESH versus Rao's $Q$ + Moran's $I$\\
+\large Evaluating landscape fragmentation}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Rao's $Q$ + MESH (option a) is more defensible}, as long as the two are presented as \emph{complementary} dimensions rather than assumed to be statistically orthogonal.
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Metric & What it measures & Input & Is it about fragmentation? \\
+\midrule
+Rao's $Q$ & Heterogeneity: how different pixel values are, weighted by their abundance & Continuous raster (e.g., NDVI) & Not by itself \\
+\addlinespace
+MESH & Probability that two random points fall in the same patch, expressed as an area & Habitat/non-habitat or class map & Yes, directly (Jaeger, 2000) \\
+\addlinespace
+Moran's $I$ & Spatial autocorrelation: whether neighboring values are alike & Continuous raster & Only indirectly \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section*{Why option (a)}
+MESH has an explicit fragmentation meaning,
+\[
+\mathrm{MESH} = \frac{1}{A_{\mathrm{total}}} \sum_{i=1}^{n} A_i^{2},
+\]
+where $A_i$ is the area of patch $i$ and $A_{\mathrm{total}}$ is the total area of the analysis unit. It responds to patches being subdivided or lost. Rao's $Q$ adds information about spectral contrast that a classified map throws away.
+
+\section*{The weakness of option (b)}
+Moran's $I$ measures spatial structure, not patch breakup. A smooth gradient and a few large, contrasting patches can both give high values, and noise or fine natural texture can lower it without any real fragmentation. It also depends strongly on resolution, window size and neighbor definition.
+
+Moran's $I$ is not simply redundant with Rao's $Q$, though. $Q$ ignores pixel arrangement, while $I$ depends on it. Option (b) is therefore reasonable if the question concerns the \emph{spatial organization of continuous spectral heterogeneity}, without imposing classes.
+
+\section*{What a reviewer is likely to check in option (a)}
+\begin{itemize}
+  \item \textbf{Independence:} if both metrics come from the same image, they are not independent validation. Report their correlation (Spearman, allowing for spatial autocorrelation) instead of asserting orthogonality.
+  \item \textbf{Classification:} MESH inherits errors from the habitat map. Assess its accuracy, and if NDVI is thresholded, test several thresholds.
+  \item \textbf{Scale:} use the same extent and analysis units for both, and test more than one window size.
+  \item \textbf{Boundaries:} if MESH is computed by window or grid cell, consider the cross-boundary connections version (Moser et al., 2007), so cell edges do not artificially cut patches.
+  \item \textbf{Interpretation:} high Rao's $Q$ does not necessarily mean high fragmentation. A diverse, intact mosaic can score high too.
+\end{itemize}
+
+\section*{Possible wording for the methods}
+\begin{quote}
+``Landscape pattern was characterized using two complementary measures: Rao's $Q$, describing continuous spectral heterogeneity, and effective mesh size (MESH), describing the subdivision of habitat patches.''
+\end{quote}
+
+Moran's $I$ could be added as a secondary sensitivity analysis, but it is not recommended as the main fragmentation measure.
+
+\begin{thebibliography}{9}
+\bibitem{jaeger2000} Jaeger, J. A. G. (2000). Landscape division, splitting index, and effective mesh size: new measures of landscape fragmentation. \emph{Landscape Ecology}, 15, 115--130.
+\bibitem{moser2007} Moser, B., Jaeger, J. A. G., Tappeiner, U., Tasser, E., \& Eiselt, B. (2007). Modification of the effective mesh size for measuring landscape fragmentation to solve the boundary problem. \emph{Landscape Ecology}, 22, 447--459.
+\end{thebibliography}
+
+\end{document}
