@@ -1,0 +1,23 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        05 Dec 2026       
+
+
+Please review the attached files (i) RL_WF01a_v2.1.py, (ii) RL_WF01a_v1.3_code_explanation.tex \
+(iii) RL_WF01b_v2.2.py, and (iv) RL_WF01b_v2.0_code_explanation.tex. Do the following:\
+** Rewrite the.tex file in (ii) to match the updated .py file in (i) \
+** Rewrite the .tex file in (iv) to match the updated .py file in (iii) \
+Thank you!
+
+
+usr_msg = (
+    "Please review the attached files (i) RL_WF01a_v2.1.py, (ii) RL_WF01a_v1.3_code_explanation.tex "
+    "(iii) RL_WF01b_v2.2.py, and (iv) RL_WF01b_v2.0_code_explanation.tex. Do the following: ** Rewrite "
+    "the.tex file in (ii) to match the updated .py file in (i) ** Rewrite the .tex file in (iv) to match "
+    "the updated .py file in (iii) Thank you!"
+)
+
+
+
+

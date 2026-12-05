@@ -2,7 +2,121 @@ Title:          Script Build Notes
 Project:        Remote Sensing for Ag
 Author:         bmarron
 Created:        29 Nov 2026
-Revised:        04 Dec 2026
+Revised:        05 Dec 2026
+
+
+-------------------------------------------------------------
+Main findings from the review
+
+WF01a v2.1:
+- The docstring says putting ndbi last keeps the raoq letter in the pixel CSV unchanged. It does change: B11 is inserted after B8A, so ndvi moves from K to L and raoq from L to M. The ROISTATS letters A–T are unchanged, as stated. Nothing breaks, because WF01b reads columns by name, but the docstring should be corrected.
+
+- Rao's Q is not comparable across runs with the default settings. B11 is now in RAOQ_BANDS, and "scene" normalisation rescales each date on its own. This matters because WF01b pools raoq_roi over many runs. I suggest appending audit columns after X, such as the Rao's Q band set and normalisation mode.
+
+- In mesh_patches.tif, cloud-masked pixels inside the ROI are written as 0 ("not in a patch"), not as -9999.
+
+- The pixel-centre checks in both scripts detect only sub-pixel offsets, not whole-pixel shifts. A value-based check (comparing the pixel-CSV ndvi with ndvi.tif at the same x/y) would catch those.
+
+
+
+
+------------------------------------------------------------
+======================================================================
+ Run        : 2026-12-05 10:40:38
+ Runtime    : 8m 44s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011ChiumXczhqxSucAn1Sz5X  (pass 1)
+ Input      : RL_WF01a_v2.0.py [document]
+              RL_WF01b_v2.1.py [document]
+ Output     : RL_WF01a_v2.1.py  (1218 lines)
+              RL_WF01b_v2.2.py  (1535 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+I've made both changes as separate new versions, so your working v2.0 and v2.1 scripts stay untouched:
+
+- **RL_WF01a_v2.1.py** (from RL_WF01a_v2.0.py)
+- **RL_WF01b_v2.2.py** (from RL_WF01b_v2.1.py)
+
+I have not run either script. Please check the first run against the console output.
+
+## RL_WF01a_v2.1.py: what changed
+
+**NDBI per-pixel statistic**
+- `ndbi = (B11 - B8A) / (B11 + B8A)`.
+- It is calculated on the same masked 10 m mosaic as NDVI.
+- B8A is used rather than B8 because B8A and B11 are both native 20 m bands.
+
+**ndbi_unbiased**
+- It is calculated exactly like `ndvi_unbiased`: `(mean B11 - mean B8A) / (mean B11 + mean B8A)`.
+- The means are unweighted and use only pixels with `ndbi > NDBI_THRESHOLD`.
+- -9999 is written when no pixel passes the threshold.
+- `NDBI_THRESHOLD` defaults to 0.0, the usual built-up / bare cut. Set it to -1.0 to use all valid pixels.
+
+**New columns at the end of *_roistats.csv**
+
+| Letter | Column |
+|---|---|
+| U | `ndbi_unbiased` |
+| V | `ndbi_threshold` |
+| W | `n_px_ndbi_gt_0` |
+| X | `ndbi_mean_gt_0` |
+
+- Columns A to T are unchanged, so the letter check in WF01b still passes. W and X are the NDBI equivalents of F and L, kept as an audit trail.
+- An "NDBI bias check" line is now printed, like the NDVI one.
+- Unbiased NDBI now appears in the PNG stats box.
+
+**Changes to *_pixels.csv**
+- B11 is written (column K), now with a "native 20 m, resampled" description.
+- `ndbi` is the last column (N). I put it at the end so that `raoq` keeps its letter (M).
+- *_csv_column_key.csv is generated from the same schemas, so the letters always match the CSV.
+
+**New *_ndbi.tif**
+- It is exported with the other GeoTIFFs: same 10 m grid, noData -9999.
+- An NDBI layer was also added to the HTML map.
+
+**Rao's Q: please check this**
+`RAOQ_BANDS = BANDS`, so B11 now enters the spectral distance. This was already the case in your v2.0 once B11 was added to `BANDS`.
+- Rao's Q values (and the VIBE d) are not comparable with runs made before B11 was added.
+- If you want the old 8-band Rao's Q, set `RAOQ_BANDS = [b for b in BANDS if b != "B11"]`.
+
+## RL_WF01b_v2.2.py: what changed
+
+**New NDBI job in PPSTAT_JOBS**
+It produces these files in `<DATA_DIR>/GeospatialDisplays+Data_NDBI`:
+- `<prefix>_ndbi_tags.txt`
+- `<prefix>_ndbi_NDBI_lat19.190335_lon-100.088829_map.png`
+- `<prefix>_ndbi_NDBI_lat19.190335_lon-100.088829_classes.png`
+- `<prefix>_ndbi.csv` (columns: x, y, ndbi-in-tif)
+
+**Where the data come from (SOURCE = "auto")**
+1. `<prefix>_ndbi.tif` is used if it exists.
+2. Otherwise the job falls back to `<prefix>_pixels.csv`:
+   - It uses the `ndbi` column if present.
+   - Otherwise it computes `(B11 - B8A) / (B11 + B8A)` from the band columns. This means existing v2.0 folders (which already contain B11) also work.
+3. In CSV mode, the "tags" file describes the CSV source and grid instead of TIFF tags.
+
+The same fallback is available for NDVI (B8, B4) and RAOQ (raoq column).
+
+**Optional NDBI job**
+- The NDBI job has `OPTIONAL=True`. Older folders with neither ndbi.tif nor B11 are skipped with a note, rather than failing preflight.
+
+**Fixed NDBI classes**
+- The classes use the (a, b] rule, with edges -1, -0.2, 0, 0.1, 0.2, 0.3, 1.
+- 0.0 is one of the edges, matching `NDBI_THRESHOLD` in WF01a. If you change one, change both.
+- High NDBI also marks bare soil and rock, not only buildings; the labels say so.
+
+**Other changes**
+- `ROISTATS_LETTERS` now includes U to X.
+- The pixel-centre check runs on the first job that has a GeoTIFF.
+
+[File saved: RL_WF01a_v2.1.py (1218 lines)]
+
+[File saved: RL_WF01b_v2.2.py (1535 lines)]
+
+
+
 
 
 ----------------------------------------

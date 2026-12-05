@@ -1,0 +1,40 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        05 Dec 2026
+Revised:        
+
+
+Please review the attached files (i) RL_WF01a_v2.0.py, (ii) RL_WF01b_v2.1.py \
+Both scripts work perfectly. Note that Sentinel-2 band B11 has been added to the \
+list of extracted data (Line 169) of RL_WF01a_v2.0.py. Modify RL_WF01a_v2.0.py to do the following: \
+** Calualte the Normalized Difference Built-up Index (NDBI) as a per-pixel statistic using B8A and B11 data \
+** Ensure that B11 data are added to the output of the *_pixels.csv file and that column designations \
+are updated correctly in *_csv_column_key.csv \
+** Using the ppstat data for NDBI, calculate a value for ndbi_unbiased exacly as is calculated for ndvi_unbiased \
+** Add the calculated value of ndbi_unbiased to the *_roistats.csv output \
+** Generate a *_ndbi.tif as a new output file \
+Modify RL_WF01b_v2.1.py to do the following:\
+** Using *_ndbi.tif or the raw per-pixel data in  *_pixels.csv file, generate \
+(i) *_ndbi_NDBI_lat*_lon*_classes.png; (ii) *_ndbi_NDBI_lat*_lon*_map.png; (iii) *_ndbi_tags.txt; \
+and (iv) *_ndbi.csv \
+** Create a new folder labelled GeospatialDisplays+Data_NDBI to hold the newly generated NDBI files \
+Thank you!
+
+
+usr_msg = (
+    "Please review the attached files (i) RL_WF01a_v2.0.py, (ii) RL_WF01b_v2.1.py Both scripts work "
+    "perfectly. Note that Sentinel-2 band B11 has been added to the list of extracted data (Line 169) of "
+    "RL_WF01a_v2.0.py. Modify RL_WF01a_v2.0.py to do the following: ** Calualte the Normalized "
+    "Difference Built-up Index (NDBI) as a per-pixel statistic using B8A and B11 data ** Ensure that B11 "
+    "data are added to the output of the *_pixels.csv file and that column designations are updated "
+    "correctly in *_csv_column_key.csv ** Using the ppstat data for NDBI, calculate a value for "
+    "ndbi_unbiased exacly as is calculated for ndvi_unbiased ** Add the calculated value of "
+    "ndbi_unbiased to the *_roistats.csv output ** Generate a *_ndbi.tif as a new output file Modify "
+    "RL_WF01b_v2.1.py to do the following: ** Using *_ndbi.tif or the raw per-pixel data in *_pixels.csv "
+    "file, generate (i) *_ndbi_NDBI_lat*_lon*_classes.png; (ii) *_ndbi_NDBI_lat*_lon*_map.png; (iii) "
+    "*_ndbi_tags.txt; and (iv) *_ndbi.csv ** Create a new folder labelled GeospatialDisplays+Data_NDBI "
+    "to hold the newly generated NDBI files Thank you!"
+)
+
+

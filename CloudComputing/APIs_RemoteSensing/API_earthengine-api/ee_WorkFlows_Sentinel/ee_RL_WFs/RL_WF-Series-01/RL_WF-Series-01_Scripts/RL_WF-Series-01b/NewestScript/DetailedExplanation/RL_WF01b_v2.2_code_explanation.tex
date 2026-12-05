@@ -1,0 +1,743 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{underscore}
+\usepackage{hyperref}
+
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single,
+        columns=fullflexible, keepspaces=true, showstringspaces=false,
+        backgroundcolor=\color{gray!8}}
+\setlist{itemsep=2pt, topsep=3pt}
+\sloppy
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Code walk-through and review\\[4pt]
+\large\nolinkurl{RL_WF01b_v2.2.py}\\[4pt]
+\normalsize\nolinkurl{RL_WF01b_EXTRACT-ppstats_CALC-vbstat}\\
+\normalsize\nolinkurl{BUILD-csvs+histos+graphics_v2.2}}
+
+\author{Cell-by-cell analysis (Spyder \code{\# \%\%} demarcation)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document explains every Spyder cell of \code{RL_WF01b_v2.2.py}, the
+local second stage of the workflow. One run prefix (for example
+\code{UMA_S2_20220106}) selects the files that WF01a v2.1 wrote into
+\code{DATA_DIR}. Without any cloud access, the script produces:
+\begin{itemize}
+  \item \textbf{Part A}: for NDVI, Rao's Q and NDBI, a tag or source-info
+        file, a continuous map with a histogram, a classified map and an x/y
+        table. Each statistic is read from its GeoTIFF or, as a fallback, from
+        the WF01a pixel CSV.
+  \item \textbf{Part B}: MESH patch graphics (top-$k$ patches plus
+        ``other'') and a patch table, with a raster check of MESH.
+  \item \textbf{Part C}: the VIBE Index, with a continuous diversity factor
+        $d$ that is interpolated between fixed reference limits.
+\end{itemize}
+Compared with the v2.0 walk-through, this version covers the v2.1 fixes (ring
+guard, top-$k$ MESH, $(a,b]$ classes, single prefix, continuous $d$ with frozen
+P5/P95 limits, \code{GDAL_NODATA} handling, pixel-centre check) and the v2.2
+additions (NDBI job, GeoTIFF-or-CSV sources, optional jobs, roistats letters
+U--X). The last section gives the status of every v2.0 review point and lists
+new observations. The analysis is a static reading of the code; the code was
+not executed.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Overview}
+%=====================================================================
+\subsection{Structure}
+The script uses a ``define first, run later'' layout:
+\begin{itemize}
+  \item Cells 1--6 only import libraries, set parameters and define
+        functions.
+  \item Cell 7 (RUN 0) fixes the run prefix and checks every input.
+  \item Cells 8--10 run Parts A, B and C. Cell 11 lists the output folders.
+\end{itemize}
+Once the definition cells and RUN 0 have run, each part can be re-run on its
+own in Spyder. For example, Part C can be repeated with another number of
+growing weeks; it needs \code{mesh_ctx} from Part B.
+
+\subsection{Changes since v2.0}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{6.2cm} p{6.4cm}}
+\toprule
+Topic & v2.1 & v2.2 \\
+\midrule
+\endhead
+Prefix & One prefix (\code{FILE_PREFIX} or the newest \code{*_roistats.csv}) drives Parts A, B and C; file names and the year are derived from it. & Unchanged. \\
+Rings & ``Centre inside axes'' guard and \code{clip_on=True} labels (the WF01a fix). & Unchanged. \\
+Classes & $(a,b]$ rule with NDVI edges identical to WF01a (0.25). & NDBI fixed scheme added. \\
+No-data & Masking uses a real \code{GDAL_NODATA} tag; 0 counts as no-data only for old files without a tag. & Unchanged. \\
+MESH & Top-$k$ patches plus ``other''; areas from \code{np.unique}; safe when there are no patches. & Unchanged. \\
+VIBE $d$ & Continuous (bilinear) $d$ between fixed P5/P95 reference limits; the old split $d$ is kept for audit. & Unchanged. \\
+Sources & GeoTIFF only. & GeoTIFF or the WF01a pixel CSV (\code{SOURCE}, \code{CSV_COLUMN}, \code{CSV_ND}). \\
+Jobs & NDVI, RAOQ. & NDBI added; \code{OPTIONAL} jobs are skipped if there is no input. \\
+Letters & Roistats letters A--T checked against the header. & U--X added. \\
+Outputs & VIBE files in their own folder \code{VIBE-Index}, plus a column key. & Unchanged. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Cell map}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.1cm} >{\raggedright\arraybackslash}p{4.6cm} p{9.2cm}}
+\toprule
+Cell & Banner / topic & Main role \\
+\midrule
+\endhead
+0  & Module header & Documentation of the prefix logic, Parts A/B/C, letters, change log, quick start \\
+1  & IMPORTS & numpy, pandas, tifffile (+ imagecodecs), matplotlib, pyproj, json, re, datetime \\
+2  & PARAMETERS & Run switches, prefix and centre, Part A jobs and class schemes, MESH settings, VIBE letters, exponent bins and $d$ reference settings \\
+3  & SHARED HELPERS & Prefix and year, no-data tag, tag dump, georeferencing, EPSG, centre, rings, scale bar, input sources, preflight \\
+4  & PART A FUNCTIONS & GeoTIFF and pixel-CSV readers, class schemes, context, two figures, summary, CSV, pixel-centre check, job runner \\
+5  & PART B FUNCTIONS & MESH inputs, roistats and letter check, band reader, context with top-$k$ and MESH check, two figures, summary, CSV \\
+6  & PART C FUNCTIONS & Growing weeks, exponent, rescale, bilinear $d$, reference limits, component schema, VIBE run \\
+7  & RUN 0 & Resolve the prefix and year; preflight \\
+8  & RUN A & Loop over \code{PPSTAT_JOBS} (optional jobs skipped) \\
+9  & RUN B & MESH graphics \\
+10 & RUN C & VIBE Index \\
+11 & DONE & List of output folders and Part A sources \\
+\bottomrule
+\end{longtable}
+
+\subsection{Inputs and outputs}
+\paragraph{Inputs} in \code{DATA_DIR}, for one prefix:
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{2.4cm} p{7.0cm}}
+\toprule
+File & Needed by & Note \\
+\midrule
+\endhead
+\code{<prefix>_ndvi.tif} & A (NDVI) & or the pixel CSV column \code{ndvi} (or B8/B4) \\
+\code{<prefix>_raoq.tif} & A (RAOQ) & or the pixel CSV column \code{raoq} \\
+\code{<prefix>_ndbi.tif} & A (NDBI, optional) & or the pixel CSV column \code{ndbi} (or B11/B8A) \\
+\code{<prefix>_pixels.csv} & A (fallback), check & x, y = 10 m pixel centres \\
+\code{<prefix>_mesh_patches.tif} & B, C & required if \code{RUN_MESH_VIBE} \\
+\code{<prefix>_roistats.csv} & B, C, prefix & required if \code{RUN_MESH_VIBE} \\
+\code{SENTINEL2_*/*_roistats.csv} & C & pooled reference for the $d$ limits (until frozen) \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Outputs.}
+\begin{lstlisting}
+<DATA_DIR>/
+  GeospatialDisplays+Data_NDVI/   <prefix>_ndvi_tags.txt
+                                  <prefix>_ndvi_NDVI_lat.._lon.._map.png
+                                  <prefix>_ndvi_NDVI_lat.._lon.._classes.png
+                                  <prefix>_ndvi.csv
+  GeospatialDisplays+Data_RAOQ/   (same four files for raoq)
+  GeospatialDisplays+Data_NDBI/   (same four files for ndbi, if the job ran)
+  GeospatialDisplays+Data_MESH/   <prefix>_mesh_patches_tags.txt
+                                  <prefix>_mesh_patches_MESH_lat.._lon.._map.png
+                                  <prefix>_mesh_patches_MESH_lat.._lon.._patches.png
+                                  <prefix>_mesh_patches.csv
+  VIBE-Index/                     <prefix>_VIBE-Index.csv
+                                  <prefix>_VIBE-Index_components.csv
+                                  <prefix>_VIBE-Index_column_key.csv
+<D_REF_ROOT>/VIBE_d_reference_limits.json   (frozen d limits, once created)
+\end{lstlisting}
+For a GeoTIFF source the Part A folder is created next to the GeoTIFF
+(\code{TIF_DIR} if set); for a CSV source it is created in \code{DATA_DIR}.
+
+%=====================================================================
+\section{Cell-by-cell explanation}
+%=====================================================================
+
+%---------------------------------------------------------------------
+\subsection{Cell 0 -- Module header and docstring}
+This cell is documentation only. It covers:
+\begin{itemize}
+  \item the creation note (``v2.2: NDBI added''), the authors, and the short
+        and long names;
+  \item the \textbf{single-prefix rule}: \code{FILE_PREFIX} or the newest
+        \code{*_roistats.csv}; every file name and the year follow from it;
+  \item \textbf{Part A}: three jobs (NDVI, RAOQ, NDBI); the GeoTIFF or the
+        pixel CSV as input (a column, or a normalised difference of two band
+        columns); four outputs per job; the example output folder for NDBI;
+  \item \textbf{Part B}: tags, the patch-area map with the top
+        \code{MESH_TOP_K} plus ``other'', the patch map and the x/y table;
+  \item \textbf{Part C}: the VIBE formula, the exponent bins, the continuous
+        $d$ with its four corner values, the three output CSVs and the pause
+        for growing weeks;
+  \item the column-letter convention (the roistats spreadsheet positions
+        A--X written by WF01a v2.1, checked against the header, always read
+        by name);
+  \item the v2.2 and v2.1 change logs and the cell running order;
+  \item a quick start: packages, credentials, \code{DATA_DIR}, running the
+        script, cleaning the bucket.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Cell 1 -- Imports}
+\begin{itemize}
+  \item Standard library: \code{Path}; \code{SimpleNamespace} (context
+        objects); \code{datetime} (time stamp of the frozen limits);
+        \code{json} (limits file); \code{re} (date in the prefix); \code{sys};
+        \code{xml.etree.ElementTree} (GDAL band-description XML).
+  \item \code{numpy}, \code{pandas}, \code{tifffile}, and \code{imagecodecs}
+        (imported only so that tifffile can decode LZW/Deflate; \code{noqa}
+        silences the linter).
+  \item \code{matplotlib}: \code{ListedColormap}, \code{BoundaryNorm},
+        \code{LogNorm}, \code{to_hex}, and the \code{Patch}, \code{Circle} and
+        \code{Rectangle} shapes.
+  \item \code{pyproj.Transformer} for UTM $\leftrightarrow$ WGS84.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Cell 2 -- Parameters}
+\begin{description}
+  \item[Run switches] \code{RUN_PPSTATS} (Part A) and \code{RUN_MESH_VIBE}
+        (Parts B and C).
+  \item[Common] \code{DATA_DIR} (the WF01a output folder) and
+        \code{FILE_PREFIX} (\code{None} = newest roistats).
+        \code{SITE_NAME = "LatLon"} with \code{LATLON_DECIMALS} = 6, so file
+        names and labels hold the exact ROI point. \code{CENTER_LON_LAT}
+        is set to the WF01a \code{ROI_LON_LAT}; \code{CENTER_X/Y} are used only
+        if it is \code{None}. Also \code{PNG_NAME_WITH_SITE},
+        \code{FALLBACK_EPSG} = 32614, \code{MAX_LEN}, and \code{NODATA} =
+        $-9999$ (the WF01a roistats sentinel).
+  \item[Rings] radii 100, 500, 1000 and 2000 m; colour, line width, labels.
+  \item[Part A jobs] \code{PPSTAT_JOBS} is a list of dictionaries with these
+        keys:
+        \begin{center}
+        \begin{tabular}{p{3.6cm}p{10.2cm}}
+        \toprule
+        Key & Meaning \\
+        \midrule
+        \code{PPSTAT}, \code{PRODUCT} & required; label and file-name product (\code{<prefix>_<PRODUCT>.tif}) \\
+        \code{SOURCE} & \code{"auto"} (GeoTIFF, else pixel CSV), \code{"tif"} or \code{"csv"} \\
+        \code{CSV_COLUMN} & pixel-CSV column to read (default \code{PRODUCT}) \\
+        \code{CSV_ND} & \code{(b1, b2)}: $(b_1-b_2)/(b_1+b_2)$ if the column is missing \\
+        \code{OPTIONAL} & skip the job (no preflight failure) if there is no input \\
+        \code{TIF_DIR}, \code{TIF_NAME}, \code{YEAR}, title overrides & optional overrides \\
+        \bottomrule
+        \end{tabular}
+        \end{center}
+        The three jobs are:
+        \begin{itemize}
+          \item NDVI (\code{CSV_ND = ("B8", "B4")});
+          \item RAOQ (column only);
+          \item NDBI (\code{CSV_ND = ("B11", "B8A")}, \code{OPTIONAL=True}).
+        \end{itemize}
+  \item[Part A settings]
+        \begin{itemize}
+          \item \code{PPSTAT_YEAR} (\code{None} = year from the prefix).
+          \item \code{PIXELS_SUFFIX}, \code{PIXEL_CSV_SCALE} = 10 m and
+                \code{PIXEL_CSV_EPSG} (\code{None} = the fallback EPSG).
+          \item \code{ZERO_IS_NODATA_WITHOUT_TAG = True}, for GeoTIFFs from
+                WF01a $\le$ V1.3.
+          \item \code{BAND}, \code{SCALE}, \code{AUTO_SCALE} (P2/P98 colour
+                limits) or the fixed limits 0.1--0.85, and \code{HIST_BINS}.
+        \end{itemize}
+  \item[Class schemes] Classes are $(a,b]$ in both scripts.
+        \begin{itemize}
+          \item NDVI: fixed edges $-1, 0.25, 0.4, 0.6, 0.8, 1$, with labels
+                and colours identical to WF01a.
+          \item NDBI (new): fixed edges $-1, -0.2, 0, 0.1, 0.2, 0.3, 1$. The
+                six classes run from ``dense veg / water'' to ``very high
+                built-up / bare rock''; 0 matches the WF01a
+                \code{NDBI_THRESHOLD}. Colour map \code{RdYlGn_r}.
+          \item Any other statistic (here RAOQ) uses \code{DEFAULT_SCHEME}:
+                5 quantile classes, viridis.
+        \end{itemize}
+  \item[Part B] Suffixes, the label \code{MESH_PPSTAT}, the year, title
+        overrides, the band names \code{patch_id} and \code{patch_area_m2},
+        \code{MESH_TOP_K} = 20, \code{SCALEBAR_M}, and the colours (area colour
+        map, \code{tab20} patches, non-patch, ``other'', outside, bars).
+  \item[Part C]
+        \begin{itemize}
+          \item \code{GROWING_WEEKS} (\code{None} = ask),
+                \code{WEEKS_PER_YEAR} = 52, \code{VIBE_DIR_NAME}.
+          \item \code{ROISTATS_LETTERS}: A--X as written by WF01a v2.1. The
+                four columns used are G ($m$), H ($A$), I (Rao's Q) and J
+                (MESH).
+          \item \code{A_EXPONENT_BINS} and \code{D_CORNERS}.
+          \item The $d$ reference settings: \code{D_REF_PCT} = (5, 95);
+                explicit \code{D_MESH_LIMITS}/\code{D_RAOQ_LIMITS};
+                \code{D_REF_ROOT}; \code{D_REF_GLOB}; \code{D_REF_LIMITS_FILE};
+                \code{D_REF_MIN_N} = 10; \code{D_PROVISIONAL_LIMITS}.
+          \item \code{HIGH_LOW_SPLIT} = 0.5, used only for the legacy audit
+                column.
+        \end{itemize}
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 3 -- Shared helpers}
+\begin{description}
+  \item[\code{banner}, \code{col_letter}, \code{letter_index}] A heading; the
+        letter of position $i$; and the inverse, letter to 0-based position.
+  \item[\code{data_dir}, \code{make_out_dir}] \code{DATA_DIR} as a
+        \code{Path}; \code{<base>/GeospatialDisplays+Data_<name>}.
+  \item[\code{year_from_prefix}] \code{_YYYYMMDD} at the end of the prefix
+        gives \code{YYYY} (or \code{None}).
+  \item[\code{resolve_prefix}] Returns \code{FILE_PREFIX}, or the prefix of the
+        newest \code{*_roistats.csv} by modification time. When there are
+        several candidates it lists them and marks the one chosen. It raises an
+        error if \code{DATA_DIR} is missing or contains no roistats file.
+  \item[\code{read_gdal_nodata}] The float value of the \code{GDAL_NODATA}
+        tag, or \code{None}.
+  \item[\code{write_tags}] For each page: shape, data type, compression, the
+        \code{GDAL_NODATA} value, min/max/mean with no-data excluded, and all
+        tags (truncated to \code{MAX_LEN}); then the GeoTIFF keys. Written to
+        \code{<stem>_tags.txt}.
+  \item[\code{georef}] The upper-left \emph{corner} of pixel (0,0) from
+        \code{ModelPixelScale} and \code{ModelTiepoint}. It honours the
+        tiepoint raster position $(I,J)$, and \code{RasterPixelIsPoint}
+        (\code{GTRasterTypeGeoKey} = 2, which shifts by half a pixel). With
+        this, $x_0+(c+\tfrac12)s_x$ is always the pixel centre. Returns the
+        imshow extent.
+  \item[\code{resolve_epsg}] Reads \code{ProjectedCSTypeGeoKey}; enum values
+        are handled with \code{getattr(..., "value")}. Falls back to
+        \code{FALLBACK_EPSG}. This one rule now serves both parts.
+  \item[\code{make_transformers}, \code{roi_centre}, \code{site_strings},
+        \code{png_paths}] UTM $\leftrightarrow$ WGS84 transformers; the centre
+        from \code{CENTER_LON_LAT} (exact), then \code{CENTER_X/Y}, then the
+        raster centre; the title label and the file tag; the two PNG paths.
+  \item[\code{draw_rings}] Rings only if the centre is inside the axes,
+        otherwise a warning. Labels use \code{clip_on=True} and the limits are
+        restored. This is the WF01a V1.3 fix.
+  \item[\code{_nice_length}, \code{draw_scalebar}] A black/white scale bar of
+        1, 2 or 5 $\times10^n$ m, at most one fifth of the map width.
+  \item[\code{show_and_close}] \code{plt.show()} inside \code{try}, then
+        \code{plt.close(fig)}.
+  \item[\code{ppstat_tif_path}, \code{pixels_csv_path}]
+        \code{<TIF_DIR or DATA_DIR>/<prefix>_<PRODUCT>.tif} (\code{TIF_NAME}
+        only as an explicit override) and \code{<DATA_DIR>/<prefix>_pixels.csv}.
+  \item[\code{ppstat_source(job, prefix)}] Decides the input of a Part A job:
+        \begin{enumerate}
+          \item if \code{SOURCE} is \code{auto} or \code{tif} and the GeoTIFF
+                exists, use the GeoTIFF;
+          \item else, if \code{SOURCE} is \code{auto} or \code{csv} and the
+                pixel CSV exists with \code{x} and \code{y} (only the header is
+                read): use \code{CSV_COLUMN} if it exists, otherwise
+                \code{CSV_ND} if both band columns exist;
+          \item otherwise return \code{None}.
+        \end{enumerate}
+        An invalid \code{SOURCE} raises \code{ValueError}.
+  \item[\code{describe_source}] A one-line text for the console and the tag
+        file.
+  \item[\code{preflight(prefix)}] Collects every problem before any work:
+        \begin{itemize}
+          \item a Part A job without input is an error, or a note if the job
+                is \code{OPTIONAL};
+          \item the MESH GeoTIFF and the roistats CSV must exist;
+          \item \code{GROWING_WEEKS} must be in range.
+        \end{itemize}
+        It raises one \code{FileNotFoundError} listing all problems.
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 4 -- Part A functions (per-pixel statistic)}
+\begin{description}
+  \item[\code{load_ppstat_raster(tif_path)}] Reads the array, the GeoTIFF
+        keys and \code{GDAL_NODATA}. If there is no tag and
+        \code{ZERO_IS_NODATA_WITHOUT_TAG} is true, 0 is treated as no-data
+        (old WF01a files). Length-1 axes are removed and \code{BAND} is picked
+        from 3-D data. No-data and non-finite values become NaN, the result is
+        divided by \code{SCALE}, and a masked array is returned. With WF01a
+        v2.x files, a real value of 0 (for example a Rao's Q of 0) is no longer
+        masked.
+  \item[\code{load_ppstat_from_pixels_csv(src)}] Rebuilds a raster from the
+        pixel CSV:
+        \begin{itemize}
+          \item reads \code{x}, \code{y} and the value column, or the two band
+                columns and computes $(b_1-b_2)/(b_1+b_2)$ (division
+                warnings suppressed; non-finite values become NaN);
+          \item warns if the median of $x \bmod 10$ is not 5 m (older CSVs
+                hold corners or indices);
+          \item places each row at column $\mathrm{round}((x-x_{min})/10)$ and
+                row $\mathrm{round}((y_{max}-y)/10)$, warning about shared
+                cells;
+          \item builds \code{geo} with the corner $(x_{min}-5,\,y_{max}+5)$,
+                and \code{meta} with the EPSG of \code{PIXEL_CSV_EPSG} or the
+                fallback.
+        \end{itemize}
+        Returns the masked grid, \code{geo}, \code{meta} and a description.
+  \item[\code{write_csv_source_info(c)}] For a CSV source, writes a
+        \code{<stem>_tags.txt} with the source path, the value formula, the
+        CRS, the grid size, the corner, the extent, the valid-pixel count and
+        min/max/mean.
+  \item[\code{build_class_scheme(ppstat, data)}] Looks up the scheme ignoring
+        case.
+        \begin{itemize}
+          \item \emph{fixed} (NDVI, NDBI): edges, labels and colours as
+                configured.
+          \item \emph{quantile} (RAOQ): unique quantiles of the valid pixels;
+                the outer edges are widened by $10^{-9}$; the labels combine
+                the range and a name (or Q1, Q2, \ldots); colours come from the
+                colour map. At least 3 distinct edges are required.
+        \end{itemize}
+        The lengths are asserted to match.
+  \item[\code{classify(values, edges)}]
+        \code{np.digitize(values, edges[1:-1], right=True)}: class $i$ holds
+        $e_i<v\le e_{i+1}$, identical to WF01a.
+  \item[\code{build_ppstat_context(job, src, prefix, out_dir, year)}] Loads
+        the data from the GeoTIFF (\code{stem} = file stem) or from the CSV
+        (\code{stem = <prefix>_<PRODUCT>}, so the file names are the same in
+        both cases). It stops if there are no valid pixels. It then sets the
+        class scheme, the colour limits (P2/P98 or fixed), the EPSG, the
+        transformers, the ring centre, the site strings, the titles and the
+        PNG paths, and returns everything in a \code{SimpleNamespace}.
+  \item[\code{plot_ppstat_map(c)}] A $14\times6$ in figure: the continuous map
+        (masked pixels grey) with rings and a colour bar, and a single-colour
+        histogram. Saved at 200 dpi (\code{bbox_inches="tight"}), then shown
+        and closed.
+  \item[\code{plot_ppstat_classes(c)}] A $9\times7$ in figure: class indices
+        from \code{classify} with \code{BoundaryNorm} on integer bins (masked
+        pixels white), rings, and the legend outside the axes on the right.
+  \item[\code{print_ppstat_summary(c)}] Valid pixels, min, max, mean, median,
+        standard deviation, and the share of each class (same rule).
+  \item[\code{export_ppstat_csv(c)}] \code{x}, \code{y} (pixel centres
+        $x_0+(c+\frac12)s_x$, $y_0-(r+\frac12)s_y$) and the column
+        \code{<ppstat>-in-tif}. NaN rows are dropped and the table is saved as
+        \code{<stem>.csv}.
+  \item[\code{check_pixel_centres(prefix, geo)}] Reads the first 5000 x/y of
+        the pixel CSV and computes their fractional position in this
+        GeoTIFF's grid. It reports OK if both are $0.5\pm0.01$ (pixel centres),
+        and otherwise warns not to join on x/y without a shift.
+  \item[\code{run_ppstat_job(job, prefix, year, src, check_centres)}] The
+        driver for one job:
+        \begin{enumerate}
+          \item banner, source and output folder;
+          \item tags (GeoTIFF source) or source info (CSV source);
+          \item the optional centre check;
+          \item the two figures, the summary and the CSV.
+        \end{enumerate}
+        Returns the context.
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 5 -- Part B functions (MESH graphics)}
+\begin{description}
+  \item[\code{find_mesh_inputs(prefix)}] Returns
+        \code{<prefix>_mesh_patches.tif} and \code{<prefix>_roistats.csv}.
+        Both must exist; unlike v2.0 there is no ``newest file'' fallback.
+  \item[\code{load_roistats(path, prefix_year)}]
+        \begin{itemize}
+          \item Checks the needed columns (\code{date}, G, H, I, J by name).
+          \item Compares every entry of \code{ROISTATS_LETTERS} with the header
+                position. On a mismatch it prints a note (for example for a
+                v2.0 roistats without U--X); the results are unaffected
+                because columns are read by name.
+          \item Prints \code{ndbi_unbiased} (U) if present.
+          \item Takes the year from \code{MESH_YEAR}, the prefix, or the
+                \code{date} column.
+        \end{itemize}
+  \item[\code{load_mesh_bands(tif_path)}] Reads the two-band file. If the
+        layout is contiguous, the band axis is moved first. The band order
+        comes from the \code{GDAL_METADATA} band descriptions (default 0 and
+        1). No-data is applied only from a real \code{GDAL_NODATA} tag; for
+        older files a note says that the corners outside the ROI cannot be
+        told apart from ``not in a patch''.
+  \item[\code{build_mesh_context(tif_path, prefix, out_dir, roistats, year)}]
+        \begin{itemize}
+          \item \code{outside} = non-finite in either band; \code{inpatch} =
+                id $>0$.
+          \item \code{np.unique(..., return_index, return_counts)} over the
+                patch pixels gives the patch ids, the patch area (band 2 at the
+                first pixel, constant within a patch) and the pixel counts. The
+                cost is $O(N\log N)$.
+          \item Consistency check: the median of (pixel count $\times$ pixel
+                area)/band-2 area should be close to 1.
+          \item Ranking by area (stable sort); \code{k_show} =
+                $\min(k, K)$.
+          \item Class image: 0 = not in a patch, 1..$k$ = rank, $k+1$ =
+                other, NaN = outside.
+          \item The area map in hectares (masked outside patches),
+                georeferencing, EPSG, centre, titles, PNG paths.
+          \item \textbf{MESH check}: $\sum a_i^2/A_{tot}$, with $A_{tot}$ from
+                \code{area_total_m2} (or the number of pixels inside the ROI
+                $\times$ the pixel area), printed next to the roistats values
+                together with the patch count.
+        \end{itemize}
+  \item[\code{plot_mesh_map(m)}] Figure 1:
+        \begin{itemize}
+          \item left: a non-patch background, patch areas on a log colour
+                scale in ha, rings, a scale bar and a legend;
+          \item right: horizontal bars for the top-$k$ patches (largest at the
+                top) plus one ``Other ($n$ patches)'' bar, on a log axis, with
+                a summary box (MESH ha, relative MESH, ROI area, patch count).
+        \end{itemize}
+        With no patches ($K=0$), text replaces the plots.
+  \item[\code{plot_mesh_patches(m)}] Figure 2: the top-$k$ patches in
+        \code{tab20} colours, all others in one grey, ``not in a patch'' in
+        beige and the outside in white. Each legend entry gives the area and
+        the share of the total patch area. Rings and a scale bar are drawn.
+        Safe when $K=0$.
+  \item[\code{print_mesh_summary(m)}] Pixels inside the ROI, pixels in
+        patches, the top-$k$ list and the ``other'' total.
+  \item[\code{export_mesh_csv(m)}] \code{x}, \code{y} (centres),
+        \code{patch_id} (integer) and \code{patch_area_m2} for every pixel
+        inside the ROI, including the 0 ``no patch'' pixels.
+  \item[\code{run_mesh_part(prefix, prefix_year)}] The Part B driver. It
+        returns the context, which Part C reuses.
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 6 -- Part C functions (VIBE Index)}
+\paragraph{Formula.}
+\[
+\mathrm{VIBE}=m\cdot f^{2}\cdot\Bigl(\frac{1}{A}\Bigr)^{e(A)}\cdot d,
+\qquad f=\frac{\text{growing weeks}}{52},
+\]
+\begin{itemize}
+  \item $m$ = G \code{ratio_gt_0p25_to_total};
+  \item $A$ = H \code{ndvi_unbiased};
+  \item $e(A)$ = 2.0 on $[0.2,0.4)$, 2.5 on $[0.4,0.6)$, 3.0 on $[0.6,1.0]$,
+        and NaN otherwise.
+\end{itemize}
+
+\paragraph{Continuous $d$.} MESH (J) and Rao's Q (I) are rescaled linearly
+and clipped to $[0,1]$ between fixed reference limits:
+\[
+\tilde M=\mathrm{clip}\Bigl(\frac{M-M_{lo}}{M_{hi}-M_{lo}}\Bigr),\quad
+\tilde Q=\mathrm{clip}\Bigl(\frac{Q-Q_{lo}}{Q_{hi}-Q_{lo}}\Bigr).
+\]
+$d$ is the bilinear interpolation between the four v2.0 corner values:
+\[
+d=0.7(1-\tilde M)(1-\tilde Q)+0.6(1-\tilde M)\tilde Q+0.8\tilde M(1-\tilde Q)+1.3\tilde M\tilde Q .
+\]
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+MESH & Rao's Q & $d$ (corner) \\
+\midrule
+Low ($\tilde M=0$) & Low ($\tilde Q=0$) & 0.7 \\
+Low & High ($\tilde Q=1$) & 0.6 \\
+High ($\tilde M=1$) & Low & 0.8 \\
+High & High & 1.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{description}
+  \item[\code{ask_growing_weeks}] Prompts until it gets an integer from 1 to
+        52. If no console is available (end of file), it exits with a hint.
+  \item[\code{a_exponent}] Bins with an inclusive lower edge; only the last
+        bin includes its upper edge.
+  \item[\code{high_low}] \code{"High"} if the value is $>0.5$. Used only for
+        \code{d_legacy_split}.
+  \item[\code{rescale}, \code{d_continuous}] The two equations above. Returns
+        $d$, $\tilde M$ and $\tilde Q$.
+  \item[\code{_valid}] Drops non-finite and $-9999$ values.
+  \item[\code{get_d_limits()}] The reference limits, in priority order:
+        \begin{enumerate}
+          \item \code{D_MESH_LIMITS} and \code{D_RAOQ_LIMITS} (both set);
+          \item the frozen JSON file (\code{D_REF_LIMITS_FILE}, default
+                \code{<D_REF_ROOT>/VIBE_d_reference_limits.json});
+          \item the pooled \code{SENTINEL2_*/*_roistats.csv} under
+                \code{D_REF_ROOT} (default: the parent of \code{DATA_DIR}).
+                Each file name is used once. If at least \code{D_REF_MIN_N}
+                valid values exist, P5/P95 are computed and \emph{frozen} to
+                the JSON file, with the percentiles, counts, glob, time stamp
+                and file list;
+          \item \code{D_PROVISIONAL_LIMITS} (MESH 0--1, Rao's Q 0--0.5), with a
+                warning and \emph{not} frozen.
+        \end{enumerate}
+        Each limit pair is checked: finite, and $hi>lo$.
+  \item[\code{VIBE_COMPONENT_SCHEMA}] 22 audit columns, letters A--V: date,
+        Lat, Lon, $m$, growing weeks, $f$, $A$, exponent, $1/A$,
+        $(1/A)^{e}$, MESH, Rao's Q, the four limits, $\tilde M$, $\tilde Q$,
+        $d$, \code{d_legacy_split}, the limits source, and VIBE-Index.
+  \item[\code{run_vibe(m)}]
+        \begin{enumerate}
+          \item Creates \code{<DATA_DIR>/VIBE-Index}.
+          \item Gets the number of weeks and computes $f$.
+          \item Gets and prints the $d$ limits.
+          \item Lat/Lon are taken exactly from \code{CENTER_LON_LAT} (or the
+                rounded MESH centre).
+          \item For each roistats row:
+                \begin{itemize}
+                  \item read $m$, $A$, MESH and Rao's Q;
+                  \item compute the exponent and the legacy split $d$;
+                  \item if any input is NaN or $-9999$, VIBE is NaN, with a
+                        warning;
+                  \item otherwise compute the continuous $d$; if $A$ is
+                        outside every bin, VIBE is NaN with a warning;
+                  \item warn if \code{mesh_total_area} is not \code{"valid"};
+                  \item record all components and print the full derivation.
+                \end{itemize}
+          \item Writes \code{_VIBE-Index.csv} (date, Lat, Lon, VIBE rounded to
+                6 decimals), \code{_VIBE-Index_components.csv} (all 22 columns)
+                and \code{_VIBE-Index_column_key.csv} (letters of both files).
+        \end{enumerate}
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 7 -- RUN 0: prefix and preflight}
+\code{PREFIX = resolve_prefix()} and
+\code{RUN_YEAR = PPSTAT_YEAR or year_from_prefix(PREFIX)}; both are printed.
+Then \code{preflight(PREFIX)} runs. Every later cell uses this prefix, so Parts
+A, B and C always refer to the same date.
+
+\subsection{Cell 8 -- RUN A: per-pixel statistics}
+If \code{RUN_PPSTATS} is true, the cell runs each job:
+\begin{itemize}
+  \item it determines the source; a job without one is skipped with a message
+        (preflight has already ensured that only \code{OPTIONAL} jobs reach
+        this point);
+  \item it runs \code{run_ppstat_job} and stores the context in
+        \code{ppstat_results};
+  \item the pixel-centre check runs on the first job that is read from a
+        GeoTIFF.
+\end{itemize}
+
+\subsection{Cell 9 -- RUN B: MESH graphics}
+\code{mesh_ctx = run_mesh_part(PREFIX, year_from_prefix(PREFIX))} if
+\code{RUN_MESH_VIBE} is true, otherwise \code{None}.
+
+\subsection{Cell 10 -- RUN C: VIBE Index}
+\code{vibe_result, vibe_dir = run_vibe(mesh_ctx)} if \code{RUN_MESH_VIBE} is
+true. Only this cell needs to run again after a change of growing weeks or
+limits.
+
+\subsection{Cell 11 -- DONE}
+A banner, then the output folder of each Part A job with its source
+description, then the MESH folder and the VIBE folder.
+
+%=====================================================================
+\section{Review observations}
+%=====================================================================
+\subsection{Strengths}
+\begin{itemize}
+  \item One prefix for all parts, a strict input lookup and a full preflight.
+        Parts can no longer mix dates.
+  \item Class rules, NDVI edges, the no-data value and pixel centres now match
+        WF01a, so the PNGs and CSVs of the two scripts agree.
+  \item The GeoTIFF-or-CSV source makes Part A robust to a failed GeoTIFF
+        export. The tag and source-info files record which input was used.
+  \item MESH graphics scale to thousands of patches (top-$k$, $O(N\log N)$) and
+        handle $K=0$. The raster MESH check and the area-ratio check
+        independently verify the server results.
+  \item The continuous $d$ removes the jumps of the 0.5 split. The limits are
+        explicit, can be frozen, and are recorded in every components row.
+  \item A complete VIBE audit trail: 22 components, a column key and a
+        console derivation.
+\end{itemize}
+
+\subsection{Status of the v2.0 review points}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{2.2cm} p{8.6cm}}
+\toprule
+v2.0 point & Status & Comment \\
+\midrule
+\endhead
+Ring fix not carried over & Resolved & Guard plus \code{clip_on}; \code{bbox_inches="tight"} is now safe. \\
+Very many patches & Resolved & Top-$k$ plus ``other''; \code{np.unique} areas. \\
+No patches ($K=0$) & Resolved & Both figures and the summary handle $K=0$. \\
+No-data handling & Resolved (v2.x files) & Real \code{GDAL_NODATA} only; 0 only for old files without a tag. Clouds in MESH are still 0 (see below). \\
+Class conventions & Resolved & 0.25 edge and $(a,b]$ in both scripts. \\
+Hard-coded file names & Resolved & Single prefix; names and year derived from it. \\
+Calibration of $d$ & Addressed & Continuous $d$ between P5/P95 reference limits; the reference pool needs care (point 3 below). \\
+Shape of the VIBE exponent & Open & Unchanged (point 4 below). \\
+Different letter systems & Resolved & One schema; letters checked against the header; read by name. \\
+Figures not closed & Resolved & \code{show_and_close}. \\
+Exact Lat/Lon & Resolved & \code{CENTER_LON_LAT} set; 6 decimals. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Points to check or improve}
+\begin{enumerate}
+  \item \textbf{NDBI fallback and v2.0 folders.} The v2.2 change log says the
+        \code{CSV_ND} fallback ``works for v2.0 folders, which have B11 + B8A''.
+        The WF01a v2.1 change log, however, lists B11 as \emph{new in v2.1}, so
+        a v2.0 pixel CSV should not contain B11. In that case the NDBI job is
+        skipped as \code{OPTIONAL}, which is safe. The fallback is then useful
+        only when a v2.1 \code{ndbi.tif} failed to export. Correct the
+        docstring, or confirm that an intermediate v2.0 build already exported
+        B11.
+  \item \textbf{Threshold tags in the roistats names.} \code{ROISTATS_LETTERS}
+        hard-codes \code{..._0p25...} and \code{..._0}. If WF01a is run with
+        another \code{NDVI_THRESHOLD}, \code{load_roistats} stops with a
+        missing-column error for G. Build the names from columns D and V, or
+        find them with a regular expression.
+  \item \textbf{Reference pool for the $d$ limits.}
+        \begin{itemize}
+          \item Files are deduplicated by \emph{name}. Two sites with the same
+                \code{EXPORT_PREFIX_BASE} and date, or a V1.3 and a v2.1 run of
+                the same date in different folders, would keep only the first
+                file in sort order.
+          \item The pool is not filtered by \code{raoq_radius_px},
+                \code{raoq_normalized}, \code{cloud_mask},
+                \code{mesh_total_area}, the Rao's Q band set (8 or 9 bands) or
+                the normalisation mode. In WF01a the default \code{"scene"}
+                mode rescales each date on its own, so pooled Rao's Q values
+                may not share one scale.
+          \item The limits freeze automatically as soon as 10 values exist.
+                The first ten dates then define the scale for good.
+        \end{itemize}
+        Recommendation: filter the pool on these columns, deduplicate by full
+        path or by (site, date), and freeze the limits on purpose (for example
+        through \code{D_MESH_LIMITS}/\code{D_RAOQ_LIMITS}).
+  \item \textbf{Shape of the VIBE exponent (still open).} $(1/A)^{e(A)}$ jumps
+        from 6.25 to 9.88 at $A=0.4$ and from about 3.59 to 4.63 at $A=0.6$, so
+        VIBE is not monotonic in $A$. Since $A=$ \code{ndvi_unbiased} $>0.25$
+        always holds, the $[0.2,0.25]$ part of the first bin is never used.
+        Confirm that this is intended, or consider a continuous exponent.
+  \item \textbf{$d$ is not monotonic in Rao's Q.} From the bilinear form,
+        $\partial d/\partial\tilde Q=0.6\tilde M-0.1$. Higher diversity
+        therefore \emph{lowers} $d$ when $\tilde M<1/6$ and raises it
+        otherwise. $\partial d/\partial\tilde M=0.1+0.6\tilde Q>0$ always.
+        This follows the v2.0 corner table (Low/High = 0.6 $<$ Low/Low = 0.7);
+        confirm that the interaction is intended.
+  \item \textbf{Clouds in the MESH raster.} WF01a writes cloud-masked pixels
+        inside the circle as 0. Part B counts them as ``inside ROI, not in a
+        patch''. This affects the inside/in-patch shares in the summary and
+        the fallback $A_{tot}$ (used only if \code{area_total_m2} is missing).
+        The main MESH check uses \code{area_total_m2}, so it is not affected.
+  \item \textbf{Pixel-centre check.} It detects half-pixel offsets but not
+        whole-pixel shifts. Part A has both \code{ndvi.tif} and the pixel CSV,
+        so a value check (CSV \code{ndvi} equals the GeoTIFF value at the same
+        x/y) would be a stronger test and is cheap to add.
+  \item \textbf{Multi-band indexing in Part A.} \code{data[BAND]} assumes
+        bands-first (planar) data. For a contiguous multi-band GeoTIFF it would
+        select a row. This is not a problem for the single-band
+        \code{ndvi}/\code{raoq}/\code{ndbi} files; Part B handles the layout
+        correctly and could serve as the template.
+  \item \textbf{Scene-dependent Rao's Q classes.} RAOQ uses quantile classes,
+        so a ``high'' class means different values on different dates. Once
+        the $d$ limits are frozen, a fixed RAOQ scheme with edges derived from
+        them would make the class maps comparable across dates.
+  \item \textbf{Fixed colour limits.} With \code{AUTO_SCALE = False}, the same
+        limits (0.1--0.85, chosen for NDVI) apply to RAOQ and NDBI, which have
+        very different ranges. Per-job \code{VMIN}/\code{VMAX} keys would avoid
+        this.
+  \item \textbf{Naming details.}
+        \begin{itemize}
+          \item \code{NDVI_THRESHOLD_COL} holds the ratio column G ($m$), not
+                the threshold (D).
+          \item The Part A CSV column is called \code{<ppstat>-in-tif} even
+                when the source is the pixel CSV.
+          \item Console notes refer to ``pre-v1.4'' files, while the WF01a
+                versions are V1.3 and then V2.0 (the parameter comment
+                correctly says ``WF01a $\le$ v1.3'').
+        \end{itemize}
+  \item \textbf{Band descriptions in the MESH file.} The band order relies on
+        \code{GDAL_METADATA} descriptions and falls back to 0/1. Check in
+        \code{<prefix>_mesh_patches_tags.txt} whether the GEE export writes
+        these descriptions (to verify).
+  \item \textbf{Patch colours.} \code{tab20} has 20 colours, so with
+        \code{MESH_TOP_K} $>20$ colours repeat. The legend stays correct, but
+        neighbouring patches may look the same on the map.
+  \item \textbf{Tag statistics for old files.} \code{write_tags} excludes only
+        a real \code{GDAL_NODATA}. For untagged old files its min/mean include
+        the 0 fill, while the map treats 0 as no-data.
+  \item \textbf{Quick start.} The pip line installs \code{earthengine-api},
+        \code{geemap} and \code{google-cloud-storage}, which this script does
+        not use. It omits \code{tifffile}, \code{imagecodecs} and \code{pyproj},
+        which it imports. Step 5 (cleaning the bucket) belongs to WF01a.
+\end{enumerate}
+
+\end{document}

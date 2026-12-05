@@ -1,0 +1,49 @@
+======================================================================
+ Run        : 2026-12-05 11:19:39
+ Runtime    : 8m 21s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011ChixkB7XjZwxSZMvpFAs2  (pass 1)
+ Input      : RL_WF01a_v2.1.py [document]
+              RL_WF01a_v1.3_code_explanation.tex [document]
+              RL_WF01b_v2.2.py [document]
+              RL_WF01b_v2.0_code_explanation.tex [document]
+ Output     : RL_WF01a_v2.1_code_explanation.tex  (964 lines)
+              RL_WF01b_v2.2_code_explanation.tex  (743 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+I rewrote both documents. Each one keeps the structure of the original: overview, a cell map, a cell-by-cell explanation that follows the Spyder `# %%` markers, and a review section. Each review now has two parts: a table showing the status of every point from the previous review in the new version, and a list of new observations. Both reviews are static readings of the code; nothing was executed. Both .tex files use only the packages from the originals. Special characters in code names are escaped, and section titles contain no underscores, which keeps hyperref bookmarks clean.
+
+[File saved: RL_WF01a_v2.1_code_explanation.tex (964 lines)]
+[File saved: RL_WF01b_v2.2_code_explanation.tex (743 lines)]
+
+
+
+Main findings from the review
+
+WF01a v2.1:
+- The docstring says putting ndbi last keeps the raoq letter in the pixel CSV unchanged. It does change: B11 is inserted after B8A, so ndvi moves from K to L and raoq from L to M. The ROISTATS letters A–T are unchanged, as stated. Nothing breaks, because WF01b reads columns by name, but the docstring should be corrected.
+
+- Rao's Q is not comparable across runs with the default settings. B11 is now in RAOQ_BANDS, and "scene" normalisation rescales each date on its own. This matters because WF01b pools raoq_roi over many runs. I suggest appending audit columns after X, such as the Rao's Q band set and normalisation mode.
+
+- In mesh_patches.tif, cloud-masked pixels inside the ROI are written as 0 ("not in a patch"), not as -9999.
+
+- The pixel-centre checks in both scripts detect only sub-pixel offsets, not whole-pixel shifts. A value-based check (comparing the pixel-CSV ndvi with ndvi.tif at the same x/y) would catch those.
+
+
+
+WF01b v2.2:
+- The docstring says v2.0 folders already contain B11. The WF01a change log says B11 is new in v2.1, so the two disagree; one of them needs checking.
+
+- The roistats column names with "0p25" and "0" are hard-coded. Running WF01a with a different NDVI threshold would make WF01b stop with a missing-column error.
+
+- The pooled reference for the d limits has three weaknesses:
+  - It removes duplicate files by file name only, so same-named files from different folders are dropped.
+  - It does not filter runs by their Rao's Q or MESH settings.
+  - It freezes the limits automatically as soon as 10 values exist.
+
+- d is not monotonic in Rao's Q. Its slope with respect to scaled Rao's Q is 0.6 × scaled MESH − 0.1, so higher diversity lowers d when scaled MESH is below 1/6.
+
+- The quick-start pip line installs packages this script does not use and leaves out tifffile, imagecodecs and pyproj, which it imports.
+
