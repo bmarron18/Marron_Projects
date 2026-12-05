@@ -76,10 +76,25 @@ Cells are marked with "# %%" so they run individually in Spyder:
           pip install --upgrade earthengine-api geemap google-cloud-storage numpy pandas matplotlib &&
           deactivate
    >>>
-  2. GOOGLE_APPLICATION_CREDENTIALS in ~/.bashrc -> Service-Account.json
-  3. Run:  python3 RL_WF01b_v2.1.py   (or cell by cell in Spyder)
-  4. Clean the bucket:  
+   
+  2. Set the environment variable, GOOGLE_APPLICATION_CREDENTIALS, in local computer that points to the 
+  downloaded .json file
+  <<< bash
+      echo 'export GOOGLE_APPLICATION_CREDENTIALS="/path/to/key.json"' >> ~/.bashrc
+      subl ~/.bashrc
+      source ~/.bashrc
+  >>>
+  
+  3. Set DATA_DIR (below) to the output folder created by RL_WF01a_v2.0.py
+  [for example, DATA_DIR = "/home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06"]
+  
+  4. Run:
+      python3 RL_WF01b_v2.1.py   (or cell by cell in Spyder)
+  
+  5. Clean the bucket:  
  <<< bash
+     gcloud storage ls -l --recursive gs://ag-remote-bucket01/
+     
      gcloud storage rm gs://ag-remote-bucket01/*.tif &&
      gcloud storage rm gs://ag-remote-bucket01/*.csv
 >>>
@@ -117,7 +132,7 @@ from pyproj import Transformer
 RUN_PPSTATS = True      # PART A
 RUN_MESH_VIBE = True    # PART B + C
 
-# ---- Common ------------------------------------------------------------------
+# ---- SET THIS!!  ------------------------------------------------------------------
 DATA_DIR = "/home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06"
 
 # Run prefix shared by ALL parts. None = newest *_roistats.csv in DATA_DIR.
@@ -126,7 +141,8 @@ FILE_PREFIX = None      # e.g. "UMA_S2_20220106"
 SITE_NAME = "LatLon"    # "LatLon" = ROI centre coordinates; or any text, e.g. "UMA"
 LATLON_DECIMALS = 6     # 6 decimals keeps the exact ROI point (-100.088829, 19.190335)
 
-# Exact ROI centre [lon, lat] (same as ROI_LON_LAT in WF01a) for rings, labels, VIBE Lat/Lon
+#-------- SET THIS!! Exact ROI centre [lon, lat] 
+#-------- (same as ROI_LON_LAT in WF01a) for rings, labels, VIBE Lat/Lon
 CENTER_LON_LAT = [-100.088829, 19.190335]
 CENTER_X, CENTER_Y = None, None  # only used if CENTER_LON_LAT is None (UTM easting / northing)
 

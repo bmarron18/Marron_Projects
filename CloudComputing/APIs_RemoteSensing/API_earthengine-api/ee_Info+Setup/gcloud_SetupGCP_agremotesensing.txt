@@ -355,8 +355,6 @@ SERVICE ACCOUNT CREDENTIALS (hidden)
 
 
 
-
-<<< bash
 	# Create a Service Account for GCP, "agremotesensing"
 $ gcloud iam service-accounts create bmarron18-ag \
 --display-name="bmarron18-ag" \
@@ -371,6 +369,20 @@ $ gcloud iam service-accounts create bmarron18-ag \
 		<PROJECT_ID>-<FIRST_12_CHARS_OF_KEY_ID>.json. 
 
 	-- If use gcloud CLI it requires you to specify your own custom output filename (such as ./my-sa-key.json); it does not auto-generate a filename containing the Key ID.
+
+	# Set the environment variable, GOOGLE_APPLICATION_CREDENTIALS, in local computer that points to the downloaded .json file
+<<<
+$ echo 'export GOOGLE_APPLICATION_CREDENTIALS="/path/to/key.json"' >> ~/.bashrc
+
+	# for example
+$ echo 'export GOOGLE_APPLICATION_CREDENTIALS="/home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/Service-Account-Credentials/agremotesensing-a0e16021eb39.json"' >> ~/.bashrc
+
+	# check using Sublime
+$ subl ~/.bashrc
+
+	$ reintitate 
+$ source ~/.bashrc
+>>>
 
 $ gcloud iam service-accounts keys create /home/bruce-vdb/Desktop/agremotesensing-a0e16021eb39.json \
 --iam-account="bmarron18-ag@agremotesensing.iam.gserviceaccount.com" \

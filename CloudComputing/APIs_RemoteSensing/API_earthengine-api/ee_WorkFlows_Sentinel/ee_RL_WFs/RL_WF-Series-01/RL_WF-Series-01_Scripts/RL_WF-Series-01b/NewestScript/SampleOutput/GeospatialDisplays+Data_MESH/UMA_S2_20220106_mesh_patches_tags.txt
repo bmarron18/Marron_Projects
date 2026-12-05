@@ -6,7 +6,8 @@ Pages: 1
 
 --- Page 0 ---
 shape: (599, 598, 2), dtype: float32, compression: LZW
-min: 0.0, max: 27052388.0, mean: 13411587.5402
+GDAL_NODATA: -9999.0
+min: 0.0, max: 27053588.0, mean: 13412182.4564  (nodata excluded)
 ImageWidth: 598
 ImageLength: 599
 BitsPerSample: (32, 32)
@@ -17,7 +18,7 @@ PlanarConfiguration: 1
 Predictor: 1
 TileWidth: 256
 TileLength: 256
-TileOffsets: (870, 8268, 14543, 19764, 25060, 29680, 34268, 38301, 42508)
+TileOffsets: (890, 8288, 14563, 19784, 25080, 29700, 34288, 38321, 42528)
 TileByteCounts: (7398, 6275, 5221, 5296, 4620, 4588, 4033, 4207, 2311)
 ExtraSamples: (<EXTRASAMPLE.UNSPECIFIED: 0>,)
 SampleFormat: (<SAMPLEFORMAT.IEEEFP: 3>, <SAMPLEFORMAT.IEEEFP: 3>)
@@ -29,6 +30,7 @@ GDAL_METADATA: <GDALMetadata>
   <Item name="DESCRIPTION" sample="0" role="description">patch_id</Item>
   <Item name="DESCRIPTION" sample="1" role="description">patch_area_m2</Item>
 </GDALMetadata>
+GDAL_NODATA: -9999
 
 --- GeoTIFF metadata ---
 KeyDirectoryVersion: 1

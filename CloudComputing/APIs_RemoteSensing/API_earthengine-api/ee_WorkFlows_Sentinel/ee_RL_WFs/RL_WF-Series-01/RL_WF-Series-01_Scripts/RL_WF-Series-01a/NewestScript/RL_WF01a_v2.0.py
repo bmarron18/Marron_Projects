@@ -112,10 +112,21 @@ Method notes
           pip install --upgrade earthengine-api geemap google-cloud-storage numpy pandas matplotlib &&
           deactivate
    >>>
-  2. GOOGLE_APPLICATION_CREDENTIALS in ~/.bashrc -> Service-Account.json
+   
+  2. Set the environment variable, GOOGLE_APPLICATION_CREDENTIALS, in local computer that points to the 
+  downloaded .json file
+  <<< bash
+      echo 'export GOOGLE_APPLICATION_CREDENTIALS="/path/to/key.json"' >> ~/.bashrc
+      subl ~/.bashrc
+      source ~/.bashrc
+  >>>
+
   3. Run:  python3 RL_WF01a_v2.0.py   (or cell by cell in Spyder)
+  
   4. Clean the bucket:  
  <<< bash
+     gcloud storage ls -l --recursive gs://ag-remote-bucket01/
+     
      gcloud storage rm gs://ag-remote-bucket01/*.tif &&
      gcloud storage rm gs://ag-remote-bucket01/*.csv
 >>>

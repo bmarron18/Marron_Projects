@@ -6,7 +6,8 @@ Pages: 1
 
 --- Page 0 ---
 shape: (599, 598), dtype: float32, compression: LZW
-min: -0.32203391194343567, max: 0.9363057613372803, mean: 0.6806
+GDAL_NODATA: -9999.0
+min: -0.32203391194343567, max: 0.9363057613372803, mean: 0.6806  (nodata excluded)
 ImageWidth: 598
 ImageLength: 599
 BitsPerSample: 32
@@ -17,8 +18,8 @@ PlanarConfiguration: 1
 Predictor: 1
 TileWidth: 256
 TileLength: 256
-TileOffsets: (768, 205729, 459702, 500131, 762011, 1043621, 1117772, 1158098, 1228064)
-TileByteCounts: (204961, 253973, 40429, 261880, 281610, 74151, 40326, 69966, 1637)
+TileOffsets: (788, 205749, 459747, 500176, 762056, 1043666, 1117817, 1158143, 1228109)
+TileByteCounts: (204961, 253998, 40429, 261880, 281610, 74151, 40326, 69966, 1637)
 SampleFormat: 3
 ModelPixelScaleTag: (10.0, 10.0, 0.0)
 ModelTiepointTag: (0.0, 0.0, 0.0, 382540.0, 2125240.0, 0.0)
@@ -27,6 +28,7 @@ GeoAsciiParamsTag: WGS 84 / UTM zone 14N|WGS 84|
 GDAL_METADATA: <GDALMetadata>
   <Item name="DESCRIPTION" sample="0" role="description">ndvi</Item>
 </GDALMetadata>
+GDAL_NODATA: -9999
 
 --- GeoTIFF metadata ---
 KeyDirectoryVersion: 1

@@ -2,11 +2,17 @@ Title:          Script Notes and Errors
 Project:        Remote Sensing for Ag
 Author:         bmarron
 Created:        23 Oct 2026
-Revised:        05 Nov 2026
+Revised:        04 Dec 2026
 
 ###########
 Notes and Errors
 ###########
+
+
+
+Bad Internet Connection
+-----------------
+ConnectionError: HTTPSConnectionPool(host='oauth2.googleapis.com', port=443): Max retries exceeded with url: /token (Caused by NameResolutionError("HTTPSConnection(host='oauth2.googleapis.com', port=443): Failed to resolve 'oauth2.googleapis.com' ([Errno -2] Name or service not known)"))
 
 
 

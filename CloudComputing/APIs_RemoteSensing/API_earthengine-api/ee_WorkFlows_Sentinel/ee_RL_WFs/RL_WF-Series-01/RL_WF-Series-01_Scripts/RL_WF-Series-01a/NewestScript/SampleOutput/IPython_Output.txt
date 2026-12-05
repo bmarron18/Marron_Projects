@@ -7,70 +7,82 @@ Revised:
 
 
 
-%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/Professional-AI/Professional-AI_APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01a/NewestScript/RL_WF01a_PULL-sentinel2_SELECT-1date_CALC-ndvi+vbstats_BUILD-csv+png+html_v1.3.py --wdir
-<IPython.core.display.HTML object>
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01a/NewestScript/RL_WF01a_v2.0.py --wdir
 ROI centre: E 385526.4, N 2122245.4  (EPSG:32614)
-Scenes found (2022-01-01 to 2023-01-01, cloud < 60%): 60
+Cloud mask method: csplus:cs_cdf>=0.6  (applied: True); scene-level filter: none
+Scenes found (2022-01-01 to 2023-01-01): 71
           date  n_tiles  tiles  scene_cloud_pct  roi_cover_pct  roi_clear_pct
-1   2022-01-01        1  14QLG              0.1            100           99.9
+1   2022-01-01        1  14QLG              0.1            100          100.0
 2   2022-01-06        1  14QLG              0.8            100          100.0
-3   2022-01-11        1  14QLG             32.7            100           87.1
-4   2022-01-16        1  14QLG             20.6            100           16.2
-5   2022-01-21        1  14QLG             52.0            100           31.7
-6   2022-01-26        1  14QLG              3.3            100           98.0
-7   2022-01-31        1  14QLG             19.9            100           64.3
+3   2022-01-11        1  14QLG             32.7            100           88.3
+4   2022-01-16        1  14QLG             20.6            100            1.5
+5   2022-01-21        1  14QLG             52.0            100            7.1
+6   2022-01-26        1  14QLG              3.3            100           99.1
+7   2022-01-31        1  14QLG             19.9            100           70.2
 8   2022-02-05        1  14QLG              9.6            100          100.0
-9   2022-02-10        1  14QLG             21.6            100           99.6
+9   2022-02-10        1  14QLG             21.6            100           93.8
 10  2022-02-15        1  14QLG             22.5            100           98.8
-11  2022-02-20        1  14QLG             13.7            100           97.2
+11  2022-02-20        1  14QLG             13.7            100           98.9
 12  2022-02-25        1  14QLG              7.9            100          100.0
 13  2022-03-02        1  14QLG              0.2            100          100.0
-14  2022-03-07        1  14QLG              5.4            100          100.0
+14  2022-03-07        1  14QLG              5.4            100           99.8
 15  2022-03-12        1  14QLG              0.0            100          100.0
 16  2022-03-17        1  14QLG             22.7            100          100.0
-17  2022-03-22        1  14QLG             41.4            100           90.0
+17  2022-03-22        1  14QLG             41.4            100           89.8
 18  2022-03-27        2  14QLG              0.6            100          100.0
 19  2022-04-01        1  14QLG              0.0            100          100.0
 20  2022-04-06        1  14QLG              0.1            100          100.0
-21  2022-04-11        1  14QLG             33.4            100           99.6
+21  2022-04-11        1  14QLG             33.4            100           98.0
 22  2022-04-16        1  14QLG              3.5            100          100.0
 23  2022-04-21        1  14QLG              0.5            100          100.0
 24  2022-05-01        1  14QLG              1.9            100          100.0
 25  2022-05-06        1  14QLG             10.1            100          100.0
-26  2022-05-11        1  14QLG             27.4            100           98.8
+26  2022-05-11        1  14QLG             27.4            100           99.0
 27  2022-05-16        1  14QLG              2.0            100          100.0
 28  2022-05-21        1  14QLG              1.9            100          100.0
 29  2022-05-26        1  14QLG              3.4            100          100.0
-30  2022-05-31        1  14QLG             17.1            100          100.0
-31  2022-06-10        1  14QLG             10.9            100          100.0
-32  2022-06-15        1  14QLG             56.0            100           67.5
-33  2022-06-20        1  14QLG             32.9            100           98.9
-34  2022-06-30        1  14QLG             33.7            100           61.1
-35  2022-07-10        1  14QLG             20.0            100           75.9
-36  2022-07-20        1  14QLG             22.0            100           94.7
-37  2022-07-25        1  14QLG             54.7            100           33.7
-38  2022-07-30        1  14QLG             38.2            100           98.6
-39  2022-08-04        1  14QLG             41.5            100           47.4
-40  2022-08-19        1  14QLG             45.1            100           43.7
-41  2022-08-24        1  14QLG             28.7            100           68.6
-42  2022-09-13        1  14QLG             44.4            100           52.3
-43  2022-09-23        1  14QLG             22.1            100           29.2
-44  2022-09-28        1  14QLG             44.8            100           68.4
-45  2022-10-03        1  14QLG             58.2            100           43.3
-46  2022-10-08        1  14QLG             35.0            100           77.7
-47  2022-10-13        1  14QLG              6.3            100          100.0
-48  2022-10-23        1  14QLG             41.0            100           88.1
-49  2022-10-28        1  14QLG             23.6            100           98.7
-50  2022-11-02        1  14QLG             20.6            100          100.0
-51  2022-11-12        1  14QLG              2.2            100          100.0
-52  2022-11-17        1  14QLG             10.5            100          100.0
-53  2022-11-22        1  14QLG             16.1            100          100.0
-54  2022-11-27        1  14QLG              8.5            100           99.0
-55  2022-12-02        1  14QLG              2.0            100          100.0
-56  2022-12-07        1  14QLG              0.2            100          100.0
-57  2022-12-17        1  14QLG              5.3            100          100.0
-58  2022-12-22        1  14QLG             12.4            100          100.0
-59  2022-12-27        1  14QLG             21.4            100           95.4
+30  2022-05-31        1  14QLG             17.1            100           99.7
+31  2022-06-05        1  14QLG             64.0            100            0.0
+32  2022-06-10        1  14QLG             10.9            100          100.0
+33  2022-06-15        1  14QLG             56.0            100           69.1
+34  2022-06-20        1  14QLG             32.9            100           99.3
+35  2022-06-25        1  14QLG             79.8            100           25.3
+36  2022-06-30        1  14QLG             33.7            100           69.5
+37  2022-07-05        1  14QLG             89.1            100            0.0
+38  2022-07-10        1  14QLG             20.0            100           81.3
+39  2022-07-15        1  14QLG             94.0            100            4.8
+40  2022-07-20        1  14QLG             22.0            100           87.8
+41  2022-07-25        1  14QLG             54.7            100           26.0
+42  2022-07-30        1  14QLG             38.2            100           99.2
+43  2022-08-04        1  14QLG             41.5            100           48.4
+44  2022-08-09        1  14QLG             87.0            100            0.0
+45  2022-08-14        1  14QLG             60.4            100           89.2
+46  2022-08-19        1  14QLG             45.1            100           33.8
+47  2022-08-24        1  14QLG             28.7            100           79.1
+48  2022-08-29        1  14QLG             77.8            100            0.0
+49  2022-09-03        1  14QLG             82.5            100            3.4
+50  2022-09-08        1  14QLG             76.6            100            3.3
+51  2022-09-13        1  14QLG             44.4            100           82.2
+52  2022-09-18        1  14QLG             90.3            100            0.0
+53  2022-09-23        1  14QLG             22.1            100           37.8
+54  2022-09-28        1  14QLG             44.8            100           69.7
+55  2022-10-03        1  14QLG             58.2            100           54.2
+56  2022-10-08        1  14QLG             35.0            100           80.2
+57  2022-10-13        1  14QLG              6.3            100          100.0
+58  2022-10-18        1  14QLG             98.8            100            0.0
+59  2022-10-23        1  14QLG             41.0            100           92.3
+60  2022-10-28        1  14QLG             23.6            100           99.6
+61  2022-11-02        1  14QLG             20.6            100           99.9
+62  2022-11-12        1  14QLG              2.2            100          100.0
+63  2022-11-17        1  14QLG             10.5            100          100.0
+64  2022-11-22        1  14QLG             16.1            100          100.0
+65  2022-11-27        1  14QLG              8.5            100           99.8
+66  2022-12-02        1  14QLG              2.0            100          100.0
+67  2022-12-07        1  14QLG              0.2            100          100.0
+68  2022-12-17        1  14QLG              5.3            100          100.0
+69  2022-12-22        1  14QLG             12.4            100           99.8
+70  2022-12-27        1  14QLG             21.4            100          100.0
+(roi_clear_pct uses the csplus:cs_cdf>=0.6 mask)
 
 Pick ONE date (a high roi_clear_pct is best).
 Enter a date (YYYY-MM-DD) or row number, or q to quit: 2
@@ -79,55 +91,75 @@ Selected date: 2022-01-06
          date  n_tiles  tiles  scene_cloud_pct  roi_cover_pct  roi_clear_pct
 2  2022-01-06        1  14QLG         0.764328            100          100.0
 Output folder: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06
-Tiles on this date: ['14QLG']
+Tiles on this date (used): ['14QLG']
+Rao's Q 0-1 rescale limits (scene P2/P98 at 10 m (no bestEffort)):
+  B2   lo 0.01040  hi 0.07609
+  B3   lo 0.01787  hi 0.10730
+  B4   lo 0.01029  hi 0.13085
+  B5   lo 0.03813  hi 0.16703
+  B6   lo 0.09672  hi 0.30377
+  B7   lo 0.11521  hi 0.36131
+  B8   lo 0.09971  hi 0.39264
+  B8A  lo 0.13093  hi 0.39268
+Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_raoq_norm_limits.csv (set RAOQ_NORM_MODE='csv' + RAOQ_LIMITS_CSV to re-use)
+Column key saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_csv_column_key.csv
 RGB PNG saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_RGB.png
-Export started: UMA_S2_20220106_roistats  (task id QIZQPAHNTGERQTUCZIOLXOOE)
-Export started: UMA_S2_20220106_pixels  (task id SROOLSPUD6LPI4L57OTF4LPY)
-Export started: UMA_S2_20220106_ndvi  (task id WQSIUXV5MYOJ5JOK7MX5I4HM)
-Export started: UMA_S2_20220106_raoq  (task id AJYF77BA2SNGO24LLZ6G2K6F)
-Export started: UMA_S2_20220106_mesh_patches  (task id S25XCQWAQXDCQAMDLVICFDN7)
+Export started: UMA_S2_20220106_roistats  (task id C7VOMMRIONNXSAL35TUYSCDB)
+Export started: UMA_S2_20220106_pixels  (task id WACEUPLRXVPNWK6AUKZOH2T6)
+Export started: UMA_S2_20220106_ndvi  (task id H72L5CAEBRZ34DG64JIRRSMW)
+Export started: UMA_S2_20220106_raoq  (task id IO5KE7OWBMT5JAG7V2RMDWOX)
+Export started: UMA_S2_20220106_mesh_patches  (task id QVABOOYF4HKEEFMOE5R4B34M)
   [   1s] waiting on 5 export(s)...
   [  16s] UMA_S2_20220106_roistats: COMPLETED
-  [  17s] waiting on 4 export(s)...
-  [  33s] UMA_S2_20220106_pixels: COMPLETED
-  [  34s] waiting on 3 export(s)...
-  [  49s] UMA_S2_20220106_ndvi: COMPLETED
-  [  50s] waiting on 2 export(s)...
-  [  66s] waiting on 2 export(s)...
-  [  82s] UMA_S2_20220106_mesh_patches: COMPLETED
-  [  82s] waiting on 1 export(s)...
-  [  97s] UMA_S2_20220106_raoq: COMPLETED
+  [  17s] UMA_S2_20220106_pixels: COMPLETED
+  [  17s] waiting on 3 export(s)...
+  [  33s] UMA_S2_20220106_ndvi: COMPLETED
+  [  33s] waiting on 2 export(s)...
+  [  49s] waiting on 2 export(s)...
+  [  65s] UMA_S2_20220106_mesh_patches: COMPLETED
+  [  65s] waiting on 1 export(s)...
+  [  80s] waiting on 1 export(s)...
+  [  95s] waiting on 1 export(s)...
+  [ 111s] waiting on 1 export(s)...
+  [ 126s] waiting on 1 export(s)...
+  [ 141s] UMA_S2_20220106_raoq: COMPLETED
+
+Export summary:
+  completed  : 5  ['UMA_S2_20220106_roistats', 'UMA_S2_20220106_pixels', 'UMA_S2_20220106_ndvi', 'UMA_S2_20220106_mesh_patches', 'UMA_S2_20220106_raoq']
+  failed     : 0
+  unfinished : 0  []
 Downloaded UMA_S2_20220106_roistats.csv -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_roistats.csv
 Downloaded UMA_S2_20220106_pixels.csv -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_pixels.csv
 Downloaded UMA_S2_20220106_ndvi.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndvi.tif
-Downloaded UMA_S2_20220106_raoq.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_raoq.tif
 Downloaded UMA_S2_20220106_mesh_patches.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_mesh_patches.tif
+Downloaded UMA_S2_20220106_raoq.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_raoq.tif
 
 ROI statistics - UMA 2022-01-06
-  date                       2022-01-06
-  cloud_mask                 True
-  n_px_total                 278365
-  ndvi_threshold             0.25
-  n_px_ndvi_le_0p25          7678
-  n_px_ndvi_gt_0p25          270687
-  ratio_gt_0p25_to_total     0.9724175093851598
-  ndvi_unbiased              0.6784546439160436
-  raoq_roi                   0.2847010861446852
-  mesh_relative              0.9435577332880785
-  ndvi_mean_all              0.6805290960736481
-  ndvi_mean_gt_0p25          0.6947940015472804
-  n_px_raoq                  278345
-  raoq_radius_px             1
-  raoq_normalized            True
-  mesh_raw_m2                26277851.103505973
-  mesh_raw_ha                2627.7851103505973
-  n_patches                  13
-  area_total_m2              27849754.367370605
-  mesh_total_area            valid
-NDVI bias check (> 0.25): unbiased 0.67845 - mean-of-pixels 0.69479 = -0.01634  (-2.41 % of unbiased)
-Pixel CSV rows: 278,365  |  valid ROI pixels (roistats): 278,365
+   A  date                       2022-01-06
+   B  cloud_mask                 csplus:cs_cdf>=0.6
+   C  n_px_total                 278377
+   D  ndvi_threshold             0.25
+   E  n_px_ndvi_le_0p25          7678
+   F  n_px_ndvi_gt_0p25          270699
+   G  ratio_gt_0p25_to_total     0.9724186983838463
+   H  ndvi_unbiased              0.6784579072705391
+   I  raoq_roi                   0.28469920399497833
+   J  mesh_relative              0.9435601310322564
+   K  ndvi_mean_all              0.6805348397795071
+   L  ndvi_mean_gt_0p25          0.6947992758066617
+   M  n_px_raoq                  278377
+   N  raoq_radius_px             1
+   O  raoq_normalized            True
+   P  mesh_raw_m2                26279050.701956596
+   Q  mesh_raw_ha                2627.90507019566
+   R  n_patches                  13
+   S  area_total_m2              27850954.9499588
+   T  mesh_total_area            valid
+NDVI bias check (> 0.25): unbiased 0.67846 - mean-of-pixels 0.69480 = -0.01634  (-2.41 % of unbiased)
+Pixel CSV rows: 278,379  |  valid ROI pixels (roistats): 278,377
+  Pixel-centre check: x mod 10 = 5.0 m (expected 5 m for pixel centres)
   Map span: 5,970 m x 5,960 m (expected ~6,000 m for BUFFER_M = 3000 m)
-  Grid: 597 rows x 598 cols, 278,365 filled cells
+  Grid: 597 rows x 598 cols, 278,379 filled cells
 Graphic saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndvi_classes+histogram.png
 
  
