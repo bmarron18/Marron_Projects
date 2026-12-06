@@ -1,0 +1,99 @@
+======================================================================
+ Run        : 2026-12-05 18:31:27
+ Runtime    : 16m 42s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011ChjXg1M8rRguhfXpBr1nD  (pass 1)
+              msg_011ChjYsDx65ACv2CZqFeh6F  (pass 2)
+ Input      : RL_WF01a_v2.1.py [document]
+              RL_WF01a_v2.1_code_explanation.tex [document]
+              RL_WF01b_v2.2.py [document]
+              RL_WF01b_v2.2_code_explanation.tex [document]
+ Output     : snippet_01.py  (1411 lines)
+              snippet_02.py  (1824 lines)
+              snippet_03.tex  (736 lines)
+              snippet_04.tex  (599 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+# Review of the WF01a / WF01b workflow: version 2.2 and 2.3 changes and rewritten walk-throughs
+
+I made every change you asked for and rewrote both walk-throughs. Nothing has been run, so please do one test run first. The deliverables are:
+
+- `RL_WF01a_v2.2.py` and `RL_WF01b_v2.3.py`
+- the two updated walk-throughs, `RL_WF01a_v2.2_code_explanation.tex` and `RL_WF01b_v2.3_code_explanation.tex`
+
+Several requests needed a design choice. Those choices are listed below.
+
+## Choices that need your confirmation
+
+1. **New d corner values (WF01b).** I swapped the Low/Low and Low/High corners:
+
+   | MESH | Rao's Q | d |
+   |---|---|---|
+   | Low | Low | 0.6 |
+   | Low | High | 0.7 |
+   | High | Low | 0.8 |
+   | High | High | 1.3 |
+
+   - The same four numbers are kept, so d still ranges from 0.6 to 1.3.
+   - d now rises with both inputs. The slope with respect to scaled Rao's Q is 0.1 + 0.4 × scaled MESH, and the slope with respect to scaled MESH is 0.2 + 0.4 × scaled Rao's Q.
+   - An assertion in the parameters cell checks this for any corner values you enter.
+   - The old v2.0 table is kept only for the audit column `d_legacy_split`.
+   - If you prefer other corner values, edit `D_CORNERS`; the assertion will stop non-monotonic values.
+
+2. **Rao's Q now uses raw NDVI (WF01a).**
+   - NDVI is not rescaled, so the distance is |NDVI_i − NDVI_j| in NDVI units. This is the same at every date and site and matches common practice (e.g. rasterdiv).
+   - Q runs from 0 to about 0.99 for a 3x3 window.
+   - The per-date scene normalisation is removed, along with its limits CSV and the band-set options.
+   - As a bonus, NDVI uses only native 10 m bands (B4, B8). The v2.1 issue of 20 m pixel blocks inside the window therefore disappears.
+
+3. **Roistats letters A–X are unchanged (WF01a).**
+   - Column O, `raoq_normalized`, is kept but is now always "False".
+   - Two columns are appended: Y `raoq_input` ("ndvi") and Z `mesh_connectivity` (8 or 4).
+   - WF01b v2.3 uses these to pool only comparable runs.
+
+## Change details
+
+4. **Clouds in `mesh_patches.tif` (WF01a).**
+   - Cloud-masked pixels inside the ROI are now written as −9999, using `updateMask(ndvi.mask())`.
+   - In WF01b Part B these pixels are now counted as "outside", so the reported counts are "valid pixels inside the ROI".
+
+5. **Value-based grid check.**
+   - **What it compares (WF01a):** the pixel-CSV values with each downloaded .tif at the same x/y:
+     - `ndvi`, `raoq` and `ndbi` are compared directly;
+     - `mesh_patches` is compared as "ndvi > T" against "patch_id > 0".
+   - **How it catches shifts:** it also tests every whole-pixel shift of ±1. A shift is detected if a shifted position agrees better than the nominal one.
+   - **Common grid:** it confirms that all .tif files share the same pixel centres.
+   - **Output:** results go to `<prefix>_grid_check.csv`.
+   - **Requirement:** WF01a now needs `tifffile` and `imagecodecs`. If they are missing, the check is skipped with a message.
+   - **WF01b:** v2.3 replaces the old fraction-only check with the same test. It runs for every GeoTIFF-based Part A job and for the MESH raster.
+
+6. **Threshold-dependent column names (WF01b).** Names such as G = `ratio_gt_<T>_to_total` are now built from columns D and V of each roistats file. A pattern search is used as a fallback, so a run with another threshold no longer stops.
+
+7. **Reference pool for the d limits (WF01b).** Each of the three weaknesses is fixed:
+   - **Duplicates:** files are deduplicated by resolved full path and then by identical content (SHA-1).
+   - **Settings filter:** only runs whose `raoq_input`, `raoq_radius_px`, `ndvi_threshold`, `mesh_total_area` and `mesh_connectivity` match the current run are pooled. A column that is missing on both sides counts as a match, so old runs pool only with old runs.
+   - **Freezing:** limits are frozen only when you set `D_REF_FREEZE = True`. The JSON file name now carries a settings tag, e.g. `VIBE_d_reference_limits_ndvi-1-0p25-valid-8.json`.
+   - **Old frozen file:** the old `VIBE_d_reference_limits.json`, made with the multi-band Rao's Q, is no longer picked up automatically.
+   - **Provisional limits:** the provisional Rao's Q limits are now 0–0.2, which suits NDVI Rao's Q.
+
+8. **Docstrings and pip line.**
+   - WF01a now gives the correct pixel-CSV letters: A x, B y, C–K B2..B11, L ndvi, M raoq, N ndbi. Relative to v2.0, ndvi moved from K to L and raoq from L to M.
+   - WF01b now states that B11 first appeared in WF01a v2.1. v2.0 folders therefore have no B11, and the NDBI job is skipped there as optional.
+   - Both quick-start pip lines now include `tifffile`, `imagecodecs` and `pyproj`.
+
+## Things to check on the first run
+
+- **Grid check result:** it should report 100 % agreement and best shift (0, 0) for every .tif. If MESH shows small edge differences, compare them with the patch-area ratio check in WF01b.
+- **Earlier runs:** runs made before WF01a v2.2 have a multi-band Rao's Q on a different scale. Do not mix them with v2.2 runs. The new pool filter excludes them because they lack column Y.
+
+[File saved: snippet_01.py (1411 lines)]
+
+[File saved: snippet_02.py (1824 lines)]
+
+[File saved: snippet_03.tex (736 lines)]
+
+[File saved: snippet_04.tex (599 lines)]
+
+Correction to the WF01b walk-through: in the Cell 5 description of `build_mesh_context`, a stray backtick slipped in after `area_total_m2`. LaTeX renders it as a single quote mark. You can delete that one character; nothing else needs changing.

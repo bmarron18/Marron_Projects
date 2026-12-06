@@ -1,0 +1,37 @@
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/AnalysisQueries/Analysis_RL_WF-Series-01_Scripts/Query_06/A_tmplt_AnalysisQuery_anthropic_v4.0.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+RL_WF01a_v2.1.py                         document   text/plain
+RL_WF01a_v2.1_code_explanation.tex       document   text/plain
+RL_WF01b_v2.2.py                         document   text/plain
+RL_WF01b_v2.2_code_explanation.tex       document   text/plain
+
+Uploaded RL_WF01a_v2.1.py [document] -> file_01CsAc53oyWZmqUG1c72tY2H
+Uploaded RL_WF01a_v2.1_code_explanation.tex [document] -> file_01YWfxfbDHULU9LpZXipaTdd
+Uploaded RL_WF01b_v2.2.py [document] -> file_01EJZgBmE5beNiyUGYYPjYXz
+Uploaded RL_WF01b_v2.2_code_explanation.tex [document] -> file_01BNQ8yzwoDZTDYomdwPAGet
+Pass 1: message id = msg_011ChjXg1M8rRguhfXpBr1nD
+Pass 1: stop_reason = max_tokens, input tokens = 100861, output tokens = 128000
+Reply hit max_tokens -- requesting continuation...
+Pass 2: message id = msg_011ChjYsDx65ACv2CZqFeh6F
+Pass 2: stop_reason = end_turn, input tokens = 228935, output tokens = 6064
+Runtime: 16m 42s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/snippet_01.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/snippet_02.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/snippet_03.tex
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/snippet_04.tex
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> snippet_01.py
+  file  -> snippet_02.py
+  file  -> snippet_03.tex
+  file  -> snippet_04.tex
+Deleted RL_WF01a_v2.1.py (file_01CsAc53oyWZmqUG1c72tY2H)
+Deleted RL_WF01a_v2.1_code_explanation.tex (file_01YWfxfbDHULU9LpZXipaTdd)
+Deleted RL_WF01b_v2.2.py (file_01EJZgBmE5beNiyUGYYPjYXz)
+Deleted RL_WF01b_v2.2_code_explanation.tex (file_01BNQ8yzwoDZTDYomdwPAGet)

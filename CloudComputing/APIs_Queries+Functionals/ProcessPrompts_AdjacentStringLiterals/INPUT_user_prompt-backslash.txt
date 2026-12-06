@@ -1,5 +1,34 @@
-Please review the attached files (i) RL_WF01a_v2.1.py, (ii) RL_WF01a_v1.3_code_explanation.tex \
-(iii) RL_WF01b_v2.2.py, and (iv) RL_WF01b_v2.0_code_explanation.tex. Do the following:\
-** Rewrite the.tex file in (ii) to match the updated .py file in (i) \
-** Rewrite the .tex file in (iv) to match the updated .py file in (iii) \
+Please review the attached files (i) RL_WF01a_v2.1.py, (ii) RL_WF01a_v2.1_code_explanation.tex \
+(iii) RL_WF01b_v2.2.py, and (iv) RL_WF01b_v2.2_code_explanation.tex. These scripts work perfectly. \
+Do the following:\
+I. Modify RL_WF01a_v2.1.py\
+** The docstring says putting ndbi last keeps the raoq letter in the pixel CSV unchanged. It does change: B11 is \
+inserted after B8A, so ndvi moves from K to L and raoq from L to M. The ROISTATS letters A–T are unchanged, as \
+stated. Nothing breaks, because WF01b reads columns by name, but the docstring should be corrected. Correct the \
+docstring.\
+** Rao's Q is not comparable across runs with the default settings. B11 is now in RAOQ_BANDS, and "scene" normalisation rescales each date on its own. For simplicity and comparison with other studies, change the \
+calculation of Rao's Q so that it is based solely on NDVI instead of multiple spectral bands. \
+Keep the 3x3 moving window intact.\
+** In mesh_patches.tif, cloud-masked pixels inside the ROI are written as 0 ("not in a patch"), not as -9999.\
+Correct this so that such pixels are written as -9999.\
+** The pixel-centre checks in both scripts detect only sub-pixel offsets, not whole-pixel shifts. \
+A value-based check (comparing the pixel-CSV ndvi with ndvi.tif at the same x/y) would catch those. \
+Add a value-based check so that pixel-centres are equivalent across all generated .tif output files.\
+II. Modify RL_WF01b_v2.2.py\
+** B11 is new in RL_WF01a_v2.1.py. The docstring here says v2.0 folders already contain B11 which is incorrect.\
+Change the docstring accordingly.\
+** The roistats column names with "0p25" and "0" are hard-coded. Running RL_WF01a_v2.1.py with a different NDVI threshold would make RL_WF01b_v2.2.py stop with a missing-column error. Eliminate hard-coding.\
+** The pooled reference for the d limits has three weaknesses: (i) it removes duplicate files by file name only, \
+so same-named files from different folders are dropped; (ii) it does not filter runs by their Rao's Q or MESH \
+settings; and (iii) it freezes the limits automatically as soon as 10 values exist. Correct these weaknesses.\
+** d is not monotonic in Rao's Q. Its slope with respect to scaled Rao's Q is 0.6 × scaled MESH − 0.1, so higher \
+diversity lowers d when scaled MESH is below 1/6. Correct this now that Rao's Q is based solely on NDVI.\
+** The QUICK-START pip line installs packages this script leaves out tifffile, imagecodecs and pyproj. \
+Add these to the pip list.\
+III. Modify RL_WF01a_v2.1_code_explanation.tex \
+** Once changes to RL_WF01a_v2.1.py have been incorporated and the new script is written as RL_WF01a_v2.2.py,\
+update the .tex file accordingly.\
+IV. Modify RL_WF01b_v2.2_code_explanation.tex \
+** Once changes to RL_WF01b_v2.2.py have been incorporated and the new script is written as RL_WF01b_v2.3.py,\
+update the .tex file accordingly.\
 Thank you!

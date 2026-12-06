@@ -1,0 +1,45 @@
+===================================
+TIFF FILE: UMA_S2_20220106_ndbi.tif
+Path: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndbi.tif
+Pages: 1
+===================================
+
+--- Page 0 ---
+shape: (599, 598), dtype: float32, compression: LZW
+GDAL_NODATA: -9999.0
+min: -0.5837016701698303, max: 0.7222222089767456, mean: -0.2024  (nodata excluded)
+ImageWidth: 598
+ImageLength: 599
+BitsPerSample: 32
+Compression: 5
+PhotometricInterpretation: 1
+SamplesPerPixel: 1
+PlanarConfiguration: 1
+Predictor: 1
+TileWidth: 256
+TileLength: 256
+TileOffsets: (788, 155261, 347260, 377986, 575908, 788674, 844704, 875159, 928155)
+TileByteCounts: (154473, 191999, 30726, 197922, 212766, 56030, 30455, 52996, 1637)
+SampleFormat: 3
+ModelPixelScaleTag: (10.0, 10.0, 0.0)
+ModelTiepointTag: (0.0, 0.0, 0.0, 382540.0, 2125240.0, 0.0)
+GeoKeyDirectoryTag: (1, 1, 0, 7, 1024, 0, 1, 1, 1025, 0, 1, 1, 1026, 34737, 22, 0, 2049, 34737, 7, 22, 2054, 0, 1, 9102, 3072, 0, 1, 32614, 3076, 0, 1, 9001)
+GeoAsciiParamsTag: WGS 84 / UTM zone 14N|WGS 84|
+GDAL_METADATA: <GDALMetadata>
+  <Item name="DESCRIPTION" sample="0" role="description">ndbi</Item>
+</GDALMetadata>
+GDAL_NODATA: -9999
+
+--- GeoTIFF metadata ---
+KeyDirectoryVersion: 1
+KeyRevision: 1
+KeyRevisionMinor: 0
+GTModelTypeGeoKey: 1
+GTRasterTypeGeoKey: 1
+GTCitationGeoKey: WGS 84 / UTM zone 14N
+GeogCitationGeoKey: WGS 84
+GeogAngularUnitsGeoKey: 9102
+ProjectedCSTypeGeoKey: 32614
+ProjLinearUnitsGeoKey: 9001
+ModelPixelScale: [10.0, 10.0, 0.0]
+ModelTiepoint: [0.0, 0.0, 0.0, 382540.0, 2125240.0, 0.0]

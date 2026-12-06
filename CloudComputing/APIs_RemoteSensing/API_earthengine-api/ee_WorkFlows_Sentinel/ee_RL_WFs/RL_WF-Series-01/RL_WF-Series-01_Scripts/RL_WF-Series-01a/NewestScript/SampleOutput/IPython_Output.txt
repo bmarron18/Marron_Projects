@@ -5,5 +5,187 @@ Created:        29 Nov 2026
 Revised:        05 Dec 2026
 
 
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01a/NewestScript/RL_WF01a_v2.2.py --wdir
+ROI centre: E 385526.4, N 2122245.4  (EPSG:32614)
+Cloud mask method: csplus:cs_cdf>=0.6  (applied: True); scene-level filter: none
+Scenes found (2022-01-01 to 2023-01-01): 71
+          date  n_tiles  tiles  scene_cloud_pct  roi_cover_pct  roi_clear_pct
+1   2022-01-01        1  14QLG              0.1            100          100.0
+2   2022-01-06        1  14QLG              0.8            100          100.0
+3   2022-01-11        1  14QLG             32.7            100           88.3
+4   2022-01-16        1  14QLG             20.6            100            1.5
+5   2022-01-21        1  14QLG             52.0            100            7.1
+6   2022-01-26        1  14QLG              3.3            100           99.1
+7   2022-01-31        1  14QLG             19.9            100           70.2
+8   2022-02-05        1  14QLG              9.6            100          100.0
+9   2022-02-10        1  14QLG             21.6            100           93.8
+10  2022-02-15        1  14QLG             22.5            100           98.8
+11  2022-02-20        1  14QLG             13.7            100           98.9
+12  2022-02-25        1  14QLG              7.9            100          100.0
+13  2022-03-02        1  14QLG              0.2            100          100.0
+14  2022-03-07        1  14QLG              5.4            100           99.8
+15  2022-03-12        1  14QLG              0.0            100          100.0
+16  2022-03-17        1  14QLG             22.7            100          100.0
+17  2022-03-22        1  14QLG             41.4            100           89.8
+18  2022-03-27        2  14QLG              0.6            100          100.0
+19  2022-04-01        1  14QLG              0.0            100          100.0
+20  2022-04-06        1  14QLG              0.1            100          100.0
+21  2022-04-11        1  14QLG             33.4            100           98.0
+22  2022-04-16        1  14QLG              3.5            100          100.0
+23  2022-04-21        1  14QLG              0.5            100          100.0
+24  2022-05-01        1  14QLG              1.9            100          100.0
+25  2022-05-06        1  14QLG             10.1            100          100.0
+26  2022-05-11        1  14QLG             27.4            100           99.0
+27  2022-05-16        1  14QLG              2.0            100          100.0
+28  2022-05-21        1  14QLG              1.9            100          100.0
+29  2022-05-26        1  14QLG              3.4            100          100.0
+30  2022-05-31        1  14QLG             17.1            100           99.7
+31  2022-06-05        1  14QLG             64.0            100            0.0
+32  2022-06-10        1  14QLG             10.9            100          100.0
+33  2022-06-15        1  14QLG             56.0            100           69.1
+34  2022-06-20        1  14QLG             32.9            100           99.3
+35  2022-06-25        1  14QLG             79.8            100           25.3
+36  2022-06-30        1  14QLG             33.7            100           69.5
+37  2022-07-05        1  14QLG             89.1            100            0.0
+38  2022-07-10        1  14QLG             20.0            100           81.3
+39  2022-07-15        1  14QLG             94.0            100            4.8
+40  2022-07-20        1  14QLG             22.0            100           87.8
+41  2022-07-25        1  14QLG             54.7            100           26.0
+42  2022-07-30        1  14QLG             38.2            100           99.2
+43  2022-08-04        1  14QLG             41.5            100           48.4
+44  2022-08-09        1  14QLG             87.0            100            0.0
+45  2022-08-14        1  14QLG             60.4            100           89.2
+46  2022-08-19        1  14QLG             45.1            100           33.8
+47  2022-08-24        1  14QLG             28.7            100           79.1
+48  2022-08-29        1  14QLG             77.8            100            0.0
+49  2022-09-03        1  14QLG             82.5            100            3.4
+50  2022-09-08        1  14QLG             76.6            100            3.3
+51  2022-09-13        1  14QLG             44.4            100           82.2
+52  2022-09-18        1  14QLG             90.3            100            0.0
+53  2022-09-23        1  14QLG             22.1            100           37.8
+54  2022-09-28        1  14QLG             44.8            100           69.7
+55  2022-10-03        1  14QLG             58.2            100           54.2
+56  2022-10-08        1  14QLG             35.0            100           80.2
+57  2022-10-13        1  14QLG              6.3            100          100.0
+58  2022-10-18        1  14QLG             98.8            100            0.0
+59  2022-10-23        1  14QLG             41.0            100           92.3
+60  2022-10-28        1  14QLG             23.6            100           99.6
+61  2022-11-02        1  14QLG             20.6            100           99.9
+62  2022-11-12        1  14QLG              2.2            100          100.0
+63  2022-11-17        1  14QLG             10.5            100          100.0
+64  2022-11-22        1  14QLG             16.1            100          100.0
+65  2022-11-27        1  14QLG              8.5            100           99.8
+66  2022-12-02        1  14QLG              2.0            100          100.0
+67  2022-12-07        1  14QLG              0.2            100          100.0
+68  2022-12-17        1  14QLG              5.3            100          100.0
+69  2022-12-22        1  14QLG             12.4            100           99.8
+70  2022-12-27        1  14QLG             21.4            100          100.0
+(roi_clear_pct uses the csplus:cs_cdf>=0.6 mask)
 
+Pick ONE date (a high roi_clear_pct is best).
+Enter a date (YYYY-MM-DD) or row number, or q to quit: 2
+
+Selected date: 2022-01-06
+         date  n_tiles  tiles  scene_cloud_pct  roi_cover_pct  roi_clear_pct
+2  2022-01-06        1  14QLG         0.764328            100          100.0
+Output folder: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06
+Tiles on this date (used): ['14QLG']
+Rao's Q: input = raw NDVI (no rescale), window 3x3, distance |ndvi_i - ndvi_j|, range 0 .. 1.778
+Column key saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_csv_column_key.csv
+  pixels.csv columns: A=x, B=y, C=B2, D=B3, E=B4, F=B5, G=B6, H=B7, I=B8, J=B8A, K=B11, L=ndvi, M=raoq, N=ndbi
+RGB PNG saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_RGB.png
+Export started: UMA_S2_20220106_roistats  (task id GKBX5BKNXRHZLX3T4WTKECHI)
+Export started: UMA_S2_20220106_pixels  (task id GIDX47AROMHEYK7J6XZVYF64)
+Export started: UMA_S2_20220106_ndvi  (task id SDCAU343KZO5NX62UZHVGCVD)
+Export started: UMA_S2_20220106_raoq  (task id TJY6GTMQ24F65ILJRTGEXOR6)
+Export started: UMA_S2_20220106_ndbi  (task id DLTYZRTP6CDWULV73ONGCRUQ)
+Export started: UMA_S2_20220106_mesh_patches  (task id XKDRSVIRCGN4IX4PTJPO5V73)
+  [   1s] waiting on 6 export(s)...
+  [  16s] UMA_S2_20220106_roistats: COMPLETED
+  [  16s] UMA_S2_20220106_pixels: COMPLETED
+  [  18s] waiting on 4 export(s)...
+  [  33s] UMA_S2_20220106_ndvi: COMPLETED
+  [  33s] UMA_S2_20220106_raoq: COMPLETED
+  [  34s] waiting on 2 export(s)...
+  [  49s] waiting on 2 export(s)...
+  [  65s] UMA_S2_20220106_ndbi: COMPLETED
+  [  65s] waiting on 1 export(s)...
+  [  80s] UMA_S2_20220106_mesh_patches: COMPLETED
+
+Export summary:
+  completed  : 6  ['UMA_S2_20220106_roistats', 'UMA_S2_20220106_pixels', 'UMA_S2_20220106_ndvi', 'UMA_S2_20220106_raoq', 'UMA_S2_20220106_ndbi', 'UMA_S2_20220106_mesh_patches']
+  failed     : 0
+  unfinished : 0  []
+Downloaded UMA_S2_20220106_roistats.csv -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_roistats.csv
+Downloaded UMA_S2_20220106_pixels.csv -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_pixels.csv
+Downloaded UMA_S2_20220106_ndvi.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndvi.tif
+Downloaded UMA_S2_20220106_raoq.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_raoq.tif
+Downloaded UMA_S2_20220106_ndbi.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndbi.tif
+Downloaded UMA_S2_20220106_mesh_patches.tif -> /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_mesh_patches.tif
+
+GRID CHECK (value-based, pixel CSV vs every .tif)
+  [ndvi] ndvi: sub-pixel offset 0.000 px | agreement 100.000 % of 278,379 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,096 of 279,475
+      grid: corner (382540.0, 2125240.0), 599 x 598 px, pixel centres = ndvi  ->  OK
+      NOTE: 1,096 valid .tif pixels have no row in the pixel CSV.
+  [raoq] raoq: sub-pixel offset 0.000 px | agreement 100.000 % of 278,379 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,096 of 279,475
+      grid: corner (382540.0, 2125240.0), 599 x 598 px, pixel centres = ndvi  ->  OK
+      NOTE: 1,096 valid .tif pixels have no row in the pixel CSV.
+  [ndbi] ndbi: sub-pixel offset 0.000 px | agreement 100.000 % of 278,379 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,096 of 279,475
+      grid: corner (382540.0, 2125240.0), 599 x 598 px, pixel centres = ndvi  ->  OK
+      NOTE: 1,096 valid .tif pixels have no row in the pixel CSV.
+  [mesh_patches] ndvi > 0.25  <->  patch_id > 0: sub-pixel offset 0.000 px | agreement 98.014 % of 278,379 CSV pixels | best shift (row, col) (0, 0) (98.014 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,096 of 279,475
+      grid: corner (382540.0, 2125240.0), 599 x 598 px, pixel centres = ndvi  ->  WARNING
+      NOTE: 1,096 valid .tif pixels have no row in the pixel CSV.
+  Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_grid_check.csv
+  GRID CHECK WARNING: 3 of 4 .tif file(s) agree with the pixel CSV at the same x/y and share its pixel centres.
+  -> do NOT join the CSVs on x/y before the offset is understood (see best_shift_row / best_shift_col).
+
+ROI statistics - UMA 2022-01-06
+   A  date                       2022-01-06
+   B  cloud_mask                 csplus:cs_cdf>=0.6
+   C  n_px_total                 278377
+   D  ndvi_threshold             0.25
+   E  n_px_ndvi_le_0p25          7678
+   F  n_px_ndvi_gt_0p25          270699
+   G  ratio_gt_0p25_to_total     0.9724186983838463
+   H  ndvi_unbiased              0.6784579072705391
+   I  raoq_roi                   0.05278681038482661
+   J  mesh_relative              0.9435601310328038
+   K  ndvi_mean_all              0.6805348397795072
+   L  ndvi_mean_gt_0p25          0.6947992758066617
+   M  n_px_raoq                  278377
+   N  raoq_radius_px             1
+   O  raoq_normalized            False
+   P  mesh_raw_m2                26279050.70197904
+   Q  mesh_raw_ha                2627.905070197904
+   R  n_patches                  13
+   S  area_total_m2              27850954.94996643
+   T  mesh_total_area            valid
+   U  ndbi_unbiased              0.07772922739459356
+   V  ndbi_threshold             0
+   W  n_px_ndbi_gt_0             32748
+   X  ndbi_mean_gt_0             0.07856723745934262
+   Y  raoq_input                 ndvi
+   Z  mesh_connectivity          8
+NDVI bias check (> 0.25): unbiased 0.67846 - mean-of-pixels 0.69480 = -0.01634  (-2.41 % of unbiased)
+NDBI bias check (> 0.0): unbiased 0.07773 - mean-of-pixels 0.07857 = -0.00084  (-1.08 % of unbiased)
+Pixel CSV rows: 278,379  |  valid ROI pixels (roistats): 278,377
+  Pixel-centre check: x mod 10 = 5.0 m (expected 5 m for pixel centres; whole-pixel shifts: see GRID CHECK)
+  Map span: 5,970 m x 5,960 m (expected ~6,000 m for BUFFER_M = 3000 m)
+  Grid: 597 rows x 598 cols, 278,379 filled cells
+Graphic saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_ndvi_classes+histogram.png
+
+ 
+Important
+Figures are displayed in the Plots pane by default. To make them also appear inline in the console, you need to uncheck "Mute inline plotting" under the options menu of Plots.
+   <= 0.25  (bare / excluded)       2.8%
+  0.25 - 0.40  (sparse veg)        5.7%
+  0.40 - 0.60  (moderate veg)     17.3%
+  0.60 - 0.80  (dense veg)        47.3%
+  > 0.80  (very dense veg)        26.9%
+  NDBI (pixel CSV): mean -0.202, median -0.239, > 0: 11.8% of pixels
+Map saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_map.html
+All outputs in: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06
+NOTE: the grid check found an offset or mismatch - see UMA_S2_20220106_grid_check.csv.
+Done.
 

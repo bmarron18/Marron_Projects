@@ -1,0 +1,735 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{underscore}
+\usepackage{hyperref}
+
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single,
+        columns=fullflexible, keepspaces=true, showstringspaces=false,
+        backgroundcolor=\color{gray!8}}
+\setlist{itemsep=2pt, topsep=3pt}
+\sloppy
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Code walk-through and review\\[4pt]
+\large\nolinkurl{RL_WF01a_v2.2.py}\\[4pt]
+\normalsize\nolinkurl{RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+ndbi+vbstats}\\
+\normalsize\nolinkurl{BUILD-csv+png+html_v2.2.py}}
+
+\author{Cell-by-cell analysis (Spyder \code{\# \%\%} demarcation)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document explains the purpose and function of each Spyder cell in the
+script \code{RL_WF01a_v2.2.py}. The script uses the Google Earth Engine (GEE)
+Python API to search Sentinel-2 Level-2A (surface reflectance) scenes over a
+circular region of interest (ROI). It pauses so the user can choose one
+acquisition date. It then builds a cloud-masked mosaic of nine bands (B2--B8A
+and B11). The cloud mask comes from Cloud Score+ by default, or from the legacy
+SCL classes. From this mosaic the script computes three per-pixel statistics:
+NDVI, NDBI and a moving-window Rao's Q, which in v2.2 is computed on
+\emph{NDVI only}. It also computes ROI-level statistics: pixel counts,
+``unbiased'' ROI NDVI and NDBI, the ROI mean Rao's Q and the effective mesh
+size (MESH). All rasters and tables are written on one explicit 10 m grid with
+an explicit no-data value. They are exported to Google Cloud Storage and
+downloaded into one local Desktop folder. That folder also receives a column
+key, a value-based grid check, an NDVI map with a histogram, a true-colour PNG
+and an interactive HTML map.
+
+Compared with the V2.1 walk-through, this version covers four V2.2 changes:
+\begin{itemize}
+  \item Rao's Q based on raw NDVI, with the $3\times3$ window kept;
+  \item cloud pixels written as $-9999$ in \code{mesh_patches.tif};
+  \item a value-based check that every exported GeoTIFF has the same pixel
+        centres and values as the pixel CSV;
+  \item corrected pixel-CSV letters in the docstring.
+\end{itemize}
+The last section gives the status of every V2.1 review point and lists new
+observations. The analysis is a static reading of the code; the code was not
+executed.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Overview}
+%=====================================================================
+
+\subsection{What the script does}
+The six stages documented in the module docstring are:
+\begin{enumerate}
+  \item \textbf{SEARCH}: list every acquisition date in
+        \code{COPERNICUS/S2_SR_HARMONIZED} that covers the ROI between
+        \code{START_DATE} and \code{END_DATE}. For each date the table gives
+        the number of tiles, the scene cloud \%, the \% of the ROI covered by
+        data and the \% of the ROI that is clear under the \emph{active} cloud
+        mask.
+  \item \textbf{PAUSE}: ask the user for one date (a date string or a row
+        number), unless \code{SELECTED_DATE} is set in the configuration.
+  \item \textbf{EXTRACT}: mosaic all tiles of that date, apply the cloud mask
+        and scale to reflectance (0--1) for bands B2, B3, B4, B5, B6, B7, B8,
+        B8A and B11.
+  \item \textbf{PPSTATS} (per-pixel statistics): \code{ndvi}, \code{ndbi} and
+        \code{raoq}. \code{raoq} is the Rao's Q of NDVI in a $3\times3$
+        window.
+  \item \textbf{ROISTATS} (ROI statistics): Rao's Q for the ROI, raw and
+        relative MESH, unbiased ROI NDVI and unbiased ROI NDBI, plus counts
+        and audit values. They form one 26-column row (A--Z).
+  \item \textbf{EXPORTS}: CSV tables and GeoTIFFs through a GCS bucket, a
+        value-based grid check, and local PNG, CSV and HTML products, all in
+        one Desktop folder.
+\end{enumerate}
+
+\subsection{Changes since V2.1}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{6.4cm} p{6.2cm}}
+\toprule
+Topic & V2.1 & V2.2 \\
+\midrule
+\endhead
+Rao's Q input & Nine bands (\code{RAOQ_BANDS = BANDS}, B11 included), each rescaled 0--1 between per-date P2/P98 (\code{"scene"} mode) or saved limits. & NDVI only (\code{RAOQ_INPUT = "ndvi"}), raw values, no rescale. $d_{ij}=|\mathrm{NDVI}_i-\mathrm{NDVI}_j|$; $3\times3$ window kept. \\
+Rao's Q options & \code{RAOQ_BANDS}, \code{RAOQ_NORMALIZE}, \code{RAOQ_NORM_MODE}, \code{RAOQ_PCT}, \code{RAOQ_PCT_SCALE}, \code{RAOQ_LIMITS_CSV}, \code{RAOQ_FIXED_LIMITS}; \code{<prefix>_raoq_norm_limits.csv}. & All removed. \\
+MESH raster & Cloud-masked pixels inside the ROI written as 0 (``not in a patch''). & Written as $-9999$ (\code{updateMask(ndvi.mask())}). \\
+ROISTATS & 24 columns, A--X. & 26 columns: A--X unchanged, plus Y \code{raoq_input} and Z \code{mesh_connectivity}. O \code{raoq_normalized} is kept but always \code{"False"}. \\
+Grid check & Only $x \bmod 10 = 5$ (sub-pixel). & New cell: the value-based check of the pixel CSV against every downloaded \code{.tif} (shifts up to $\pm1$ pixel), plus a common-grid test; results in \code{<prefix>_grid_check.csv}. \\
+Docstring & ``ndbi last, so the raoq letter is unchanged.'' & Corrected: ndvi K$\to$L and raoq L$\to$M relative to V2.0 (unchanged in V2.2). \\
+Packages & -- & \code{tifffile} and \code{imagecodecs} (and \code{pyproj} for WF01b) added to the pip line. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Execution model}
+Most of the script builds a \emph{lazy server-side computation graph}. GEE
+evaluates it only at these points:
+\begin{itemize}
+  \item \code{.getInfo()} calls: the smoke test (Cell 2), the ROI centre in UTM
+        (Cell 3), the scene count and the date table (Cell 5), and the tile
+        names of the chosen date (Cell 8). V2.2 no longer needs the Rao's Q
+        percentile call;
+  \item \code{getThumbURL} plus the HTTP download of the RGB PNG (Cell 14);
+  \item the batch export tasks (Cell 15);
+  \item tile requests made by the interactive map (Cell 20).
+\end{itemize}
+Local work uses \code{numpy}, \code{pandas} and \code{matplotlib}: CSV
+writing and reading, the grid check (with \code{tifffile}), gridding and
+plotting.
+
+\subsection{Cell map}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.1cm} >{\raggedright\arraybackslash}p{5.2cm} p{8.6cm}}
+\toprule
+Cell & Banner / topic & Main role \\
+\midrule
+\endhead
+0  & Module header (before the first \code{\# \%\%}) & Shebang, encoding, documentation docstring and change log \\
+1  & Imports + CONFIGURATION & Libraries, every user parameter, sanity assertions, grid transform, band descriptions, two small helpers \\
+2  & Credentials \& initialise & Service-account login to Earth Engine \\
+3  & ROI + export grid & Circle ROI, bounding box, explicit 10 m grid, 1 m coordinate projection, shared reducer arguments \\
+4  & Collection + helpers & S2 collection, Cloud Score+ link, clear-mask functions, reflectance scaling, scene filter \\
+5  & Search: available dates & Per-date summary table computed on the server \\
+6  & Pause: user selects date & Interactive or configured date choice \\
+7  & Output folder & Folder and file names; writes the date table CSV \\
+8  & Extract & Mosaic of the selected date (masked bands and RGB source); dropped-tile warning \\
+9  & PPSTAT 1: NDVI & NDVI image and the \code{veg} mask \\
+10 & PPSTAT 2: NDBI & NDBI image and the \code{built} mask \\
+11 & PPSTAT 3: Rao's Q of NDVI & Moving-window Rao's Q on raw NDVI \\
+12 & ROISTATS & Counts, unbiased NDVI and NDBI, ROI Rao's Q, MESH, patch raster (clouds $-9999$), the 26-column one-row table \\
+13 & Pixel table & Per-pixel table (pixel-centre x/y, 9 bands, ndvi, raoq, ndbi) and the column key \\
+14 & Local RGB PNG & True-colour thumbnail downloaded directly \\
+15 & Exports to GCS & Starts and polls the table and image tasks (non-fatal failures) \\
+16 & Download from bucket & Copies the \code{.csv}/\code{.tif} files of completed tasks; stale-file warnings \\
+17 & Grid check (new) & Value-based alignment of the pixel CSV with every \code{.tif}; common-grid test; \code{_grid_check.csv} \\
+18 & Report ROISTATS & Prints the statistics with their letters, NDVI and NDBI bias checks, \code{rs()} formatter \\
+19 & Graphic: NDVI map + histogram & Rebuilds the raster from the pixel CSV, checks, draws and saves the PNG \\
+20 & Interactive map & geemap layers (RGB, NDVI, NDBI, MESH, Rao's Q, ROI) written to HTML \\
+21 & End & Final console messages, including the grid-check outcome \\
+\bottomrule
+\end{longtable}
+
+\subsection{Output files}
+All local files go to \code{<DESKTOP_DIR>/SENTINEL2_<lon>,<lat>_<date>}. The
+prefix is \code{<EXPORT_PREFIX_BASE>_<YYYYMMDD>}, for example
+\code{UMA_S2_20220104}.
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{2.6cm} p{6.6cm}}
+\toprule
+File & Made by & Content \\
+\midrule
+\endhead
+\code{dates_available_<start>_<end>.csv} & Cell 7, local & Search table \\
+\code{<prefix>_csv_column_key.csv} & Cell 13, local & file, letter, column, description for roistats and pixels \\
+\code{<prefix>_RGB.png} & Cell 14, thumbnail & True colour, bounding square \\
+\code{<prefix>_roistats.csv} & Cell 15, export & One row, columns A--Z \\
+\code{<prefix>_pixels.csv} & Cell 15, export & One row per valid 10 m pixel, 14 columns (A--N) \\
+\code{<prefix>_ndvi.tif}, \code{_raoq.tif}, \code{_ndbi.tif} & Cell 15, export & Float32, 10 m, no-data $-9999$ (if \code{EXPORT_GEOTIFFS}) \\
+\code{<prefix>_mesh_patches.tif} & Cell 15, export & Band 1 \code{patch_id}, band 2 \code{patch_area_m2}; 0 = valid, not in a patch; $-9999$ = outside the ROI \emph{or} cloud / no data \\
+\code{<prefix>_grid_check.csv} & Cell 17, local & One row per checked \code{.tif}: sub-pixel offset, agreement, best shift, footprint counts, grid, result \\
+\code{<prefix>_ndvi_classes+histogram.png} & Cell 19, local & NDVI class map, histogram and statistics box \\
+\code{<prefix>_map.html} & Cell 20, geemap & Interactive map \\
+\bottomrule
+\end{longtable}
+The V2.1 file \code{<prefix>_raoq_norm_limits.csv} is no longer written.
+
+%=====================================================================
+\section{Cell-by-cell explanation}
+%=====================================================================
+
+%---------------------------------------------------------------------
+\subsection{Cell 0 -- Module header and docstring}
+\paragraph{Purpose.} Documentation only. Its run-time effect is to set the
+module's \code{__doc__}.
+
+\paragraph{Content.}
+\begin{itemize}
+  \item \code{\#!/usr/bin/env python3} and the UTF-8 encoding line.
+  \item Metadata: created 28 Nov 2026, modified 04 Dec 2028 (v2.1), and a
+        v2.2 line (NDVI Rao's Q, $-9999$ clouds in the MESH raster, grid
+        check, corrected letters).
+  \item The short name \code{RL_WF01a_v2.2.py} and the long descriptive name.
+  \item The six-step workflow. Step 4 defines \code{raoq} as the Rao's Q of
+        raw NDVI. Step 6 lists the pixel-CSV letters (A x, B y, C--K
+        B2..B11, L ndvi, M raoq, N ndbi), the 26-column roistats, the grid
+        check file, and the meaning of 0 and $-9999$ in
+        \code{mesh_patches.tif}.
+  \item \textbf{V2.2 change log}: RAOQ, MESH, ROISTATS (Y, Z), CHECK and DOCS.
+  \item \textbf{V2.1 change log}, corrected: inserting B11 after B8A moved
+        ndvi from K to L and raoq from L to M (relative to V2.0); ndbi is N.
+        WF01b reads columns by name, so nothing breaks. ROISTATS A--T were
+        unchanged.
+  \item \textbf{V2.0 change log}: NODATA, GRID, CLOUDS, POLLING and LETTERS.
+  \item \textbf{Method notes}: 20 m resampling (NDVI and Rao's Q use only the
+        native 10 m bands B4 and B8); reprojection before the Rao's Q window,
+        with a range of 0 to $80/81$ for $3\times3$; MESH; the $(a,b]$ class
+        rule; the meaning of NDBI.
+  \item \textbf{Quick start}: the pip line now includes \code{tifffile},
+        \code{imagecodecs} and \code{pyproj}; credentials; running the
+        script; cleaning the bucket.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Cell 1 -- Imports and CONFIGURATION}
+\paragraph{Imports.}
+\begin{itemize}
+  \item Standard library: \code{json}, \code{os}, \code{sys}, \code{time},
+        \code{urllib.request}, \code{pathlib.Path}, and
+        \code{types.SimpleNamespace} (new; used for grid-check results).
+  \item Scientific stack: \code{numpy}, \code{pandas}, \code{matplotlib}.
+  \item Cloud: \code{ee} and \code{google.cloud.storage}.
+  \item Optional imports: \code{geemap} only inside Cell 20; \code{tifffile}
+        and \code{imagecodecs} only inside Cell 17, so the grid check is
+        skipped with a message if they are missing.
+\end{itemize}
+
+\paragraph{Parameter groups.}
+\begin{description}
+  \item[ROI and search window] \code{ROI_LON_LAT = [-100.088829, 19.190335]},
+        \code{BUFFER_M} = 3000 m, \code{START_DATE}/\code{END_DATE},
+        \code{LIST_ROI_CLEAR}, \code{LIST_STATS_SCALE} = 60 m.
+  \item[Date selection] \code{SELECTED_DATE = None} means the script prompts.
+  \item[Bands] Nine bands, B2--B8A and B11; \code{APPLY_CLOUD_MASK}.
+  \item[Cloud mask] \code{CLOUD_MASK_METHOD = "csplus"} (default) or
+        \code{"scl"}. The SCL settings (\code{MASK_SCL_CLASSES},
+        \code{LIST_CLOUD_MAX}) are now commented as ``used only when
+        \code{CLOUD_MASK_METHOD = "scl"}''. Cloud Score+ settings:
+        \code{CS_PLUS_COLLECTION}, \code{CS_PLUS_BAND = "cs_cdf"},
+        \code{CS_PLUS_THRESHOLD} = 0.60, \code{CSPLUS_SCENE_CLOUD_MAX} = 100.
+  \item[Grid] \code{RESAMPLE_20M = None}, \code{EXPORT_CRS = "EPSG:32614"},
+        \code{EXPORT_SCALE} = 10 m, \code{GEOTIFF_NODATA} = $-9999$,
+        \code{TILE_SCALE} = 8.
+  \item[Statistics]
+        \begin{itemize}
+          \item \code{NDVI_THRESHOLD} = 0.25; \code{NDBI_BANDS = ("B11",
+                "B8A")}; \code{NDBI_THRESHOLD} = 0.0.
+          \item \code{RAOQ_INPUT = "ndvi"} (fixed; written to roistats Y) and
+                \code{RAOQ_RADIUS_PX} = 1 ($3\times3$). All V2.1
+                normalisation and band-set options are gone.
+          \item MESH: \code{MESH_EIGHT_CONNECTED} and
+                \code{MESH_TOTAL_AREA = "valid"}.
+        \end{itemize}
+  \item[Grid check (new)] \code{RUN_GRID_CHECK = True};
+        \code{GRID_CHECK_TOL} = $10^{-4}$, where a pixel agrees if
+        $|\mathrm{tif}-\mathrm{csv}|\le 10^{-4}\max(1,|\mathrm{csv}|)$, which
+        covers float32 against CSV text; and \code{GRID_CHECK_MIN_AGREE} =
+        0.999.
+  \item[Graphics and outputs] As in V2.1: class edges, labels and colours;
+        rings; RGB settings; \code{NDBI_MAP_VIS}; the bucket; the folders; the
+        product switches; timeouts.
+\end{description}
+
+\paragraph{Sanity assertions.}
+\begin{itemize}
+  \item B4/B8 and the NDBI bands are in \code{BANDS};
+  \item \code{RAOQ_INPUT == "ndvi"} and \code{RAOQ_RADIUS_PX} $\ge 1$;
+  \item consistent \code{EDGES}/\code{LABELS}/\code{COLORS}, with
+        \code{NDVI_THRESHOLD} in \code{EDGES};
+  \item the ranges of \code{NDBI_THRESHOLD}, \code{CS_PLUS_THRESHOLD} and
+        \code{GRID_CHECK_MIN_AGREE}, and the allowed option values.
+\end{itemize}
+
+\paragraph{Derived constants and helpers.} \code{CRS_TRANSFORM = [10, 0, 0, 0,
+-10, 0]} (edges on multiples of 10 m), \code{BAND_INFO}, \code{col_letter(i)},
+and \code{thr_tag(v)} (0.25 $\to$ \code{0p25}).
+
+%---------------------------------------------------------------------
+\subsection{Cell 2 -- Credentials and initialisation}
+\begin{enumerate}
+  \item Read \code{GOOGLE_APPLICATION_CREDENTIALS}; stop if it is unset or the
+        file is missing.
+  \item Parse the JSON key to get \code{project_id} and \code{client_email}.
+  \item \code{ee.ServiceAccountCredentials} and \code{ee.Initialize}.
+  \item Smoke test: \code{ee.Number(1).add(1).getInfo() == 2}.
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\subsection{Cell 3 -- Region of interest and export grid}
+\begin{itemize}
+  \item \code{roi} (centre point), \code{area_of_interest} (3000 m circle),
+        \code{aoi_box} (bounding square).
+  \item \code{export_proj = ee.Projection(EXPORT_CRS, CRS_TRANSFORM)}: the
+        explicit 10 m grid. \code{metre_proj}: 1 unit = 1 m.
+  \item \code{roi_x, roi_y}: the ROI centre in UTM (ring centre in Cell 19).
+  \item \code{RR}: shared \code{reduceRegion} arguments.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Cell 4 -- Collection and helper functions}
+\begin{description}
+  \item[\code{S2}] \code{COPERNICUS/S2_SR_HARMONIZED}; scale $10^{-4}$.
+  \item[\code{scl_clear}, \code{clear_mask}] The clear mask (1 = keep) for
+        SCL or Cloud Score+ (\code{cs_cdf} $\ge$ 0.60).
+  \item[\code{scale_bands}] Selects \code{BANDS}, scales them, applies the
+        optional resampling and mask, and copies \code{system:time_start}.
+  \item[Collections] \code{s2_roi_all}; \code{s2_roi} (with
+        \code{linkCollection} to Cloud Score+ in \code{csplus} mode);
+        \code{SCENE_CLOUD_MAX}; \code{listing}; \code{CLOUD_MASK_VALUE}
+        (ROISTATS column B).
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 5 -- Search: available dates}
+Builds a server-side table with one row per date: \code{date},
+\code{n_tiles}, \code{tiles}, \code{scene_cloud_pct}, and, if
+\code{LIST_ROI_CLEAR} is true, \code{roi_cover_pct} and \code{roi_clear_pct}
+from the active mask at 60 m. One \code{getInfo()} returns the table, which is
+printed with rows numbered from 1.
+
+%---------------------------------------------------------------------
+\subsection{Cell 6 -- Pause: user selects one date}
+An \code{input()} loop accepts a row number, a date string, or
+\code{q}/\code{quit}/\code{exit}. A configured \code{SELECTED_DATE} must be
+in the list.
+
+%---------------------------------------------------------------------
+\subsection{Cell 7 -- Output folder}
+Sets \code{EXPORT_PREFIX}, \code{OUTPUT_DIR} and the paths of the HTML map,
+the NDVI PNG, the RGB PNG, the pixel CSV, the roistats CSV, the column key
+and, new in V2.2, \code{GRID_CHECK_CSV}. The V2.1 path of the Rao's Q limits
+file is removed. The search table is written to
+\code{dates_available_<start>_<end>.csv}.
+
+%---------------------------------------------------------------------
+\subsection{Cell 8 -- Extract bands for the selected date}
+\code{day_collection} and \code{day_all} hold the images of the selected UTC
+day. A warning appears if tiles were dropped by a scene filter.
+\code{bands_img} is the masked mosaic of the nine bands; \code{rgb_src} is
+the RGB source, masked only if \code{RGB_APPLY_CLOUD_MASK} is true.
+
+%---------------------------------------------------------------------
+\subsection{Cell 9 -- PPSTAT 1: NDVI}
+\[
+\mathrm{NDVI}=\frac{B8-B4}{B8+B4},\qquad \code{veg} = \mathrm{NDVI}>T\ (T=0.25).
+\]
+NDVI uses two native 10 m bands. It is the input of the counts, the unbiased
+NDVI, MESH and, since V2.2, Rao's Q.
+
+%---------------------------------------------------------------------
+\subsection{Cell 10 -- PPSTAT 2: NDBI}
+\[
+\mathrm{NDBI}=\frac{B11-B8A}{B11+B8A},\qquad \code{built} = \mathrm{NDBI}>T_b\ (T_b=0).
+\]
+Both bands are native 20 m bands resampled to the same 10 m grid.
+
+%---------------------------------------------------------------------
+\subsection{Cell 11 -- PPSTAT 3: Rao's Q of NDVI (moving window)}
+\paragraph{Definition (V2.2).} For a window of $N=(2r+1)^2$ pixels with equal
+weights $p_i=1/N$, using NDVI as the only variable:
+\[
+Q=\sum_{i=1}^{N}\sum_{j=1}^{N}d_{ij}\,p_i\,p_j
+ =\frac{1}{N^2}\sum_{i=1}^{N}\sum_{j=1}^{N}\bigl|\mathrm{NDVI}_i-\mathrm{NDVI}_j\bigr| .
+\]
+The diagonal ($d_{ii}=0$) is included. With $r=1$ ($3\times3$, $N=9$) there
+are 81 ordered pairs. Since NDVI lies in $[-1,1]$, $Q$ lies in
+$[0,\,80/81\approx0.99]$. The maximum occurs when four pixels have NDVI $-1$
+and five have NDVI $+1$ (or the reverse).
+
+\paragraph{Why NDVI only.} In V2.1 two default settings made \code{raoq_roi}
+vary from run to run: nine bands (including B11), and a 0--1 rescale between
+the P2/P98 of each date. In V2.2 the raw NDVI is used, with no rescale. A
+given NDVI difference therefore always gives the same distance, and Rao's Q is
+comparable across dates, sites and published NDVI-based Rao's Q studies (for
+example the moving-window approach of the \code{rasterdiv} package). NDVI uses
+native 10 m bands, so the $2\times2$ blocks of resampled 20 m pixels no longer
+enter the window.
+
+\paragraph{\code{compute_raos_q(image, band_names, radius_px)}.} The function is
+unchanged and generic; V2.2 calls it with \code{band_names = ["ndvi"]}
+($n_b=1$):
+\begin{enumerate}
+  \item \code{neighborhoodToArray} with a square kernel of radius 1 pixel;
+  \item reshape to $[N,1]$, i.e. $[N,n_b]$ with $n_b=1$;
+  \item \code{p1} $[N,1,1]$ repeated along axis 1 and \code{p2} $[1,N,1]$
+        repeated along axis 0, both $[N,N,1]$;
+  \item the square root of the squared difference, which equals the absolute
+        difference for one band; the mean over axes 0 and 1 gives
+        \code{raoq};
+  \item a completeness mask: a pixel is kept only if all 9 window pixels have
+        a valid NDVI.
+\end{enumerate}
+
+\paragraph{Main code.} \code{raoq = compute_raos_q(ndvi.reproject(export_proj),
+["ndvi"], RAOQ_RADIUS_PX)}. NDVI is fixed to the explicit 10 m grid
+\emph{before} the window, and the ROI clip is applied only later. The cost
+grows with $N^2 n_b$: 81 pairs $\times$ 1 band instead of 81 $\times$ 9, so
+the memory use is much lower than in V2.1.
+
+%---------------------------------------------------------------------
+\subsection{Cell 12 -- ROISTATS}
+\paragraph{(a) Counts.} \code{n_low} (NDVI $\le T$), \code{n_high} (NDVI
+$>T$) and \code{n_ndbi_high} (NDBI $>T_b$) in one count pass;
+$n_{tot}=n_{low}+n_{high}$; the ratio $n_{high}/\max(n_{tot},1)$.
+
+\paragraph{(b) Unbiased ROI NDVI.}
+\[
+\mathrm{NDVI}_{unb}=\frac{\overline{B8}_S-\overline{B4}_S}{\overline{B8}_S+\overline{B4}_S},
+\quad S=\{p:\mathrm{NDVI}_p>T\},
+\]
+with the mean of the per-pixel NDVI (\code{ndvi_mean_gt_<T>}) and
+\code{ndvi_mean_all} for comparison. An empty set gives $-9999$.
+
+\paragraph{(c) Unbiased ROI NDBI.} The same method over $S_b=\{p:\mathrm{NDBI}_p>T_b\}$.
+For both indices, $(a-b)/(a+b)>T$ is linear in $(a,b)$ for positive
+reflectances. Hence $\mathrm{NDVI}_{unb}>T$ and $\mathrm{NDBI}_{unb}>T_b$
+always hold.
+
+\paragraph{(d) Rao's Q for the ROI.} The unweighted mean and the count of the
+NDVI Rao's Q, giving \code{raoq_roi} and \code{n_px_raoq}.
+
+\paragraph{(e) MESH.} \code{patch_img} (the self-masked \code{veg} plus
+\code{pixelArea}, clipped) is passed to \code{reduceToVectors} (centroids,
+\code{sum} = patch area $a_i$). Then:
+\[
+\mathrm{MESH}_{raw}=\frac{\sum_i a_i^2}{A_{tot}},\qquad
+\mathrm{MESH}_{rel}=\frac{\mathrm{MESH}_{raw}}{A_{tot}}\in[0,1],
+\]
+with $A_{tot}$ = the valid area (\code{"valid"}) or the circle (\code{"roi"}).
+
+\paragraph{(f) Patch raster with clouds as no-data (changed in V2.2).}
+\begin{enumerate}
+  \item A second \code{reduceToVectors} run with \code{polygon} geometry,
+        sorted by area; \code{patch_id} = rank (1 = largest).
+  \item \code{reduceToImage} gives \code{patch_id} and \code{patch_area_m2}.
+  \item \code{unmask(0)}: every pixel that is not in a patch becomes 0.
+  \item \textbf{New:} \code{updateMask(valid_px)} with
+        \code{valid_px = ndvi.mask().gt(0)}. Pixels without a valid NDVI
+        (cloud, cloud shadow under SCL, no data) are masked again.
+  \item \code{toFloat()} and \code{clip(area_of_interest)}.
+\end{enumerate}
+On export, \code{formatOptions=\{"noData": -9999\}} writes every masked pixel
+as $-9999$. In \code{mesh_patches.tif}:
+\begin{itemize}
+  \item $>0$ means a patch;
+  \item 0 means a valid pixel inside the ROI that is not in a patch;
+  \item $-9999$ means outside the ROI \emph{or} cloud / no data.
+\end{itemize}
+The valid footprint of the raster thus equals the set of pixels counted in
+\code{n_px_total} and in \code{area_valid}.
+
+\paragraph{(g) The one-row table.} \code{ROISTATS_SCHEMA} defines 26 columns;
+an assertion checks that number and that every column has a value.
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.7cm} >{\raggedright\arraybackslash}p{4.4cm} p{8.0cm} >{\raggedright\arraybackslash}p{1.0cm}}
+\toprule
+Col & Column & Meaning & Since \\
+\midrule
+\endhead
+A & \code{date} & acquisition date & \\
+B & \code{cloud_mask} & \code{csplus:cs_cdf>=0.6}, \code{scl} or \code{none} & V2.0 \\
+C & \code{n_px_total} & valid ROI pixels (NDVI not masked) & \\
+D & \code{ndvi_threshold} & $T$ & \\
+E & \code{n_px_ndvi_le_0p25} & pixels with NDVI $\le T$ & \\
+F & \code{n_px_ndvi_gt_0p25} & pixels with NDVI $>T$ & \\
+G & \code{ratio_gt_0p25_to_total} & F / C (VIBE $m$) & \\
+H & \code{ndvi_unbiased} & ratio of the band means over NDVI $>T$ (VIBE $A$) & \\
+I & \code{raoq_roi} & mean moving-window Rao's Q of NDVI & V2.2 meaning \\
+J & \code{mesh_relative} & $\mathrm{MESH}_{raw}/A_{tot}$ & \\
+K & \code{ndvi_mean_all} & mean per-pixel NDVI, all valid pixels & \\
+L & \code{ndvi_mean_gt_0p25} & mean per-pixel NDVI over NDVI $>T$ & \\
+M & \code{n_px_raoq} & pixels with a valid Rao's Q & \\
+N & \code{raoq_radius_px} & window radius (1 = $3\times3$) & \\
+O & \code{raoq_normalized} & always \code{"False"} in V2.2 (raw NDVI); kept for stable letters & \\
+P & \code{mesh_raw_m2} & raw MESH, m$^2$ & \\
+Q & \code{mesh_raw_ha} & raw MESH, ha & \\
+R & \code{n_patches} & number of patches & \\
+S & \code{area_total_m2} & $A_{tot}$ & \\
+T & \code{mesh_total_area} & \code{valid} or \code{roi} & \\
+U & \code{ndbi_unbiased} & ratio of the band means over NDBI $>T_b$ & V2.1 \\
+V & \code{ndbi_threshold} & $T_b$ & V2.1 \\
+W & \code{n_px_ndbi_gt_0} & pixels with NDBI $>T_b$ & V2.1 \\
+X & \code{ndbi_mean_gt_0} & mean per-pixel NDBI over NDBI $>T_b$ & V2.1 \\
+Y & \code{raoq_input} & \code{ndvi} (Rao's Q on NDVI only) & V2.2 \\
+Z & \code{mesh_connectivity} & 8 or 4 neighbours & V2.2 \\
+\bottomrule
+\end{longtable}
+The names in E, F, G, L, W and X are shown for the default thresholds.
+WF01b v2.3 builds them from D and V, so other thresholds also work. Y and Z
+let WF01b pool only runs with the same Rao's Q and MESH settings for its $d$
+reference limits.
+
+%---------------------------------------------------------------------
+\subsection{Cell 13 -- Pixel table}
+\paragraph{Schema.} \code{PIXEL_SCHEMA} has 14 columns. The \code{raoq}
+description now reads ``moving-window Rao's Q of NDVI, 3x3''.
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+A \code{x} & B \code{y} & C \code{B2} & D \code{B3} \\
+E \code{B4} & F \code{B5} & G \code{B6} & H \code{B7} \\
+I \code{B8} & J \code{B8A} & K \code{B11} & L \code{ndvi} \\
+M \code{raoq} & N \code{ndbi} & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Relative to V2.0 (A x, B y, C--J bands, K ndvi, L raoq), B11 was inserted at
+K in V2.1, so ndvi moved to L and raoq to M. V2.2 keeps the V2.1 order, and
+the docstring now says so correctly.
+
+\paragraph{Pixel-centre coordinates.} The 1 m coordinate image is snapped on
+the server to the centre of the 10 m pixel:
+\begin{lstlisting}[language=Python]
+xy = (ee.Image.pixelCoordinates(metre_proj)
+      .divide(S).floor().multiply(S).add(S / 2).rename(["x", "y"]))
+\end{lstlisting}
+
+\paragraph{Sampling and column key.} \code{sample(projection=export_proj,
+dropNulls=False)}, followed by \code{filter(notNull(["ndvi"]))}. The column
+key CSV covers both tables.
+
+%---------------------------------------------------------------------
+\subsection{Cell 14 -- Local RGB PNG}
+\code{visualize(B4, B3, B2)} with \code{RGB_VIS}, then \code{getThumbURL} over
+the bounding box (longest side 1024 px), then \code{urlretrieve}. Any failure
+is reported and the script continues.
+
+%---------------------------------------------------------------------
+\subsection{Cell 15 -- Exports to Google Cloud Storage}
+\code{start_export} writes GeoTIFFs with \code{crs=EXPORT_CRS},
+\code{crsTransform=CRS_TRANSFORM} and \code{noData = -9999}.
+\code{start_table_export} writes CSVs with fixed \code{selectors}. The jobs
+are:
+\begin{itemize}
+  \item \code{roistats} (26 columns) and \code{pixels};
+  \item \code{ndvi}, \code{raoq} (now NDVI-based) and \code{ndbi}, if
+        \code{EXPORT_GEOTIFFS};
+  \item \code{mesh_patches} (clouds $-9999$), if \code{EXPORT_MESH_TIF}.
+\end{itemize}
+Start errors and failed tasks are recorded without stopping the other tasks.
+After the timeout, the remaining task IDs are listed and a summary follows.
+
+%---------------------------------------------------------------------
+\subsection{Cell 16 -- Download from bucket}
+Downloads the \code{.tif} and \code{.csv} files of completed tasks, or of the
+whole date prefix in re-plot mode. The stale-file warning now covers all six
+products (roistats, pixels, ndvi, raoq, ndbi, mesh\_patches): if a task did
+not complete but a local file with its name exists, the file is reported as
+coming from an \emph{earlier} run. This matters for Cell 17, which compares
+local files.
+
+%---------------------------------------------------------------------
+\subsection{Cell 17 -- Grid check: value-based pixel alignment (new)}
+\paragraph{Purpose.} The V2.0 check ($x \bmod 10 = 5$) shows only that the
+CSV coordinates are pixel centres. It would also pass if a whole row or column
+were shifted. This cell checks the \emph{values}. For each GeoTIFF, the value
+of the pixel whose centre is $(x,y)$ must equal the pixel-CSV value at
+$(x,y)$. All files must also share one set of pixel centres.
+
+\paragraph{\code{read_geotiff(path)}.}
+\begin{itemize}
+  \item Reads the image with \code{tifffile} into a bands-first float array.
+        The contiguous layout is handled as in WF01b.
+  \item \code{GDAL_NODATA} and non-finite values become NaN.
+  \item Computes the upper-left corner from \code{ModelPixelScale} and
+        \code{ModelTiepoint}, including the tiepoint raster position and
+        \code{RasterPixelIsPoint}.
+\end{itemize}
+
+\paragraph{\code{grid_value_check(x, y, ref, grid, x0, y0, sx, sy, tol,
+min\_agree, max\_shift=1)}.}
+\begin{enumerate}
+  \item Fractional pixel position $f_c=(x-x_0)/s_x-\tfrac12$,
+        $f_r=(y_0-y)/s_y-\tfrac12$. These are integers at pixel centres. The
+        largest deviation from an integer is the \emph{sub-pixel offset}.
+  \item Nominal row and column: $\mathrm{round}(f_r)$ and
+        $\mathrm{round}(f_c)$.
+  \item For every shift $(\Delta r,\Delta c)\in\{-1,0,1\}^2$: look up the
+        raster value and count the CSV pixels that agree. A pixel agrees if
+        both values are finite and
+        $|g-\mathrm{ref}|\le \mathrm{tol}\cdot\max(1,|\mathrm{ref}|)$, or if
+        both are empty.
+  \item The best shift is the one with the highest agreement (ties go to
+        $(0,0)$).
+  \item Footprint counts at $(0,0)$:
+        \begin{itemize}
+          \item CSV value where the tif has no data;
+          \item tif value where the CSV is empty;
+          \item CSV pixels outside the raster;
+          \item valid tif pixels that no CSV row hits.
+        \end{itemize}
+  \item \textbf{Pass}: sub-pixel offset $<0.01$ px, agreement at $(0,0)$
+        $\ge$ \code{GRID_CHECK_MIN_AGREE}, and best shift $=(0,0)$.
+\end{enumerate}
+A whole-pixel shift makes a shifted position agree better than $(0,0)$. This
+is reported as \code{best_shift} and the check fails.
+
+\paragraph{Products compared.}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{5.0cm} p{6.4cm}}
+\toprule
+\code{.tif} & Compared with (pixel CSV) & Expected \\
+\midrule
+\endhead
+\code{_ndvi.tif} & \code{ndvi} & identical values (float32 vs text) \\
+\code{_raoq.tif} & \code{raoq} & identical; empty cells are no-data in both \\
+\code{_ndbi.tif} & \code{ndbi} & identical \\
+\code{_mesh_patches.tif} & $\mathrm{ndvi}>T$ $\leftrightarrow$ \code{patch_id} $>0$ & identical; cloud pixels empty in both (V2.2 $-9999$) \\
+\bottomrule
+\end{longtable}
+\paragraph{Common grid.} The first file checked is the reference. Every other
+file must have the same pixel size, and its corner must differ from the
+reference corner by a whole number of pixels. In that case the pixel centres
+coincide, even if the extents differ.
+
+\paragraph{Output.} One console line per product, a summary
+(``GRID CHECK OK'' or ``WARNING''), and \code{<prefix>_grid_check.csv} with
+one row per product. The row holds the sub-pixel offset, the number of CSV
+pixels, the agreement in \%, the best shift (row, column) and its agreement,
+the footprint counts, the corner, the size, whether the pixel centres
+coincide, and the result. Split exports (several tiles per product) and
+missing columns are skipped with a message. In re-plot mode
+(\code{RUN_EXPORT = RUN_DOWNLOAD = False}) the check runs on the existing
+local files.
+
+%---------------------------------------------------------------------
+\subsection{Cell 18 -- Report ROISTATS}
+Prints all 26 columns with their letters, the NDVI (H vs L) and NDBI (U vs X)
+bias checks, and defines \code{rs()} for the figure caption.
+
+%---------------------------------------------------------------------
+\subsection{Cell 19 -- Graphic: binned NDVI map and histogram}
+As in V2.1:
+\begin{itemize}
+  \item row-count check, sub-pixel centre check (the console now refers to the
+        grid check for whole-pixel shifts), span check;
+  \item re-rasterisation and $(a,b]$ classes;
+  \item rings, the histogram and the statistics box. The box now reads
+        ``Rao's Q of NDVI (ROI, 3x3)''.
+\end{itemize}
+NDBI statistics are printed when the column exists.
+
+%---------------------------------------------------------------------
+\subsection{Cell 20 -- Interactive map (HTML)}
+The layers are: RGB; NDVI (continuous and classes); NDBI (continuous and
+$>T_b$); the MESH habitat mask; and ``Rao's Q of NDVI (3x3)'', with the
+colour maximum at $2\times$ the ROI mean, or 0.15 (was 0.3); plus the ROI
+outline. Saved with \code{to_html}.
+
+%---------------------------------------------------------------------
+\subsection{Cell 21 -- End}
+Prints the output folder, a note on failed or unfinished exports, the
+grid-check outcome, and \code{Done.}
+
+%=====================================================================
+\section{Review observations}
+%=====================================================================
+\subsection{Strengths}
+\begin{itemize}
+  \item One grid, one no-data value and one column schema, now with a
+        \emph{value-based} proof that every exported raster and the pixel CSV
+        share the same pixel centres.
+  \item Rao's Q of raw NDVI has a fixed, interpretable scale (0 to about 0.99
+        for $3\times3$). It is independent of the date-specific band
+        statistics, so it is comparable across runs and with other studies.
+        It is also much cheaper to compute.
+  \item The valid footprint of \code{mesh_patches.tif} matches the pixels used
+        for \code{n_px_total} and $A_{tot}$; clouds are no longer ``not
+        habitat''.
+  \item New roistats columns are appended (Y, Z), so A--X keep their letters.
+        Y and Z record the settings needed to pool comparable runs.
+\end{itemize}
+
+\subsection{Status of the V2.1 review points}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{2.2cm} p{8.4cm}}
+\toprule
+V2.1 point & Status & Comment \\
+\midrule
+\endhead
+Pixel-CSV letters in the docstring & Resolved & Docstring and Cell 13 give A x, B y, C--K bands, L ndvi, M raoq, N ndbi. \\
+Comparability of Rao's Q & Resolved & NDVI only, no rescale; the settings are recorded (N, O, Y). \\
+Threshold-dependent column names & Resolved in WF01b & WF01b v2.3 builds the names from D and V. \\
+Clouds in \code{mesh_patches.tif} & Resolved & \code{updateMask(ndvi.mask())}, written as $-9999$. \\
+MESH on cloudy dates & Open (by design) & With \code{"valid"}, clouds still reduce $A_{tot}$ and cut patches; prefer dates with a high \code{roi_clear_pct}. \\
+Pixel-centre check sees only sub-pixel offsets & Resolved & Cell 17: value-based check with $\pm1$ pixel shift search. \\
+Cloud Score+ link & Open & Still to be verified on recent dates. \\
+Interpreting NDBI & Open & Still a ``bare or built'' index. \\
+20 m bands in the Rao's Q window & Resolved & NDVI uses the native 10 m bands B4 and B8. \\
+Grid of the reductions & Testable & \code{reduceToVectors} uses \code{crs}+\code{scale}; the MESH row of the grid check now verifies the patch raster against the pixel CSV. \\
+Empty patch set & Open & Still to verify that \code{mesh_patches} completes with no patch. \\
+NDBI bias-check \% & Open & Read the absolute difference first. \\
+Cosmetic (header date, SCL comment) & Partly & The SCL comment is fixed; the 2028 modification date is kept as history. \\
+Patch raster cost (V1.3) & Open & \code{sort} + \code{toList} unchanged. \\
+Rao's Q map layer zoomed out (V1.3) & Open & Forced 10 m reprojection still used. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Points to check or improve}
+\begin{enumerate}
+  \item \textbf{Earlier runs are not comparable.} \code{raoq_roi} from
+        V2.1 and earlier (multi-band, rescaled) is on a different scale from
+        V2.2. These files lack column Y; WF01b v2.3 therefore never pools them
+        with V2.2 runs. Re-run old dates if they are needed in a time series.
+  \item \textbf{What NDVI Rao's Q measures.} It measures local heterogeneity
+        of vegetation greenness, not full spectral diversity. Differences that
+        do not change NDVI (for example between two species of equal
+        greenness) are invisible. This is the price of simplicity and
+        comparability; state it in the methods.
+  \item \textbf{Masked edges.} A pixel next to a cloud has an incomplete window
+        and no Rao's Q. On patchy-cloud dates \code{n_px_raoq} can be clearly
+        smaller than \code{n_px_total}; compare M with C.
+  \item \textbf{Grid check needs local files.} It requires \code{tifffile} and
+        \code{imagecodecs} and the downloaded files. Split GeoTIFF exports are
+        skipped. If an export failed, Cell 16 warns that the local
+        file is from an earlier run; the check then compares mixed runs and
+        will usually report a mismatch.
+  \item \textbf{MESH row of the grid check.} Agreement relies on the polygon
+        rasterisation (\code{reduceToImage}) reproducing the
+        \code{ndvi.gt(T)} pixels exactly. Small differences at the ROI edge
+        would show as a slightly lower agreement with best shift $(0,0)$. That
+        is acceptable; a non-zero best shift is not.
+  \item \textbf{Tolerance.} $10^{-4}$ relative is far below the typical NDVI
+        difference between neighbouring pixels, so a shift is detected
+        clearly. In very homogeneous scenes (water, uniform crops) shifted
+        positions can also agree well; the ``best shift'' rule still prefers
+        the true position.
+  \item \textbf{Column O.} \code{raoq_normalized} is kept only for letter
+        stability. It could be dropped in a later major version together with
+        a letter update in WF01b.
+\end{enumerate}
+
+\end{document}
