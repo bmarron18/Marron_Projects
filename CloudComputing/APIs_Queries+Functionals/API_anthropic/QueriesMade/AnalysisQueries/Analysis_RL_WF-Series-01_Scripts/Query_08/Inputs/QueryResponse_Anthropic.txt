@@ -1,0 +1,158 @@
+======================================================================
+ Run        : 2026-12-06 13:04:35
+ Runtime    : 10m 21s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011ChkzZfZVP1UhQMCFPenGY  (pass 1)
+ Input      : RL_WF01a_v2.2.py [document]
+              RL_WF01b_v2.3.py [document]
+              UMA_mesh_patches_small.png [image]
+              UMA_mesh_patches_map_small.png [image]
+              UMA_mesh_patches_sample.csv [document]
+              UMA_mesh_patches_describe.txt [document]
+              UMA_mesh_patches_tags.txt [document]
+              UMA_mesh_patches_tif_summary.txt [document]
+              UMA_pixels_describe.txt [document]
+              UMA_pixels_sample.csv [document]
+              UMA_grid_check.csv [document]
+              UMA_ndbi_map_small.png [image]
+              UMA_raoq_map_small.png [image]
+ Output     : RL_WF01a_v2.3.py  (1444 lines)
+              RL_WF01b_v2.4.py  (1873 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+# MESH review: why MESH finds one giant patch, and how to fix it (WF01a v2.3 / WF01b v2.4)
+
+## 1. Analysis
+
+### 1.1 Is MESH discarding pixels with NDVI ≤ 0.25?
+
+Yes. This is by design (patches = `ndvi > NDVI_THRESHOLD`). It is not the reason MESH misses the fragmentation. In this January scene almost nothing is at or below 0.25. Your own outputs show it:
+
+| Source | Value |
+|---|---|
+| Pixel CSV NDVI | mean 0.68, P25 0.593, median 0.750 |
+| Valid MESH pixels (not −9999) | 279,475 |
+| Patch #1 area (roistats / band 2) | 2,705.36 ha, about 270,536 pixels of 10 m |
+| All other 12 patches together | under 1 ha |
+| Pixels with NDVI ≤ 0.25 | about 3 % of the valid ROI |
+
+So with T = 0.25, about 97 % of the ROI is "habitat". Fields at NDVI 0.4–0.6 count as habitat. So do most of the NDBI-red areas: in your sample, pixels with NDBI > 0 have NDVI 0.29–0.56.
+
+With 8-connectivity, every hedgerow, road verge or diagonal pixel contact joins this habitat into one patch. Once one patch holds nearly all habitat, MESH is fixed by the habitat share alone:
+
+- MESH_rel ≈ (a₁ / A)² = (2,705 / 2,785)² = 0.944, which is exactly roistats J.
+- MESH_rel then carries no fragmentation information. It is saturated.
+
+### 1.2 Why NDBI and Rao's Q "see" the structure
+
+- **NDBI and Rao's Q:** they respond to differences *between* vegetated land covers: forest versus crops versus bare or ploughed fields. Rao's Q lights up their edges.
+- **NDVI > 0.25:** it only separates "anything green" from "bare / built / water", and that second group is almost empty here.
+
+The fragmentation you see is fragmentation of *dense* vegetation by fields and mosaics. The current MESH habitat definition cannot represent it.
+
+### 1.3 Second, independent problem: the MESH GeoTIFF is wrong (this causes the grid-check WARNING)
+
+**What the numbers show:**
+
+- The roistats MESH is computed from `reduceToVectors(centroid)` on the true habitat pixels: 2,705.36 ha, about 270.5 k pixels.
+- The raster, however, has 277,107 pixels with `patch_id = 1`. That is about 6,570 more pixels than the patch actually has.
+- `patch_id = 0` appears only 2,164 times, although about 8,800 valid pixels have NDVI ≤ 0.25.
+- The grid check finds 5,529 CSV pixels where `ndvi > 0.25` disagrees with `patch_id > 0`. Agreement is 98.01 %. It cannot be a shift: the best shift is (0, 0) and the sub-pixel offset is 0.
+- Patch #2 has 97 pixels in the raster but only 0.46 ha (about 46 pixels) in band 2.
+
+**Cause.** The vector round trip in WF01a (`reduceToVectors(polygon)` → `reduceToImage(first)`):
+
+1. Fills the holes inside patch polygons. Non-habitat pixels inside the giant patch are painted as patch 1.
+2. Lets overlapping, nested polygons take the wrong id, because the `first()` reducer picks by order.
+
+**Consequences:**
+
+- The few NDVI ≤ 0.25 gaps that exist mostly disappear from figures (i) and (ii).
+- The GeoTIFF disagrees with the roistats MESH and with the pixel CSV.
+- The VIBE value itself is not affected by this bug, because roistats J comes from the centroid pass.
+
+The other three .tif files agree 100 %. So the grid itself is fine; only the MESH raster content is wrong.
+
+## 2. Recommendations
+
+### A. Give MESH its own habitat threshold (WF01a)
+
+Add `MESH_NDVI_THRESHOLD`, default 0.60, the "dense veg" edge already in `EDGES`.
+
+- Keep `NDVI_THRESHOLD = 0.25` for everything else: m (G), A (H), the classes and counts. VIBE m and A are therefore unchanged.
+- At 0.60, about a quarter of this ROI becomes non-habitat (P25 = 0.593). Fields and mosaics then split the forest into patches.
+- The value must be FIXED across dates and sites, not a scene percentile, so MESH stays comparable.
+- Do a one-off sensitivity test with 0.5, 0.6 and 0.7 on two or three dates.
+- If patches still merge through thin diagonal links, try `MESH_EIGHT_CONNECTED = False` (4-neighbour). That is the stricter rule. The default is left unchanged here.
+
+### B. Fix the MESH raster (WF01a)
+
+1. Rasterise `patch_id` with `max()`. A nested patch is always smaller, so it has a higher id; the innermost polygon wins.
+2. Rasterise `patch_area_m2` with `min()`, which picks the same polygon.
+3. Force every non-habitat pixel to 0 (`.multiply(habitat)`). This removes the filled holes.
+
+After this, the tif matches the roistats and the pixel CSV pixel for pixel.
+
+### C. Record the setting (WF01a)
+
+Append roistats column **AA `mesh_ndvi_threshold`**. Letters A–Z are unchanged. The WF01a grid check now compares `ndvi > T_mesh` with `patch_id > 0`.
+
+### D. WF01b
+
+1. **Template:** add AA (optional, because older files lack it).
+2. **Grid check:** the MESH grid check uses AA, falling back to D for older files.
+3. **d-reference pooling:** add `mesh_ndvi_threshold` to `D_REF_MATCH_COLUMNS`. Runs with a different MESH definition are then never pooled for the d limits. The JSON tag gets one more element, so old frozen limits are not reused.
+4. **Saturation warning:** print a warning when the largest patch is more than 90 % of A_total, because MESH is then saturated.
+5. **Small fixes:**
+   - Show the habitat threshold in the MESH figure text box.
+   - `max(letters)` now sorts by column position. As a plain string comparison, "Z" sorts after "AA".
+
+### What to expect after re-running WF01a
+
+- **MESH grid check:** OK (about 100 % agreement).
+- **Pixel counts:** the per-id pixel counts in the tif ≈ `patch_area_m2 / 100`.
+- **Patches:** many more patches.
+- **Values:** MESH_rel well below 0.94.
+- **Memory:** with many more patches, `reduceToVectors` needs more memory. Raise `TILE_SCALE` (e.g. to 16) if an export fails with "User memory limit exceeded".
+
+## 3. Modified scripts
+
+Only the lines listed above were changed. Everything else is identical to v2.2 / v2.3.
+
+[File saved: RL_WF01a_v2.3.py (1444 lines)]
+
+[File saved: RL_WF01b_v2.4.py (1873 lines)]
+
+## 4. Summary of the edits
+
+### WF01a v2.3
+
+- **New setting and habitat image:**
+  - `MESH_NDVI_THRESHOLD = 0.60`, plus an assertion on its range.
+  - `habitat = ndvi.gt(MESH_NDVI_THRESHOLD)`.
+  - `patch_img` now uses `habitat`.
+- **Rasterisation fix:** `reduceToImage(patch_id, max)` and `reduceToImage(sum, min)`, then `.multiply(habitat)`.
+- **Roistats:** column AA `mesh_ndvi_threshold` appended; descriptions of J, P, Q and R updated; schema assertion changed from 26 to 27 columns.
+- **Grid check, PNG and map:** the grid check, the PNG stats line and the HTML map layer use the MESH threshold.
+
+### WF01b v2.4
+
+- **Template:** AA added (optional).
+- **d-reference pooling:** `mesh_ndvi_threshold` added to `D_REF_MATCH_COLUMNS`.
+- **MESH grid check:** uses AA, with D as the fallback.
+- **New helper:** `mesh_threshold()`.
+- **MESH figures and summary:** saturation warning and habitat line in the figure.
+- **Letter fix:** `max(letters, key=letter_index)`.
+
+### Not changed
+
+NDVI_THRESHOLD and m, A, d, the VIBE formula and Part A are unchanged.
+
+### Next steps
+
+1. Re-run WF01a for 2022-01-06, then WF01b.
+2. Check that the MESH row in `_grid_check.csv` now reads OK.
+3. If the warning "MESH saturated" still appears, raise `MESH_NDVI_THRESHOLD` (e.g. to 0.7) or set `MESH_EIGHT_CONNECTED = False`.
+4. Then keep that setting fixed for all dates and sites.

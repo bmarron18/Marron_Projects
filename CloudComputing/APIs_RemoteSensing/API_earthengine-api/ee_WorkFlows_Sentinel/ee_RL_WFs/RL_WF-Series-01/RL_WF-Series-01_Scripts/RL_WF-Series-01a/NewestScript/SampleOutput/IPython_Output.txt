@@ -2,10 +2,10 @@ Title:          Script Build Notes
 Project:        Remote Sensing for Ag
 Author:         bmarron
 Created:        29 Nov 2026
-Revised:        05 Dec 2026
+Revised:        06 Dec 2026
 
 
-%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01a/NewestScript/RL_WF01a_v2.2.py --wdir
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_WorkFlows_Sentinel/ee_RL_WFs/RL_WF-Series-01/RL_WF-Series-01_Scripts/RL_WF-Series-01a/NewestScript/RL_WF01a_v2.3.py --wdir
 ROI centre: E 385526.4, N 2122245.4  (EPSG:32614)
 Cloud mask method: csplus:cs_cdf>=0.6  (applied: True); scene-level filter: none
 Scenes found (2022-01-01 to 2023-01-01): 71
@@ -94,23 +94,22 @@ Rao's Q: input = raw NDVI (no rescale), window 3x3, distance |ndvi_i - ndvi_j|, 
 Column key saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_csv_column_key.csv
   pixels.csv columns: A=x, B=y, C=B2, D=B3, E=B4, F=B5, G=B6, H=B7, I=B8, J=B8A, K=B11, L=ndvi, M=raoq, N=ndbi
 RGB PNG saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_RGB.png
-Export started: UMA_S2_20220106_roistats  (task id GKBX5BKNXRHZLX3T4WTKECHI)
-Export started: UMA_S2_20220106_pixels  (task id GIDX47AROMHEYK7J6XZVYF64)
-Export started: UMA_S2_20220106_ndvi  (task id SDCAU343KZO5NX62UZHVGCVD)
-Export started: UMA_S2_20220106_raoq  (task id TJY6GTMQ24F65ILJRTGEXOR6)
-Export started: UMA_S2_20220106_ndbi  (task id DLTYZRTP6CDWULV73ONGCRUQ)
-Export started: UMA_S2_20220106_mesh_patches  (task id XKDRSVIRCGN4IX4PTJPO5V73)
+Export started: UMA_S2_20220106_roistats  (task id UNIHO3L64L3NURAWETM7X5HE)
+Export started: UMA_S2_20220106_pixels  (task id QE7WXALDHWIZQTARG3REUU34)
+Export started: UMA_S2_20220106_ndvi  (task id IICH2PXCF5DAXZTF67F3MHDL)
+Export started: UMA_S2_20220106_raoq  (task id JZTHZTOBX67KYTGSLARURPB5)
+Export started: UMA_S2_20220106_ndbi  (task id EK5X4BVUQ3UJ36MO2PFJX5TN)
+Export started: UMA_S2_20220106_mesh_patches  (task id GJAPAY33O67OE5WPXUEHXGBU)
   [   1s] waiting on 6 export(s)...
-  [  16s] UMA_S2_20220106_roistats: COMPLETED
-  [  16s] UMA_S2_20220106_pixels: COMPLETED
-  [  18s] waiting on 4 export(s)...
-  [  33s] UMA_S2_20220106_ndvi: COMPLETED
-  [  33s] UMA_S2_20220106_raoq: COMPLETED
-  [  34s] waiting on 2 export(s)...
-  [  49s] waiting on 2 export(s)...
-  [  65s] UMA_S2_20220106_ndbi: COMPLETED
-  [  65s] waiting on 1 export(s)...
-  [  80s] UMA_S2_20220106_mesh_patches: COMPLETED
+  [  17s] UMA_S2_20220106_roistats: COMPLETED
+  [  18s] waiting on 5 export(s)...
+  [  33s] UMA_S2_20220106_pixels: COMPLETED
+  [  34s] waiting on 4 export(s)...
+  [  49s] UMA_S2_20220106_ndvi: COMPLETED
+  [  50s] UMA_S2_20220106_raoq: COMPLETED
+  [  50s] UMA_S2_20220106_ndbi: COMPLETED
+  [  50s] waiting on 1 export(s)...
+  [  66s] UMA_S2_20220106_mesh_patches: COMPLETED
 
 Export summary:
   completed  : 6  ['UMA_S2_20220106_roistats', 'UMA_S2_20220106_pixels', 'UMA_S2_20220106_ndvi', 'UMA_S2_20220106_raoq', 'UMA_S2_20220106_ndbi', 'UMA_S2_20220106_mesh_patches']
@@ -133,12 +132,11 @@ GRID CHECK (value-based, pixel CSV vs every .tif)
   [ndbi] ndbi: sub-pixel offset 0.000 px | agreement 100.000 % of 278,379 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,096 of 279,475
       grid: corner (382540.0, 2125240.0), 599 x 598 px, pixel centres = ndvi  ->  OK
       NOTE: 1,096 valid .tif pixels have no row in the pixel CSV.
-  [mesh_patches] ndvi > 0.25  <->  patch_id > 0: sub-pixel offset 0.000 px | agreement 98.014 % of 278,379 CSV pixels | best shift (row, col) (0, 0) (98.014 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,096 of 279,475
-      grid: corner (382540.0, 2125240.0), 599 x 598 px, pixel centres = ndvi  ->  WARNING
+  [mesh_patches] ndvi > 0.6  <->  patch_id > 0: sub-pixel offset 0.000 px | agreement 100.000 % of 278,379 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,096 of 279,475
+      grid: corner (382540.0, 2125240.0), 599 x 598 px, pixel centres = ndvi  ->  OK
       NOTE: 1,096 valid .tif pixels have no row in the pixel CSV.
   Saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_grid_check.csv
-  GRID CHECK WARNING: 3 of 4 .tif file(s) agree with the pixel CSV at the same x/y and share its pixel centres.
-  -> do NOT join the CSVs on x/y before the offset is understood (see best_shift_row / best_shift_col).
+  GRID CHECK OK: 4 of 4 .tif file(s) agree with the pixel CSV at the same x/y and share its pixel centres.
 
 ROI statistics - UMA 2022-01-06
    A  date                       2022-01-06
@@ -148,25 +146,26 @@ ROI statistics - UMA 2022-01-06
    E  n_px_ndvi_le_0p25          7678
    F  n_px_ndvi_gt_0p25          270699
    G  ratio_gt_0p25_to_total     0.9724186983838463
-   H  ndvi_unbiased              0.6784579072705391
-   I  raoq_roi                   0.05278681038482661
-   J  mesh_relative              0.9435601310328038
-   K  ndvi_mean_all              0.6805348397795072
-   L  ndvi_mean_gt_0p25          0.6947992758066617
+   H  ndvi_unbiased              0.678457907270539
+   I  raoq_roi                   0.052786810384826605
+   J  mesh_relative              0.49918401340029006
+   K  ndvi_mean_all              0.6805348397795074
+   L  ndvi_mean_gt_0p25          0.6947992758066616
    M  n_px_raoq                  278377
    N  raoq_radius_px             1
    O  raoq_normalized            False
-   P  mesh_raw_m2                26279050.70197904
-   Q  mesh_raw_ha                2627.905070197904
-   R  n_patches                  13
+   P  mesh_raw_m2                13902751.468954917
+   Q  mesh_raw_ha                1390.2751468954916
+   R  n_patches                  426
    S  area_total_m2              27850954.94996643
    T  mesh_total_area            valid
-   U  ndbi_unbiased              0.07772922739459356
+   U  ndbi_unbiased              0.07772922739459345
    V  ndbi_threshold             0
    W  n_px_ndbi_gt_0             32748
-   X  ndbi_mean_gt_0             0.07856723745934262
+   X  ndbi_mean_gt_0             0.07856723745934263
    Y  raoq_input                 ndvi
    Z  mesh_connectivity          8
+  AA  mesh_ndvi_threshold        0.6
 NDVI bias check (> 0.25): unbiased 0.67846 - mean-of-pixels 0.69480 = -0.01634  (-2.41 % of unbiased)
 NDBI bias check (> 0.0): unbiased 0.07773 - mean-of-pixels 0.07857 = -0.00084  (-1.08 % of unbiased)
 Pixel CSV rows: 278,379  |  valid ROI pixels (roistats): 278,377
@@ -186,6 +185,5 @@ Figures are displayed in the Plots pane by default. To make them also appear inl
   NDBI (pixel CSV): mean -0.202, median -0.239, > 0: 11.8% of pixels
 Map saved: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06/UMA_S2_20220106_map.html
 All outputs in: /home/bruce-vdb/Desktop/SENTINEL2_-100.088829,19.190335_2022-01-06
-NOTE: the grid check found an offset or mismatch - see UMA_S2_20220106_grid_check.csv.
+Grid check: every .tif agrees with the pixel CSV at the same x/y.
 Done.
-

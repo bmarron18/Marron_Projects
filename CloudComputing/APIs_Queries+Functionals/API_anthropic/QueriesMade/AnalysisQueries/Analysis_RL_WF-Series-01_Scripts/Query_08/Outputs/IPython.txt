@@ -1,0 +1,38 @@
+Title:          IPython Output
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        06 Dec 2026
+
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/AnalysisQueries/Analysis_RL_WF-Series-01_Scripts/Query_08/A_tmplt_AnalysisQuery_anthropic_v4.0.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+RL_WF01a_v2.3.py                         document   text/plain
+RL_WF01b_v2.4.py                         document   text/plain
+RL_WF01a_v2.1_code_explanation.tex       document   text/plain
+RL_WF01b_v2.3_code_explanation.tex       document   text/plain
+QueryResponse_Anthropic.txt              document   text/plain
+
+Uploaded RL_WF01a_v2.3.py [document] -> file_01Rpq6BfESgSvwT47bVXGjvE
+Uploaded RL_WF01b_v2.4.py [document] -> file_01Y3VwfVLfFmnFvZk6QFFG8h
+Uploaded RL_WF01a_v2.1_code_explanation.tex [document] -> file_01AWDx9K86F3NJR8FDqygQf2
+Uploaded RL_WF01b_v2.3_code_explanation.tex [document] -> file_01CNUSLMRhr6htuuz92P4wrM
+Uploaded QueryResponse_Anthropic.txt [document] -> file_01J4jZeu9KkpaUfqQ1w18jDw
+Pass 1: message id = msg_011Chm9gPjiyA5rJkbHk917E
+Pass 1: stop_reason = end_turn, input tokens = 113576, output tokens = 56083
+Runtime: 7m 07s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01a_v2.3_code_explanation.tex
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01b_v2.4_code_explanation.tex
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> RL_WF01a_v2.3_code_explanation.tex
+  file  -> RL_WF01b_v2.4_code_explanation.tex
+Deleted RL_WF01a_v2.3.py (file_01Rpq6BfESgSvwT47bVXGjvE)
+Deleted RL_WF01b_v2.4.py (file_01Y3VwfVLfFmnFvZk6QFFG8h)
+Deleted RL_WF01a_v2.1_code_explanation.tex (file_01AWDx9K86F3NJR8FDqygQf2)
+Deleted RL_WF01b_v2.3_code_explanation.tex (file_01CNUSLMRhr6htuuz92P4wrM)
+Deleted QueryResponse_Anthropic.txt (file_01J4jZeu9KkpaUfqQ1w18jDw)

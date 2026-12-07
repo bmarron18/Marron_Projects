@@ -2,4 +2,4 @@ product,tif,compared,sub_pixel_offset_px,n_csv_pixels,agree_pct,best_shift_row,b
 ndvi,UMA_S2_20220106_ndvi.tif,ndvi,0.0,278379,100.0,0,0,100.0,0,0,0,0,279475,1096,382540.0,2125240.0,599,598,True,OK
 raoq,UMA_S2_20220106_raoq.tif,raoq,0.0,278379,100.0,0,0,100.0,0,0,0,0,279475,1096,382540.0,2125240.0,599,598,True,OK
 ndbi,UMA_S2_20220106_ndbi.tif,ndbi,0.0,278379,100.0,0,0,100.0,0,0,0,0,279475,1096,382540.0,2125240.0,599,598,True,OK
-mesh_patches,UMA_S2_20220106_mesh_patches.tif,ndvi > 0.25  <->  patch_id > 0,0.0,278379,98.0139,0,0,98.0139,5529,0,0,0,279475,1096,382540.0,2125240.0,599,598,True,WARNING
+mesh_patches,UMA_S2_20220106_mesh_patches.tif,ndvi > 0.6  <->  patch_id > 0,0.0,278379,100.0,0,0,100.0,0,0,0,0,279475,1096,382540.0,2125240.0,599,598,True,OK

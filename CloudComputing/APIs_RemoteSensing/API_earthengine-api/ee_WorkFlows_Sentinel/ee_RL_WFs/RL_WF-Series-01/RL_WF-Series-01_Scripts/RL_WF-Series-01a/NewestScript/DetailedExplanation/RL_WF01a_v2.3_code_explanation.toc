@@ -1,0 +1,64 @@
+\contentsline {section}{\numberline {1}Overview}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}What the script does}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Changes since V2.1}{3}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Execution model}{4}{subsection.1.3}%
+\contentsline {subsection}{\numberline {1.4}Cell map}{5}{subsection.1.4}%
+\contentsline {subsection}{\numberline {1.5}Output files}{5}{subsection.1.5}%
+\contentsline {section}{\numberline {2}Cell-by-cell explanation}{6}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Cell 0 -- Module header and docstring}{6}{subsection.2.1}%
+\contentsline {paragraph}{Purpose.}{6}{section*.2}%
+\contentsline {paragraph}{Content.}{6}{section*.3}%
+\contentsline {subsection}{\numberline {2.2}Cell 1 -- Imports and CONFIGURATION}{7}{subsection.2.2}%
+\contentsline {paragraph}{Purpose.}{7}{section*.4}%
+\contentsline {paragraph}{Imports.}{7}{section*.5}%
+\contentsline {paragraph}{Parameter groups.}{7}{section*.6}%
+\contentsline {paragraph}{Sanity assertions.}{8}{section*.7}%
+\contentsline {paragraph}{Derived constants and helpers.}{8}{section*.8}%
+\contentsline {subsection}{\numberline {2.3}Cell 2 -- Credentials and initialisation}{8}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Cell 3 -- Region of interest and export grid}{8}{subsection.2.4}%
+\contentsline {subsection}{\numberline {2.5}Cell 4 -- Collection and helper functions}{9}{subsection.2.5}%
+\contentsline {subsection}{\numberline {2.6}Cell 5 -- Search: available dates}{9}{subsection.2.6}%
+\contentsline {subsection}{\numberline {2.7}Cell 6 -- Pause: user selects one date}{9}{subsection.2.7}%
+\contentsline {subsection}{\numberline {2.8}Cell 7 -- Output folder}{9}{subsection.2.8}%
+\contentsline {subsection}{\numberline {2.9}Cell 8 -- Extract bands for the selected date}{10}{subsection.2.9}%
+\contentsline {subsection}{\numberline {2.10}Cell 9 -- PPSTAT 1: NDVI, vegetation mask and MESH habitat}{10}{subsection.2.10}%
+\contentsline {subsection}{\numberline {2.11}Cell 10 -- PPSTAT 2: NDBI}{10}{subsection.2.11}%
+\contentsline {subsection}{\numberline {2.12}Cell 11 -- PPSTAT 3: Rao's Q of NDVI (moving window)}{10}{subsection.2.12}%
+\contentsline {paragraph}{Definition (since V2.2).}{10}{section*.9}%
+\contentsline {paragraph}{Range.}{10}{section*.10}%
+\contentsline {paragraph}{\texttt {compute_raos_q(image, band_names, radius_px)}.}{10}{section*.11}%
+\contentsline {paragraph}{Main code.}{11}{section*.12}%
+\contentsline {subsection}{\numberline {2.13}Cell 12 -- ROISTATS}{11}{subsection.2.13}%
+\contentsline {paragraph}{(a) Counts.}{11}{section*.13}%
+\contentsline {paragraph}{(b) Unbiased ROI NDVI.}{11}{section*.14}%
+\contentsline {paragraph}{(c) Unbiased ROI NDBI.}{11}{section*.15}%
+\contentsline {paragraph}{(d) Rao's Q for the ROI.}{11}{section*.16}%
+\contentsline {paragraph}{(e) MESH on the habitat mask (V2.3).}{11}{section*.17}%
+\contentsline {paragraph}{(f) Patch raster (\texttt {EXPORT_MESH_TIF}).}{12}{section*.18}%
+\contentsline {paragraph}{(g) The one-row table.}{13}{section*.19}%
+\contentsline {subsection}{\numberline {2.14}Cell 13 -- Pixel table}{13}{subsection.2.14}%
+\contentsline {paragraph}{Schema.}{13}{section*.20}%
+\contentsline {paragraph}{Pixel-centre coordinates.}{14}{lstlisting.-3}%
+\contentsline {paragraph}{Sampling.}{14}{section*.22}%
+\contentsline {paragraph}{Column key.}{14}{section*.23}%
+\contentsline {subsection}{\numberline {2.15}Cell 14 -- Local RGB PNG}{14}{subsection.2.15}%
+\contentsline {subsection}{\numberline {2.16}Cell 15 -- Exports to Google Cloud Storage}{14}{subsection.2.16}%
+\contentsline {paragraph}{Helpers.}{14}{section*.24}%
+\contentsline {paragraph}{Run (if \texttt {RUN_EXPORT}).}{14}{section*.25}%
+\contentsline {subsection}{\numberline {2.17}Cell 16 -- Download from bucket}{14}{subsection.2.17}%
+\contentsline {subsection}{\numberline {2.18}Cell 17 -- Grid check: value-based pixel alignment (new in V2.2)}{14}{subsection.2.18}%
+\contentsline {paragraph}{Purpose.}{14}{section*.26}%
+\contentsline {paragraph}{\texttt {read_geotiff(path)}.}{15}{section*.27}%
+\contentsline {paragraph}{\texttt {grid_value_check(x, y, ref, grid, x0, y0, sx, sy, \ldots )}.}{15}{section*.28}%
+\contentsline {paragraph}{Checks.}{15}{section*.29}%
+\contentsline {paragraph}{MESH check in V2.3.}{15}{section*.30}%
+\contentsline {subsection}{\numberline {2.19}Cell 18 -- Report ROISTATS}{16}{subsection.2.19}%
+\contentsline {subsection}{\numberline {2.20}Cell 19 -- Graphic: binned NDVI map and histogram}{16}{subsection.2.20}%
+\contentsline {paragraph}{\texttt {csv_xy_to_metres}.}{16}{section*.31}%
+\contentsline {paragraph}{Steps (only if the pixel CSV exists).}{16}{section*.32}%
+\contentsline {subsection}{\numberline {2.21}Cell 20 -- Interactive map (HTML)}{16}{subsection.2.21}%
+\contentsline {subsection}{\numberline {2.22}Cell 21 -- End}{17}{subsection.2.22}%
+\contentsline {section}{\numberline {3}Review observations}{17}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Strengths}{17}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Status of the V2.1 review points}{17}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Points to check or improve}{18}{subsection.3.3}%

@@ -1,0 +1,34 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        06 Dec 2026       
+
+
+Please review the two attached .py scripts (a) RL_WF01a_v2.3.py (b) RL_WF01b_v2.4.py as well as the \
+following files: \
+(i) RL_WF01a_v2.1_code_explanation.tex   (ii) RL_WF01b_v2.3_code_explanation.tex and \
+(iii) QueryResponse_Anthropic.txt  \
+
+Given the recent changes to the two .py script files in (a) and (b), as documented in (iii), \
+do the following:\
+** Update and rename .tex file (i) to match revisions in .py script (a) \
+** Update and rename .tex file (ii) to match revisions in .py script (b) \
+Thank you!
+
+"RL_WF01a_v2.3.py",
+"RL_WF01b_v2.4.py",
+"RL_WF01a_v2.1_code_explanation.tex",
+"RL_WF01b_v2.3_code_explanation.tex",
+"QueryResponse_Anthropic.txt",
+
+
+        
+
+usr_msg = (
+    "Please review the two attached .py scripts (a) RL_WF01a_v2.3.py (b) RL_WF01b_v2.4.py as well as the "
+    "following files: (i) RL_WF01a_v2.1_code_explanation.tex (ii) RL_WF01b_v2.3_code_explanation.tex and "
+    "(iii) QueryResponse_Anthropic.txt. Given the recent changes to the two .py script files in (a) and "
+    "(b), as documented in (iii), do the following: ** Update and rename .tex file (i) to match "
+    "revisions in .py script (a) ** Update and rename .tex file (ii) to match revisions in .py script "
+    "(b). Thank you!"
+)

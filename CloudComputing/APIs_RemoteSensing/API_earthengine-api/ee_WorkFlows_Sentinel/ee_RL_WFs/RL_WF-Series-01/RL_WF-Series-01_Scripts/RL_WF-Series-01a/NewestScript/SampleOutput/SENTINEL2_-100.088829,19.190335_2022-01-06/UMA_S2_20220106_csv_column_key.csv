@@ -8,15 +8,15 @@ UMA_S2_20220106_roistats.csv,F,n_px_ndvi_gt_0p25,pixels with ndvi > T
 UMA_S2_20220106_roistats.csv,G,ratio_gt_0p25_to_total,n_px_ndvi_gt / n_px_total  (VIBE m)
 UMA_S2_20220106_roistats.csv,H,ndvi_unbiased,(mean NIR - mean Red)/(sum) over ndvi > T  (VIBE A)
 UMA_S2_20220106_roistats.csv,I,raoq_roi,mean moving-window Rao's Q of NDVI in the ROI
-UMA_S2_20220106_roistats.csv,J,mesh_relative,MESH_raw / A_total (0-1)
+UMA_S2_20220106_roistats.csv,J,mesh_relative,MESH_raw / A_total (0-1); patches ndvi > T_mesh (AA)
 UMA_S2_20220106_roistats.csv,K,ndvi_mean_all,"mean per-pixel NDVI, all valid pixels"
 UMA_S2_20220106_roistats.csv,L,ndvi_mean_gt_0p25,"mean per-pixel NDVI, ndvi > T"
 UMA_S2_20220106_roistats.csv,M,n_px_raoq,pixels with a valid Rao's Q
 UMA_S2_20220106_roistats.csv,N,raoq_radius_px,Rao's Q window radius (pixels; 1 = 3x3)
 UMA_S2_20220106_roistats.csv,O,raoq_normalized,"input rescaled 0-1 before Rao's Q (v2.2: always False, raw NDVI)"
-UMA_S2_20220106_roistats.csv,P,mesh_raw_m2,"sum(a_i^2)/A_total, m2"
-UMA_S2_20220106_roistats.csv,Q,mesh_raw_ha,"sum(a_i^2)/A_total, ha"
-UMA_S2_20220106_roistats.csv,R,n_patches,number of patches (ndvi > T)
+UMA_S2_20220106_roistats.csv,P,mesh_raw_m2,"sum(a_i^2)/A_total, m2 (patches ndvi > T_mesh)"
+UMA_S2_20220106_roistats.csv,Q,mesh_raw_ha,"sum(a_i^2)/A_total, ha (patches ndvi > T_mesh)"
+UMA_S2_20220106_roistats.csv,R,n_patches,number of MESH patches (ndvi > T_mesh)
 UMA_S2_20220106_roistats.csv,S,area_total_m2,"A_total, m2"
 UMA_S2_20220106_roistats.csv,T,mesh_total_area,A_total definition (valid / roi)
 UMA_S2_20220106_roistats.csv,U,ndbi_unbiased,(mean B11 - mean B8A)/(sum) over ndbi > T_ndbi
@@ -25,6 +25,7 @@ UMA_S2_20220106_roistats.csv,W,n_px_ndbi_gt_0,pixels with ndbi > T_ndbi
 UMA_S2_20220106_roistats.csv,X,ndbi_mean_gt_0,"mean per-pixel NDBI, ndbi > T_ndbi"
 UMA_S2_20220106_roistats.csv,Y,raoq_input,"input of Rao's Q (ndvi = NDVI only, d = |ndvi_i - ndvi_j|)"
 UMA_S2_20220106_roistats.csv,Z,mesh_connectivity,MESH patch connectivity (8 or 4 neighbours)
+UMA_S2_20220106_roistats.csv,AA,mesh_ndvi_threshold,MESH habitat threshold T_mesh (patches = ndvi > T_mesh)
 UMA_S2_20220106_pixels.csv,A,x,"easting of the 10 m pixel CENTRE (m, EPSG:32614)"
 UMA_S2_20220106_pixels.csv,B,y,"northing of the 10 m pixel CENTRE (m, EPSG:32614)"
 UMA_S2_20220106_pixels.csv,C,B2,"B2 surface reflectance 0-1 (blue, native 10 m)"

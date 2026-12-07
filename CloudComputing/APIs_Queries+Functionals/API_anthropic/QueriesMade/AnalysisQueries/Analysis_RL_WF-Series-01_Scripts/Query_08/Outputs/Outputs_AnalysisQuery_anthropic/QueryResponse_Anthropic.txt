@@ -1,0 +1,42 @@
+======================================================================
+ Run        : 2026-12-06 15:04:14
+ Runtime    : 7m 07s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011Chm9gPjiyA5rJkbHk917E  (pass 1)
+ Input      : RL_WF01a_v2.3.py [document]
+              RL_WF01b_v2.4.py [document]
+              RL_WF01a_v2.1_code_explanation.tex [document]
+              RL_WF01b_v2.3_code_explanation.tex [document]
+              QueryResponse_Anthropic.txt [document]
+ Output     : RL_WF01a_v2.3_code_explanation.tex  (1046 lines)
+              RL_WF01b_v2.4_code_explanation.tex  (602 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+I have written two updated LaTeX files:
+
+- `RL_WF01a_v2.3_code_explanation.tex` replaces `RL_WF01a_v2.1_code_explanation.tex`.
+- `RL_WF01b_v2.4_code_explanation.tex` replaces `RL_WF01b_v2.3_code_explanation.tex`.
+
+The old WF01a document described v2.1, so the new one covers both the v2.2 and v2.3 changes. The WF01b document covers the v2.4 changes. Both keep the layout of the originals, and the cell numbers match the `# %%` cells in the scripts. Like the originals, both documents are based on reading the code; I did not run it.
+
+[File saved: RL_WF01a_v2.3_code_explanation.tex (1046 lines)]
+
+[File saved: RL_WF01b_v2.4_code_explanation.tex (602 lines)]
+
+**Corrections I made to the old text:**
+- A stray backtick after `area_total_m2` in the old WF01b document has been removed.
+- The old note that "tab20 repeats beyond 20 patches" was misleading: with the default `MESH_TOP_K = 20`, each colour is used once. It now says the colours repeat only if `MESH_TOP_K` is above 20 or `None`.
+
+**Issues found in the scripts (listed as review points in the documents):**
+
+1. **Wrong Rao's Q range in a console message (WF01a, Cell 11).** For a 3x3 window the script prints "0 .. 1.778". The correct maximum is 80/81 ≈ 0.988, as the docstring says. Only the message is wrong; the computed values are not affected.
+
+2. **The patch-id fix in WF01a v2.3 rests on an assumption.** It assumes a patch nested inside another patch is always smaller. Patch ids are ranked by habitat area, not by outline size. So a thin ring-shaped patch around a larger inner patch could, in principle, pass its id to the inner pixels. The current grid check cannot see this because those pixels are habitat either way. WF01b could catch it by warning when the patch count in the raster differs from roistats R.
+
+3. **WF01a v2.2 output folders will fail the MESH grid check in WF01b v2.4.** The agreement will be about 98 %. This is the old v2.2 patch-raster fault (filled holes), not a pixel shift. Re-running those dates with WF01a v2.3 resolves it.
+
+4. **No d reference limits until runs are redone.** Runs made with WF01a v2.2 and v2.3 never share d reference limits, so Part C will use the provisional limits until at least 10 v2.3 runs exist.
+
+5. **Header date.** The WF01a header still says "Modified: 05 Dec 2028", which is probably meant to be 2026.

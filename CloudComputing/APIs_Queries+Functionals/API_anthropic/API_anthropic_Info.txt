@@ -46,6 +46,18 @@ https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python
 # install SDK into venv
 	pip install anthropic
 
+################
+API Errors
+#################
+API ERROR: Error code: 400 - 
+{'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'too many total text bytes: 58842253 > 
+32000000'}, 'request_id': 'req_011ChkraUdG8p4wktCt677yr'}
+
+That error means a single request is carrying about 58.8 MB of text, and the API caps the total at 32 MB. 
+Even under the cap you'd hit a second wall: 32 MB of text is roughly 8 million tokens, far beyond any model's 
+context window (hundreds of thousands to about a million tokens). So the fix is to stop sending everything in 
+one request.
+
 
 
 ###########

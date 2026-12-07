@@ -1,0 +1,602 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{underscore}
+\usepackage{hyperref}
+
+\lstset{basicstyle=\ttfamily\footnotesize, breaklines=true, frame=single,
+        columns=fullflexible, keepspaces=true, showstringspaces=false,
+        backgroundcolor=\color{gray!8}}
+\setlist{itemsep=2pt, topsep=3pt}
+\sloppy
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Code walk-through and review\\[4pt]
+\large\nolinkurl{RL_WF01b_v2.4.py}\\[4pt]
+\normalsize\nolinkurl{RL_WF01b_EXTRACT-ppstats_CALC-vbstat}\\
+\normalsize\nolinkurl{BUILD-csvs+histos+graphics_v2.4}}
+
+\author{Cell-by-cell analysis (Spyder \code{\# \%\%} demarcation)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document explains every Spyder cell of \code{RL_WF01b_v2.4.py}, the
+local second stage of the workflow. One run prefix (for example
+\code{UMA_S2_20220106}) selects the files that WF01a v2.3 wrote into
+\code{DATA_DIR}. Without any cloud access, the script produces:
+\begin{itemize}
+  \item \textbf{Part A}: for NDVI, Rao's Q (of NDVI) and NDBI, a tag or
+        source-info file, a continuous map with a histogram, a classified map,
+        an x/y table and, for GeoTIFF inputs, a value-based grid check against
+        the pixel CSV.
+  \item \textbf{Part B}: MESH patch graphics (top-$k$ patches plus ``other'')
+        and a patch table. Part B also checks MESH against the raster, runs a
+        value-based grid check of the patch raster against the
+        \emph{MESH habitat threshold}, and gives a \emph{saturation warning}.
+  \item \textbf{Part C}: the VIBE Index, with a continuous, monotonic
+        diversity factor $d$. The $d$ reference limits come from a pool of
+        runs with the same settings, now including the MESH habitat
+        threshold.
+\end{itemize}
+Compared with the v2.3 walk-through, this version covers the v2.4 changes,
+which adapt WF01b to WF01a v2.3 (own MESH habitat threshold, roistats column
+AA):
+\begin{itemize}
+  \item the optional letter AA;
+  \item \code{mesh_ndvi_threshold} as a $d$-reference match column;
+  \item a MESH grid check that uses AA (falling back to D);
+  \item a MESH saturation warning;
+  \item the habitat threshold in the MESH figure;
+  \item a corrected ``last letter'' sort.
+\end{itemize}
+The analysis is a static reading of the code; the code was not executed.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Overview}
+%=====================================================================
+\subsection{Structure}
+The layout is ``define first, run later'':
+\begin{itemize}
+  \item Cells 1--6 import libraries, set parameters and define functions.
+  \item Cell 7 (RUN 0) fixes the run prefix and checks every input.
+  \item Cells 8--10 run Parts A, B and C.
+  \item Cell 11 lists the output folders and the grid-check results.
+\end{itemize}
+Once the definition cells and RUN 0 have run, each part can be re-run on its
+own. Part C needs \code{mesh_ctx} from Part B.
+
+\subsection{Changes since v2.3}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{6.0cm} p{6.6cm}}
+\toprule
+Topic & v2.3 & v2.4 \\
+\midrule
+\endhead
+Roistats letters & \code{ROISTATS_TEMPLATE} A--Z (WF01a v2.2). & AA \code{mesh_ndvi_threshold} added. \code{ROISTATS_OPTIONAL = \{"AA"\}}: the letter is skipped if the column is absent (WF01a $\le$ v2.2). New constant \code{MESH_THR_COL}. \\
+Last-letter report & \code{max(letters)}, a plain string comparison, so ``Z'' sorts after ``AA''. & \code{max(letters, key=letter_index)}: sorts by column position, reports ``A-AA''. \\
+$d$ reference pool & \code{D_REF_MATCH_COLUMNS}: \code{raoq_input}, \code{raoq_radius_px}, \code{ndvi_threshold}, \code{mesh_total_area}, \code{mesh_connectivity}. & \code{mesh_ndvi_threshold} added. Runs with another MESH habitat definition are never pooled; the settings tag has six elements (for example \code{ndvi-1-0p25-valid-8-0p6}). \\
+MESH grid check & NDVI $>$ D (\code{ndvi_threshold}) against \code{patch_id} $>0$. & NDVI $>$ AA against \code{patch_id} $>0$; D is used only for files without AA. New helper \code{mesh_threshold()}. \\
+Saturation & -- & New parameter \code{MESH_SATURATION_WARN} = 0.90. A warning is printed when the largest patch covers more than this share of $A_{tot}$. \\
+MESH figure & Text box: MESH, MESH relative, $A_{tot}$, patches. & First line ``Habitat: NDVI $>T_{mesh}$''. The empty-case message names the MESH NDVI threshold. \\
+roistats report & Prints U and Y. & Also prints AA, or a note that the file has no AA (MESH patches on D, often saturated). \\
+Docstring & For WF01a v2.2. & For WF01a v2.3; v2.4 change log; Part B mentions the saturation warning and the AA/D rule. \\
+\bottomrule
+\end{longtable}
+Unchanged: Part A, the VIBE formula, the $d$ corners and the 23-column
+component schema.
+
+\subsection{Cell map}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.1cm} >{\raggedright\arraybackslash}p{4.6cm} p{9.2cm}}
+\toprule
+Cell & Banner / topic & Main role \\
+\midrule
+\endhead
+0  & Module header & Prefix logic, Parts A/B/C, letters A--AA, change logs v2.1--v2.4, quick start \\
+1  & IMPORTS & numpy, pandas, tifffile (+ imagecodecs), matplotlib, pyproj, json, re, hashlib, datetime \\
+2  & PARAMETERS & Run switches, prefix and centre, grid check, Part A jobs and class schemes, MESH settings (with \code{MESH_SATURATION_WARN}), roistats template A--AA, exponent bins, $d$ corners and reference settings, assertions \\
+3  & SHARED HELPERS & Letters, threshold tags, roistats names (optional letters), prefix, no-data, tags, georeferencing, EPSG, centre, rings, scale bar, grid check, input sources, preflight \\
+4  & PART A FUNCTIONS & Readers, class schemes, context, figures, summary, CSV, \code{check_alignment_ppstat}, job runner \\
+5  & PART B FUNCTIONS & MESH inputs, \code{mesh_threshold}, roistats reader, band reader, context, \code{check_alignment_mesh}, figures, summary with saturation warning, CSV \\
+6  & PART C FUNCTIONS & Growing weeks, exponent, rescale, monotonic $d$, run settings, reference limits, component schema, VIBE run \\
+7  & RUN 0 & Resolve the prefix and year; preflight \\
+8  & RUN A & Loop over \code{PPSTAT_JOBS} \\
+9  & RUN B & MESH graphics, grid check and saturation check \\
+10 & RUN C & VIBE Index \\
+11 & DONE & Output folders, sources, grid-check results \\
+\bottomrule
+\end{longtable}
+
+\subsection{Inputs and outputs}
+\paragraph{Inputs} in \code{DATA_DIR}, for one prefix:
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.4cm} >{\raggedright\arraybackslash}p{2.4cm} p{7.0cm}}
+\toprule
+File & Needed by & Note \\
+\midrule
+\endhead
+\code{<prefix>_ndvi.tif} & A (NDVI) & or the pixel-CSV column \code{ndvi} (or B8/B4) \\
+\code{<prefix>_raoq.tif} & A (RAOQ) & or the pixel-CSV column \code{raoq} (Rao's Q of NDVI since WF01a v2.2) \\
+\code{<prefix>_ndbi.tif} & A (NDBI, optional) & or the pixel-CSV column \code{ndbi} (or B11/B8A; B11 from WF01a v2.1 on) \\
+\code{<prefix>_pixels.csv} & A (fallback), grid checks & x, y = 10 m pixel centres \\
+\code{<prefix>_mesh_patches.tif} & B, C & WF01a v2.3: patches NDVI $>T_{mesh}$, 0 = NDVI $\le T_{mesh}$, $-9999$ = outside the ROI or cloud \\
+\code{<prefix>_roistats.csv} & B, C, prefix & 27 columns A--AA (WF01a v2.3); older files (A--T, A--X, A--Z) are accepted \\
+\code{SENTINEL2_*/*_roistats.csv} & C & Pool for the $d$ limits (comparable runs only) \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Outputs.}
+\begin{lstlisting}
+<DATA_DIR>/
+  GeospatialDisplays+Data_NDVI/   <prefix>_ndvi_tags.txt
+                                  <prefix>_ndvi_NDVI_lat.._lon.._map.png
+                                  <prefix>_ndvi_NDVI_lat.._lon.._classes.png
+                                  <prefix>_ndvi.csv
+  GeospatialDisplays+Data_RAOQ/   (same four files for raoq)
+  GeospatialDisplays+Data_NDBI/   (same four files for ndbi, if the job ran)
+  GeospatialDisplays+Data_MESH/   <prefix>_mesh_patches_tags.txt
+                                  <prefix>_mesh_patches_MESH_lat.._lon.._map.png
+                                  <prefix>_mesh_patches_MESH_lat.._lon.._patches.png
+                                  <prefix>_mesh_patches.csv
+  VIBE-Index/                     <prefix>_VIBE-Index.csv
+                                  <prefix>_VIBE-Index_components.csv
+                                  <prefix>_VIBE-Index_column_key.csv
+<D_REF_ROOT>/VIBE_d_reference_limits_<settings>.json   (only when frozen on purpose)
+\end{lstlisting}
+\code{<settings>} has six elements since v2.4. Examples:
+\begin{itemize}
+  \item \code{ndvi-1-0p25-valid-8-0p6}: Rao's Q input, radius, NDVI threshold,
+        $A_{tot}$ definition, connectivity and MESH habitat threshold, for a
+        WF01a v2.3 run;
+  \item \code{ndvi-1-0p25-valid-8-na}: a WF01a v2.2 run without AA.
+\end{itemize}
+
+%=====================================================================
+\section{Cell-by-cell explanation}
+%=====================================================================
+
+%---------------------------------------------------------------------
+\subsection{Cell 0 -- Module header and docstring}
+Documentation only (created 31 Oct 2026, modified 05 Dec 2026):
+\begin{itemize}
+  \item the single-prefix rule;
+  \item Part A: three jobs, GeoTIFF or pixel CSV, five steps including the
+        grid check;
+  \item Part B: the MESH grid check uses \code{ndvi > T_mesh}, where
+        $T_{mesh}$ is AA (D for WF01a $\le$ v2.2 files); $-9999$ means outside
+        the ROI \emph{or} cloud; a warning is printed when the largest patch
+        covers more than \code{MESH_SATURATION_WARN} of $A_{tot}$;
+  \item Part C, with the monotonic corners (LL 0.6, LH 0.7, HL 0.8, HH 1.3);
+  \item the column-letter convention A--AA, with threshold-dependent names
+        built from D and V;
+  \item the change logs for v2.4, v2.3, v2.2 and v2.1;
+  \item the quick start (pip line with \code{tifffile}, \code{imagecodecs},
+        \code{pyproj}; set \code{DATA_DIR} to a WF01a v2.3 folder; freeze the
+        $d$ limits once).
+\end{itemize}
+
+%---------------------------------------------------------------------
+\subsection{Cell 1 -- Imports}
+\begin{itemize}
+  \item Standard library: \code{Path}, \code{SimpleNamespace},
+        \code{datetime}, \code{hashlib}, \code{json}, \code{re}, \code{sys},
+        \code{xml.etree.ElementTree}.
+  \item \code{numpy}, \code{pandas}, \code{tifffile}, \code{imagecodecs} (the
+        LZW codec).
+  \item \code{matplotlib} (colour maps, norms, shapes) and
+        \code{pyproj.Transformer}.
+\end{itemize}
+Unchanged from v2.3.
+
+%---------------------------------------------------------------------
+\subsection{Cell 2 -- Parameters}
+\begin{description}
+  \item[Run switches and common settings] \code{RUN_PPSTATS},
+        \code{RUN_MESH_VIBE}, \code{DATA_DIR}, \code{FILE_PREFIX},
+        \code{SITE_NAME}, \code{LATLON_DECIMALS}, \code{CENTER_LON_LAT},
+        \code{FALLBACK_EPSG}, \code{NODATA} = $-9999$, ring settings.
+  \item[Grid check] \code{GRID_CHECK = True}, \code{GRID_CHECK_TOL} =
+        $10^{-4}$, \code{GRID_CHECK_MIN_AGREE} = 0.999.
+  \item[Part A] \code{PPSTAT_JOBS} for NDVI, RAOQ and NDBI (optional), the
+        pixel-CSV settings, \code{ZERO_IS_NODATA_WITHOUT_TAG}, the colour
+        scaling, and the class schemes: NDVI and NDBI fixed $(a,b]$, RAOQ by
+        quantiles.
+  \item[Part B] Suffixes, band names, \code{MESH_TOP_K} = 20, and
+        \code{MESH_SATURATION_WARN} = 0.90 (\textbf{new}): the share of
+        $A_{tot}$ held by the largest patch above which MESH counts as
+        saturated. Also the colours (\code{OUTSIDE_COLOR} = ``outside ROI /
+        cloud'').
+  \item[Part C]
+        \begin{itemize}
+          \item \code{GROWING_WEEKS}, \code{WEEKS_PER_YEAR},
+                \code{VIBE_DIR_NAME}.
+          \item \code{ROISTATS_TEMPLATE}: letters A--AA. E, F, G and L contain
+                \code{\{t\}}; W and X contain \code{\{tb\}}. AA is
+                \code{mesh_ndvi_threshold} (new).
+          \item \code{ROISTATS_OPTIONAL = \{"AA"\}} (new): letters that may be
+                missing without an error.
+          \item \code{A_COL} (H), \code{RAOQ_COL} (I), \code{MESH_COL} (J) and
+                \code{MESH_THR_COL} (AA, new).
+          \item \code{A_EXPONENT_BINS}, \code{D_CORNERS} (monotonic) and
+                \code{D_CORNERS_V20} (audit only).
+          \item Reference settings: \code{D_REF_PCT} = (5, 95);
+                \code{D_MESH_LIMITS}/\code{D_RAOQ_LIMITS};
+                \code{D_REF_ROOT}; \code{D_REF_GLOB};
+                \code{D_REF_LIMITS_FILE}; \code{D_REF_MATCH_COLUMNS}, now with
+                six entries (\code{mesh_ndvi_threshold} added);
+                \code{D_REF_MIN_N} = 10; \code{D_REF_FREEZE = False};
+                \code{D_PROVISIONAL_LIMITS}.
+          \item \code{HIGH_LOW_SPLIT} = 0.5 (audit column only).
+        \end{itemize}
+  \item[Assertions] \code{D_CORNERS} must give a non-decreasing $d$ in both
+        directions, and both corner tables must have the same keys.
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 3 -- Shared helpers}
+\begin{description}
+  \item[\code{banner}, \code{col_letter}, \code{letter_index}, \code{thr_tag}]
+        Unchanged. \code{letter_index("AA")} = 26.
+  \item[\code{_threshold_tag}] Builds the tag of a threshold from its value
+        column (D or V); if that fails, it uses a unique regular-expression
+        match in the header.
+  \item[\code{roistats_letters(cols, row0)}] Fills \code{ROISTATS_TEMPLATE}
+        with the tags of this file. Two kinds of letter are left out:
+        \begin{itemize}
+          \item the NDBI letters, if there is no NDBI tag (WF01a v2.0);
+          \item (new) any letter in \code{ROISTATS_OPTIONAL} whose column is
+                absent, i.e.\ AA in files from WF01a $\le$ v2.2.
+        \end{itemize}
+        It raises \code{KeyError} if G cannot be found.
+  \item[Prefix, paths, tags, georeferencing] \code{data_dir},
+        \code{make_out_dir}, \code{year_from_prefix}, \code{resolve_prefix},
+        \code{read_gdal_nodata}, \code{write_tags}, \code{georef},
+        \code{resolve_epsg}, \code{make_transformers}, \code{roi_centre},
+        \code{site_strings}, \code{png_paths}.
+  \item[Drawing] \code{draw_rings}, \code{_nice_length},
+        \code{draw_scalebar}, \code{show_and_close}.
+  \item[\code{grid_value_check(...)}] The same function as in WF01a. It
+        computes:
+        \begin{itemize}
+          \item the fractional raster positions
+                $f_c=(x-x_0)/s_x-\tfrac12$ and $f_r=(y_0-y)/s_y-\tfrac12$;
+          \item the sub-pixel offset;
+          \item the agreement (equal within
+                $\mathrm{tol}\cdot\max(1,|\mathrm{ref}|)$, or both empty) at
+                the nominal position and at all shifts in $\{-1,0,1\}^2$;
+          \item the best shift and the footprint counts.
+        \end{itemize}
+        \code{passed} requires an offset $<0.01$ px, an agreement $\ge$ the
+        minimum, and a best shift of $(0,0)$.
+  \item[\code{report_grid_check}] One summary line plus OK or WARNING.
+  \item[Sources and preflight] \code{ppstat_tif_path},
+        \code{pixels_csv_path}, \code{ppstat_source}, \code{describe_source},
+        \code{preflight}. Unchanged.
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 4 -- Part A functions}
+Unchanged from v2.3.
+\begin{description}
+  \item[\code{load_ppstat_raster}] Masks a real \code{GDAL_NODATA}, or 0 in
+        untagged WF01a $\le$ V1.3 files.
+  \item[\code{load_ppstat_from_pixels_csv}] Rebuilds a raster from the pixel
+        CSV (a column, or a normalised difference of two band columns).
+  \item[\code{write_csv_source_info}] The tag file for CSV sources.
+  \item[\code{build_class_scheme}, \code{classify}] Fixed or quantile classes,
+        $(a,b]$ rule.
+  \item[\code{build_ppstat_context}] Data, georeferencing, classes, colour
+        limits, EPSG, centre, titles and paths, plus the \code{grid_check}
+        field.
+  \item[\code{plot_ppstat_map}, \code{plot_ppstat_classes},
+        \code{print_ppstat_summary}, \code{export_ppstat_csv}] Figures,
+        summary and the x/y table.
+  \item[\code{check_alignment_ppstat}] Value-based grid check of a GeoTIFF
+        against the pixel-CSV column (or against \code{CSV_ND}).
+  \item[\code{run_ppstat_job}] Runs the steps for one job; the grid check runs
+        for every GeoTIFF job.
+\end{description}
+The NDVI class edges include 0.60, which equals the default $T_{mesh}$ of
+WF01a v2.3. The ``dense'' and ``very dense'' classes in the NDVI class map are
+therefore exactly the MESH habitat.
+
+%---------------------------------------------------------------------
+\subsection{Cell 5 -- Part B functions}
+\begin{description}
+  \item[\code{find_mesh_inputs}] The MESH GeoTIFF and the roistats of the same
+        prefix.
+  \item[\code{mesh_threshold(roistats, row0)} (new)] Returns
+        \code{(value, column)}:
+        \begin{itemize}
+          \item \code{mesh_ndvi_threshold} (AA) if present (WF01a v2.3+);
+          \item otherwise \code{ndvi_threshold} (D), which was the MESH
+                habitat in WF01a $\le$ v2.2;
+          \item otherwise \code{(None, None)}.
+        \end{itemize}
+  \item[\code{load_roistats(path, prefix\_year)}]
+        \begin{itemize}
+          \item builds the names with \code{roistats_letters} and checks the
+                needed columns (\code{date}, G, H, I, J);
+          \item compares the letters with the header positions. The report of
+                the last letter now uses
+                \code{max(letters, key=letter_index)}, so a v2.3 file gives
+                ``A-AA'';
+          \item prints U and Y, and (new) AA as ``MESH habitat threshold
+                (AA): ndvi $>$ \ldots''. Without AA, it notes that the patches
+                use D and are often saturated;
+          \item returns \code{(roistats, year, letters)}.
+        \end{itemize}
+  \item[\code{load_mesh_bands}] Contiguous or planar layout, band order from
+        \code{GDAL_METADATA}, real \code{GDAL_NODATA} only.
+  \item[\code{build_mesh_context}] Pixels outside the ROI or under cloud are
+        non-finite. The function then computes:
+        \begin{itemize}
+          \item the patch areas with \code{np.unique}, plus the median ratio
+                of pixel-count area to band-2 area;
+          \item the top-$k$ ranking and the class image;
+          \item the MESH check against \code{area_total_m2}.
+        \end{itemize}
+        New: it stores \code{mesh_thr} and \code{mesh_thr_col} from
+        \code{mesh_threshold()}. With a WF01a v2.3 raster, the raster MESH and
+        the roistats MESH should agree, and the median area ratio should be
+        about 1.
+  \item[\code{check_alignment_mesh(prefix, m)}] Compares, with
+        \code{grid_value_check}:
+        \begin{itemize}
+          \item NDVI $>$ \code{m.mesh_thr} from the pixel CSV (empty where NDVI
+                is missing);
+          \item \code{patch_id} $>0$ (empty where no-data).
+        \end{itemize}
+        The report label names the column used, for example ``MESH:
+        patch_id $>$ 0 vs ndvi $>$ 0.6 (mesh_ndvi_threshold)''. The check is
+        skipped if there is no threshold.
+  \item[\code{plot_mesh_map}] Left: the patch-area map on a log scale, with
+        rings, a scale bar and the legend ``Not in a patch'' / ``Outside ROI /
+        cloud''. Right: the top-$k$ bars plus ``other''. The text box starts
+        with ``Habitat: NDVI $>T_{mesh}$'' (new). Without patches the panel
+        says ``no pixel above the MESH NDVI threshold''.
+  \item[\code{plot_mesh_patches}] The patch map: top-$k$ coloured with
+        \code{tab20}, the remaining patches grey.
+  \item[\code{print_mesh_summary}] Valid pixels, pixels in a patch, and the
+        top-$k$ list. New: the \textbf{saturation warning}. With
+        $s_1=\max_i a_i/A_{tot}$ (band-2 areas, $A_{tot}$ =
+        \code{area_total_m2}), the warning is printed if
+        $s_1>$ \code{MESH_SATURATION_WARN}:
+        \[
+        \mathrm{MESH}_{rel}=\sum_i\Bigl(\frac{a_i}{A_{tot}}\Bigr)^2\ \ge\ s_1^2 .
+        \]
+        In that case $\mathrm{MESH}_{rel}\approx s_1^2$ only reflects the
+        habitat share. The warning suggests raising
+        \code{MESH_NDVI_THRESHOLD} in WF01a or using 4-neighbour patches.
+  \item[\code{export_mesh_csv}] x, y, \code{patch_id}, \code{patch_area_m2}
+        for the valid pixels inside the ROI.
+  \item[\code{run_mesh_part}] Inputs, output folder, roistats, tags, context,
+        grid check, both figures, summary (with the saturation check) and CSV.
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 6 -- Part C functions (VIBE Index)}
+\paragraph{Formula.}
+\[
+\mathrm{VIBE}=m\cdot f^{2}\cdot\Bigl(\frac{1}{A}\Bigr)^{e(A)}\cdot d,
+\qquad f=\frac{\text{growing weeks}}{52},
+\]
+\begin{itemize}
+  \item $m$ = G \code{ratio_gt_<T>_to_total}, with the name built from D;
+  \item $A$ = H \code{ndvi_unbiased};
+  \item $e(A)$ = 2.0 on $[0.2,0.4)$, 2.5 on $[0.4,0.6)$, 3.0 on $[0.6,1.0]$,
+        and NaN otherwise.
+\end{itemize}
+$m$ and $A$ still use $T=0.25$ (D). Only MESH (J) depends on $T_{mesh}$ (AA).
+
+\paragraph{Continuous, monotonic $d$.} MESH (J) and Rao's Q of NDVI (I) are
+rescaled linearly and clipped to $[0,1]$ between the reference limits:
+\[
+\tilde M=\mathrm{clip}\Bigl(\frac{M-M_{lo}}{M_{hi}-M_{lo}}\Bigr),\quad
+\tilde Q=\mathrm{clip}\Bigl(\frac{Q-Q_{lo}}{Q_{hi}-Q_{lo}}\Bigr),
+\]
+\[
+d=0.6(1-\tilde M)(1-\tilde Q)+0.7(1-\tilde M)\tilde Q+0.8\tilde M(1-\tilde Q)+1.3\tilde M\tilde Q ,
+\]
+\[
+\frac{\partial d}{\partial\tilde Q}=0.1+0.4\,\tilde M>0,\qquad
+\frac{\partial d}{\partial\tilde M}=0.2+0.4\,\tilde Q>0 .
+\]
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+MESH & Rao's Q & $d$ (v2.3+) & $d$ v2.0 (audit) \\
+\midrule
+Low ($\tilde M=0$) & Low ($\tilde Q=0$) & 0.6 & 0.7 \\
+Low & High ($\tilde Q=1$) & 0.7 & 0.6 \\
+High ($\tilde M=1$) & Low & 0.8 & 0.8 \\
+High & High & 1.3 & 1.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Because MESH is no longer saturated, $\tilde M$ should now spread over the
+unit square instead of sitting near one value for every date.
+
+\begin{description}
+  \item[\code{ask_growing_weeks}, \code{a_exponent}, \code{high_low},
+        \code{rescale}, \code{d_continuous}, \code{_valid}] Unchanged.
+  \item[\code{_norm_setting(v)}] A comparable text form of a setting:
+        \begin{itemize}
+          \item integers as integers (1.0 $\to$ \code{1});
+          \item other numbers via \code{thr_tag} (0.25 $\to$ \code{0p25},
+                0.6 $\to$ \code{0p6});
+          \item text in lower case without punctuation;
+          \item missing values or NaN as \code{na}.
+        \end{itemize}
+  \item[\code{run_settings(row, columns)}] Returns
+        \code{\{column: normalised value\}} for the six
+        \code{D_REF_MATCH_COLUMNS}. A missing column gives \code{na}, so
+        WF01a v2.2 runs (no AA) match only other v2.2 runs.
+  \item[\code{get_d_limits(row0, columns)}] Builds the settings and the tag of
+        this run (six elements since v2.4). It then takes the first available
+        source:
+        \begin{enumerate}
+          \item \code{D_MESH_LIMITS} and \code{D_RAOQ_LIMITS}, if both are set.
+          \item The frozen JSON
+                \code{<D_REF_ROOT>/VIBE_d_reference_limits_<tag>.json}. Its
+                stored settings must equal this run's settings; otherwise the
+                file is not used.
+                \begin{itemize}
+                  \item A file frozen by WF01b v2.3 has a five-element tag in
+                        its name, so it is not found by default.
+                  \item If it is named through \code{D_REF_LIMITS_FILE}, its
+                        five-key settings record differs from the six-key
+                        record of this run, so it is rejected with a warning.
+                \end{itemize}
+          \item The pool of \code{D_REF_GLOB} under \code{D_REF_ROOT}:
+                \begin{itemize}
+                  \item duplicates removed by resolved path and SHA-1 content;
+                  \item only rows with identical settings;
+                  \item a summary line.
+                \end{itemize}
+                With at least \code{D_REF_MIN_N} values, P5/P95 are used. They
+                are frozen to the JSON only if \code{D_REF_FREEZE = True}.
+          \item \code{D_PROVISIONAL_LIMITS} (MESH 0--1, Rao's Q 0--0.2), with a
+                warning.
+        \end{enumerate}
+  \item[\code{VIBE_COMPONENT_SCHEMA}] 23 audit columns A--W (unchanged).
+        \code{d_ref_settings} (W) now carries the six-element tag, so the MESH
+        habitat threshold of the pool is recorded in every components file.
+  \item[\code{run_vibe(m)}] Unchanged:
+        \begin{itemize}
+          \item growing weeks and $f$;
+          \item the $m$ column from \code{m.cols["G"]};
+          \item the $d$ limits;
+          \item for each row: the exponent, the legacy $d$, the continuous $d$
+                and the VIBE value, with NaN and warnings for missing inputs;
+          \item warnings for \code{mesh_total_area} other than \code{valid}
+                and for \code{raoq_input} other than \code{ndvi};
+          \item three CSV files.
+        \end{itemize}
+\end{description}
+
+%---------------------------------------------------------------------
+\subsection{Cell 7 -- RUN 0: prefix and preflight}
+\code{PREFIX = resolve_prefix()} and
+\code{RUN_YEAR = PPSTAT_YEAR or year_from_prefix(PREFIX)}, followed by
+\code{preflight(PREFIX)}.
+
+\subsection{Cell 8 -- RUN A: per-pixel statistics}
+For each job: determine the source, skip optional jobs without input, and run
+\code{run_ppstat_job}. The results are kept in \code{ppstat_results}.
+
+\subsection{Cell 9 -- RUN B: MESH graphics}
+\code{mesh_ctx = run_mesh_part(PREFIX, year_from_prefix(PREFIX))}. This
+includes the MESH grid check against $T_{mesh}$ and the saturation warning.
+
+\subsection{Cell 10 -- RUN C: VIBE Index}
+\code{vibe_result, vibe_dir = run_vibe(mesh_ctx)}. Re-run only this cell
+after changing the growing weeks, the limits or \code{D_REF_FREEZE}.
+
+\subsection{Cell 11 -- DONE}
+A banner, then one line per Part A job (folder, source, grid-check result),
+the MESH folder with its grid check, and the VIBE folder.
+
+%=====================================================================
+\section{Review observations}
+%=====================================================================
+\subsection{Strengths}
+\begin{itemize}
+  \item \textbf{Consistent with WF01a v2.3.} WF01b reads the MESH habitat
+        threshold from the file itself and falls back cleanly for older
+        files. No threshold is hard-coded.
+  \item \textbf{Only comparable runs share $d$ limits.} Runs with a different
+        MESH habitat definition can no longer share $d$ limits. A frozen file
+        from before v2.4 cannot be applied by accident.
+  \item \textbf{Saturation is visible.} A saturated MESH (one patch holding
+        almost $A_{tot}$) is reported directly, with the reason and the
+        remedy.
+  \item \textbf{The MESH grid check tests the right definition.} NDVI
+        $>T_{mesh}$ is compared with \code{patch_id} $>0$, so a WF01a v2.3
+        raster is expected to agree 100 \%.
+  \item \textbf{The interface is unchanged otherwise.} Part A, the VIBE formula
+        and the component letters are the same as in v2.3.
+\end{itemize}
+
+\subsection{Status of the v2.3 review points}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{2.4cm} p{8.4cm}}
+\toprule
+v2.3 point & Status & Comment \\
+\midrule
+\endhead
+1. New reference pool after the Rao's Q change & Still applies, extended & The pool now also splits by $T_{mesh}$; see point 1 below. \\
+2. Old frozen file & Resolved (by design) & Old JSON files are neither found by name nor accepted by settings. \\
+3. Shape of the VIBE exponent & Open & $(1/A)^{e(A)}$ still jumps at $A=0.4$ and $0.6$. \\
+4. RAOQ classes & Open & Still quantile classes. \\
+5. Choice of match columns & Partly & \code{mesh_ndvi_threshold} added; \code{cloud_mask} (B) is still not matched. \\
+6. NDVI class edges vs threshold & Open & Now relevant for both $T$ (0.25) and $T_{mesh}$ (0.60); both are class edges by default. \\
+7. Grid check on CSV sources & By design & Shown as ``not run''. \\
+8. Remaining open details & Open & Multi-band \code{data[BAND]}, shared fixed colour limits and tag statistics of untagged old files are unchanged. \code{tab20} repeats only if \code{MESH_TOP_K} $>20$ or \code{None} (the default of 20 uses each colour once). \\
+\bottomrule
+\end{longtable}
+
+\subsection{Points to check or improve}
+\begin{enumerate}
+  \item \textbf{Rebuild the reference pool.} WF01a v2.2 runs have
+        \code{mesh_ndvi_threshold} = \code{na} and never pool with v2.3 runs
+        (\code{0p6}). Until at least \code{D_REF_MIN_N} comparable v2.3 runs
+        exist, Part C uses the provisional limits (MESH 0--1) and prints a
+        warning. Re-run the reference dates and sites with WF01a v2.3, check
+        the MESH distribution, and only then set \code{D_REF_FREEZE = True}.
+  \item \textbf{VIBE values change for the same date.} With $T_{mesh}=0.60$,
+        J and therefore $d$ differ from the v2.2 run. Store or compare VIBE
+        values only within one \code{d_ref_settings} tag.
+  \item \textbf{v2.2 MESH rasters fail the grid check.} For a WF01a v2.2
+        folder, the MESH grid check uses D and reports a WARNING (about 98 \%
+        agreement, best shift $(0,0)$). This is the known v2.2 rasterisation
+        fault (filled holes), not a grid shift. The median area ratio is then
+        also above 1. Re-run WF01a v2.3 for that date.
+  \item \textbf{Record the saturation result.} The saturation warning is only
+        printed. Append, for example, \code{largest_patch_share} and
+        \code{mesh_ndvi_threshold} to the component schema after W. The
+        letters A--W stay valid, and the CSV would then show which VIBE values
+        rest on a saturated MESH.
+  \item \textbf{A stronger raster consistency check.}
+        \code{build_mesh_context} prints only the \emph{median}
+        pixel-count/band-2 area ratio and both patch counts, without a
+        warning. Add a warning when:
+        \begin{itemize}
+          \item the raster patch count differs from roistats R;
+          \item any patch ratio deviates by more than a few \% from 1.
+        \end{itemize}
+        This would catch a nested patch painted with the id of an enclosing
+        ring-shaped patch, which the binary grid check cannot see (see the
+        WF01a v2.3 review).
+  \item \textbf{Empty AA value.} If AA exists but is empty,
+        \code{mesh_threshold()} returns NaN. The comparison NDVI $>$ NaN is
+        then false everywhere and the grid check fails. Add an
+        \code{np.isfinite} test and fall back to D, or skip the check.
+  \item \textbf{Remedy text of the warning.} The saturation warning suggests
+        4-neighbour patches. Note that this changes Z
+        (\code{mesh_connectivity}) and therefore starts yet another reference
+        pool.
+  \item \textbf{Seasonal spread of MESH.} With a fixed $T_{mesh}$, the pooled
+        P5/P95 of MESH will span the seasonal NDVI cycle. Consider separate
+        pools per season, or document that $d$ includes a phenological
+        component.
+  \item \textbf{Still open from v2.3.} The exponent shape, fixed RAOQ classes,
+        \code{cloud_mask} as a match column, the multi-band indexing in
+        Part A, the fixed colour limits shared by all jobs, and the tag
+        statistics of untagged files (see the table above).
+\end{enumerate}
+
+\end{document}
