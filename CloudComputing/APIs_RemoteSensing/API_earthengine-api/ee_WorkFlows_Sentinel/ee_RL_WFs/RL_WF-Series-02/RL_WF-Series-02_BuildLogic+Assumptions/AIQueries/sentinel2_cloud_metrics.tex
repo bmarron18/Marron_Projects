@@ -1,0 +1,82 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+
+\title{Scene Cloud Percentage versus ROI Clear Percentage\\in Sentinel-2 Data}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{What each metric measures}
+
+\texttt{scene\_cloud\_percent} normally comes from the image metadata
+(\texttt{CLOUDY\_PIXEL\_PERCENTAGE} in Google Earth Engine). It is the share of
+pixels flagged as cloud over a whole granule (tile), about
+$109.8 \times 109.8$~km.
+
+\texttt{roi\_clear\_percent} is computed by the processing script over your
+region of interest (ROI) only, using a per-pixel mask such as the Scene
+Classification Layer (SCL) or Cloud Score+:
+\begin{equation}
+\texttt{roi\_clear\_percent} = 100 \times
+\frac{N_{\text{clear pixels in ROI}}}{N_{\text{pixels in ROI}}}
+\end{equation}
+
+The two differ in area, and possibly also in the masking method and in what
+counts as ``not clear'' (for example, cloud shadow). They are therefore
+\textbf{not complements}: in general,
+\[
+\texttt{roi\_clear\_percent} \neq 100 - \texttt{scene\_cloud\_percent}.
+\]
+
+\section{Your example}
+
+\begin{align*}
+\texttt{scene\_cloud\_percent} &= 32.87\% \\
+\texttt{roi\_clear\_percent} &= 99.27\%
+\quad (\text{only } 0.73\% \text{ of the ROI is not clear})
+\end{align*}
+
+A full tile covers about $12\,056~\text{km}^2$, so $32.87\%$ cloud corresponds
+to roughly $3\,963~\text{km}^2$ (assuming the tile is fully covered by data).
+About $8\,000~\text{km}^2$ remains cloud-free. Because clouds are usually
+unevenly distributed, a small ROI can easily lie in a clear part of the tile
+while other parts, such as mountain ridges or a passing cloud bank, are covered.
+
+\section{Reading the two together}
+
+\begin{center}
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+Scene cloud & ROI clear & Use ROI? & Interpretation \\
+\midrule
+Low  & High & Yes & Mostly clear across the tile and at the site \\
+High & High & Yes, check & Cloudy elsewhere, clear at the site \\
+Low  & Low  & No & Mostly clear tile, but cloud over the site \\
+High & Low  & No & Widespread cloud, including the site \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Practical recommendations}
+
+\begin{itemize}
+  \item Select dates mainly by \texttt{roi\_clear\_percent}. A strict filter on
+        scene cloud (e.g.\ below $20\%$) would have rejected your usable date.
+  \item Use scene cloud only as a loose pre-filter, or not at all for a small ROI.
+  \item Inspect the RGB image when scene cloud is high, since masks can miss
+        thin cirrus, haze, cloud edges and shadows.
+  \item Check how the script treats missing data. If pixels without data are
+        excluded from the denominator, a partly covered ROI can still score high.
+\end{itemize}
+
+\section{A note on ``weather''}
+
+Both metrics describe cloud conditions \emph{at the moment of the satellite
+overpass} (late morning local time). They say nothing direct about rainfall,
+temperature, or conditions during the rest of the day.
+
+\end{document}

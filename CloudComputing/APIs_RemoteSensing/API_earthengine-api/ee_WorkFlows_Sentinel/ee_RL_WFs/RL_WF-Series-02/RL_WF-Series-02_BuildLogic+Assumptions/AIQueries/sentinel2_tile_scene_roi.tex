@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+
+\title{Tiles, Scenes and Regions of Interest in Sentinel-2 Data}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{How tile, scene and ROI relate}
+
+\begin{center}
+\begin{tabular}{@{}lp{11cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+Tile & A \emph{fixed} square of ground, $109.8 \times 109.8$~km, in a UTM-based
+grid. It is the same place on every date. \\
+Scene & The image of one tile from one acquisition (in Google Earth Engine, one
+image in the collection). It may only partly fill the tile. \\
+ROI & The area \emph{you} define. It can lie inside one tile or cross several. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In short, the tile says \emph{where}, the scene says \emph{where and when}, and
+the ROI says \emph{which part you care about}. ESA calls the tiled product a
+\emph{granule}; ``scene'' is used more loosely, so check how your script uses it.
+
+\section{Why there can be two tiles on the same date}
+
+\begin{itemize}
+  \item \textbf{Tiles overlap.} Neighbouring tiles share a strip about 10~km
+        wide (more where UTM zones meet). An ROI in that strip appears in both.
+  \item \textbf{The ROI crosses a tile edge.} Each tile then covers part of it,
+        and the two must be mosaicked.
+  \item \textbf{One pass covers many tiles.} The satellite images a swath about
+        290~km wide, which is cut into tiles.
+\end{itemize}
+
+You can also see the \emph{same} tile twice on one date, for example when a pass
+is split into two datastrips or when two processing versions are listed. Check
+the product identifiers. Avoid counting overlapping pixels twice: mosaic the
+images before computing ROI statistics.
+
+Each tile has its own \texttt{CLOUDY\_PIXEL\_PERCENTAGE}, so two tiles on one
+date can report different scene cloud values.
+
+\section{What 14QLG means}
+
+It is a Military Grid Reference System (MGRS) code. In file names and Earth
+Engine it may appear as \texttt{T14QLG} or as the property \texttt{MGRS\_TILE}.
+
+\begin{center}
+\begin{tabular}{@{}lp{11cm}@{}}
+\toprule
+Part & Meaning \\
+\midrule
+14 & UTM zone 14: longitudes $102^\circ$W to $96^\circ$W \\
+Q  & Latitude band Q: $16^\circ$N to $24^\circ$N \\
+LG & The 100~km grid square: column L, row G \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For 14QLG, the 100~km square spans eastings 300--400~km and northings
+2100--2200~km (UTM zone 14N). The Sentinel-2 tile is slightly larger
+(109.8~km), which produces the overlap.
+
+\subsection*{Your site}
+
+The point $19.190335^\circ$N, $100.088829^\circ$W is at about 385.5~km E,
+2122.2~km N, so it lies inside 14QLG. It is about 14~km west of where the
+neighbouring tile 14QMG begins, so a point or an ROI extending less than 14~km
+east of it does not reach that tile. If your two tiles include a different code,
+check the ROI coordinates and size used in that run.
+
+\end{document}

@@ -1,0 +1,7 @@
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        07 Dec 2026
+Revised:        
+
+

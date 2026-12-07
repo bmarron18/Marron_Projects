@@ -1,0 +1,28 @@
+Title:          WF-Series-02 General Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        07 Dec 2026
+Revised:        
+
+
+
+=============================================================================
+WORKFLOW LOGIC + ASSUMPTIONS
+==============================================================================
+See 'Logic+Assumptions_WF-Series-01.tex'
+
+
+Cloudy vs clear
+---------------
+In short, `scene_cloud_percent` describes cloud over the whole Sentinel-2 tile (about 110 × 110 km), while `roi_clear_percent` describes only your region of interest. Your date had cloud in about a third of the tile, but almost none of it over your site.
+
+The full explanation is in `sentinel2_cloud_metrics.tex`. It assumes the usual definitions (tile metadata for the first metric, a per-pixel mask over the ROI for the second), so check these against your script. I haven't test-compiled the file.
+
+
+Tiles/Scenes/ROis
+--------------------
+A **tile** is a fixed square of ground, a **scene** is the image of a tile from one acquisition, and your **ROI** is the area you choose within one or more tiles. You can get two tiles on one date because neighbouring tiles overlap and a single satellite pass covers many of them.
+
+**14QLG** is a grid code: UTM zone 14, latitude band Q, 100 km square LG. Your UMA site falls inside it.
+
+The details are in `sentinel2_tile_scene_roi.tex`, which test-compiled without errors.

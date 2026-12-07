@@ -1,0 +1,461 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Author: bmarron
+% Created: 26 Nov 2026
+% Modified:
+%
+% 12-point; 1in margins
+% One inch vertical space is 72.27pt
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+
+\documentclass[12pt, letterpaper]{article}
+
+\usepackage[left=1in,right=1in,top=1in,bottom=1in]{geometry}       % Document margins
+
+\usepackage{afterpage}
+%\usepackage{datetime2}               % specialty date formats
+\usepackage{lipsum}
+
+%BIBLIOGRAPHY (new way; biber+biblatex)
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}              % Use 8-bit encoding that has 256 glyphs
+\usepackage[english]{babel}
+\usepackage[style=apa,			          % <== APA style for documents
+            sorting=nyt,
+            backref=true,           
+            doi=false,
+            isbn=false,
+            url=false,
+            backend=biber]{biblatex}
+\addbibresource{~/Desktop/GenRepo_01/BibLatex/MyCurrent_Library/My_Library_20201129.bib} 
+\DeclareLanguageMapping{english}{american-apa}
+
+
+\usepackage{lineno}
+\usepackage{csquotes}
+\usepackage{longtable}
+\usepackage{enumerate}
+
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{pdfpages}
+\usepackage{verbatim}
+
+\usepackage{outlines}
+\usepackage{tabularx}
+
+
+\usepackage{threeparttable}
+\usepackage{pgfgantt}                 % simple gantt charts
+\usepackage{bigfoot}
+\usepackage{multirow}
+\usepackage{microtype}                % Slightly tweak font spacing for aesthetics
+\usepackage{booktabs}                 % Horizontal rules in tables
+\usepackage{float}                    % specific locations with the [H] (e.g. \begin{table}[H])
+\usepackage{paralist}                 % bullet points with less space between them
+\usepackage[hang, 
+            small,
+            labelfont=bf,
+            up,
+            textfont=it,up]{caption}    % Custom captions under/above floats in tables or figures
+
+\usepackage[sc]{mathpazo}             % Use the Palatino font and the Pazo fonts for math
+\linespread{1.05}                     % global setting - Palatino needs more space
+\usepackage{setspace}
+%\doublespacing                       % global setting
+
+\usepackage{abstract}                                               % Allows abstract customization
+\renewcommand{\abstractnamefont}{\normalfont\bfseries}              % Set the "Abstract" text to bold
+\renewcommand{\abstracttextfont}{\normalfont\small\itshape}         % Set the abstract itself to small italic text
+
+\usepackage{titlesec}                                               % Allows customization of titles
+\renewcommand\thesection{\Roman{section}}                           % Roman numerals for the sections
+\renewcommand\thesubsection{\arabic{subsection}}                    % Arabic numerals for subsections
+\titleformat{\section}[block]{\large\scshape\centering}{\thesection.}{1em}{}        % Change the look of the section titles
+\titleformat{\subsection}[block]{\large\underline}{\thesubsection}{1em}{}                    % Change the look of the subsection titles
+\titlespacing*{\subsubsection}{0pt}{0.75\baselineskip}{0.25\baselineskip}            % Change spacing after section
+
+
+\usepackage{fancyhdr}                                              % Headers and footers
+\pagestyle{fancy}                                                 % All pages have headers and footers
+%\pagestyle{plain}                                                  % globally set to "plain"
+%\fancyhead{} % Blank out the default header
+%\fancyfoot{} % Blank out the default footer
+\fancyhead[L]{Applied Remote Sensing for Agroecology}                                                                                    
+\fancyhead[R]{\includegraphics[scale= 0.2]{graphics/UMA_Logo.png}}
+%\fancyhead[C]{}                                                   % Custom header text
+\fancyfoot[C]{\thepage}    
+%\fancyfoot[RO,LE]{\thepage}                                        % Custom footer text
+
+
+
+\usepackage{everypage}                             % Required for watermarks
+\usepackage{draftwatermark}                        % Watermarks or not
+\SetWatermarkLightness{0.95}
+\SetWatermarkScale{0.75}                            % Set to 1.0 for default
+%\SetWatermarkText{FINAL DRAFT}                      % comment out for default (DRAFT)   
+
+%\usepackage{multicol}                                      % Used for the two-column layout of the document
+
+
+\usepackage{hyperref}                                      % Interferes with cite.sty 
+\usepackage{listings}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!60!black},
+  commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{red!50!black},
+  frame=single,
+  rulecolor=\color{black!30},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  literate={−}{{-}}1
+}
+
+
+%-------------------------------------------------------------
+% NEW COMMANDS
+%---------------------------------------------------------------------
+%This command creates a box marked ``To Do'' around text.
+%To use: 
+% type \todo{  insert text here  }.
+\newcommand{\todo}[1]{\vspace{5 mm}\par \noindent
+\marginpar{\textsc{To Do}}
+\framebox{\begin{minipage}[c]{0.95 \textwidth}
+\tt\begin{center} #1 \end{center}\end{minipage}}\vspace{5 mm}\par}
+
+% This command makes a sun symbol
+% To use:
+% Type \sun
+\newcommand{\sun}{\ensuremath{\odot}}                                   
+\newcommand\ddfrac[2]{\frac{\displaystyle #1}{\displaystyle #2}}
+
+% This command creates a custom indent
+% To use:
+%\begin{myindentpar}{2em}
+% blah blah blah
+%\end {myindentpar}
+\newenvironment{myindentpar}[1]%
+   {\begin{list}{}%
+       {\setlength{\leftmargin}{#1}}%
+           \item[]%
+   }
+     {\end{list}}
+     
+     
+\newcommand{\ecdf}{\hat{F}}
+\DeclareMathOperator*{\supp}{sup}
+
+%----------------------------------------------------------------------------------------
+%	TITLE SECTION
+%----------------------------------------------------------------------------------------
+
+\title{\vspace{-5mm}\fontsize{14pt}{12pt}
+                  \selectfont \textbf{Using the VIBE Index: Evaluation of \\ agroecosystem landscapes through time}\\  % Article title
+                   \vspace{2mm}
+                   Bruce D. Marron \\
+                   \vspace{2mm}
+                   
+                   \textit{Logic and Assumptions for Workflow Series 02}
+      } 
+
+\author{
+%    \textit{(Course Outline P01)} \\                     % Name in “small caps”
+%     \normalsize FOR 803-001 \\
+%     \vspace{-9mm}
+%      \normalsize North Carolina State University      % Institution or Class ID
+     \vspace{-20mm}
+}
+\date{}
+
+
+
+%---------------------------------------------------------------------------------------
+% HELPFUL
+%----------------------------------------------------------------------------------------
+
+%\enquote*{text}                                 % single quotes
+%\shortcites{citation}
+%\cite{citation}                                % gives Authors et al.
+
+%\includegraphics[width=6.0in, height=5in, page=2]{graphics/Problems1.pdf}              % pdf
+%\includegraphics[width=0.35\textwidth, height=0.6\textheight]{graphics/fig1}           % pdf
+%\thispagestyle{plain}                          % headers/footers included page or not (default =TRUE except for 1st)
+
+
+
+%-------- TEMPLATE -----------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%
+%\section{}
+%%%%%%%%%%%%%%%%%%%%%%%%%
+%-------------------------------------------
+%\large
+%\begin{flushleft}
+%\textit{}
+%\end{flushleft}
+%\normalsize
+%--------------------------------------------
+
+%\begin{outline}[enumerate]
+%\1 \textbf{}
+
+%\end{outline}
+
+
+
+
+%========================
+% DOCUMENT
+%=========================
+\begin{document}
+
+
+\begin{singlespacing}
+\maketitle                                      % insert title or not
+\end{singlespacing}
+\thispagestyle{fancy}                            % headers/footers included or not (default=FALSE for first pg)
+%\linenumbers                                    % line numbers for document or not
+
+%---------- DOC TEXT -----------------------
+
+
+\section{Major Goal for Workflow Series 02 of the VIBE Index}
+Create a workflow that EXTRACTS Sentinel-2 earth-observation data for "gold-standard" agroecosystem landscapes (ie, areas that, over time, have documented high crop yields, a sustained level of ecosystem services, a high level of resilience, and a high level of agricultural sustainability), and uses standard, easily-computed and easily-explained metrics to BUILD a simple and useful index (VIBE) that can be used to compare the productivity, resilience, and ecosystem service delivery of other agroecosystem landscapes. An index is a dimensionless, composite score that combines or normalizes multiple measurements to represent an abstract condition.
+
+\subsection{Fundamental Premise}
+
+The VIBE Index can evaluate the productivity, sustainability, resilience, and ecosystem service delivery of agroecosystem landscapes because the VIBE Index, which is derived from EO satellite data, is a proxy for the total aggragate biological effects of the total life force in a region of interest for a defined area of the Earth's surface.
+
+
+\subsection{Definitions and Knowns}
+\begin{outline}[enumerate]
+\1 Definition: The term "total life force" is a descriptor for the total abiotic and biotic transformational effects generated by all of the interactions of all of the living organisms in the defined area. The total transformational effects are the net result of myriad interactions between living organisms (as complex adaptive systems) and their biotic and abiotic environments  at different spatial and temporal scales.
+\1 Definition: Ecosystem services (ES) are here taken as measurable, concrete benefits that agroecosystems provide to people. ES are typically categorised into provisioning, regulating, supporting, and cultural services. 
+\1 Known: Squanto was correct.
+\end{outline}
+
+
+\subsection{Assumptions}
+\begin{outline}[enumerate]
+\1 Assumption: The total life force of a defined area of the Earth's surface is directly proportional to the quanity and quality of ecosystem services available in that area over time. 
+\1 Assumption: Detailed modeling of the total aggragate effects of the total life force of a defined area of the Earth's surface would be very, very complicated and ultimately, incomplete because of the numerous nonlinear dynamics involving a myriad of living agents over multiple spatial scales and time horizons. Such modeling is considered to be a "wicked problem".
+\1 Assumption: The VIBE Index is built to evaluate ES on agroecosystem landscapes using EO satellite data under the fundamental assumption that the Spectral Variability Hypothesis (SVH) is valid. The SVH states that there is a direct relationship between species diversity and spectral heterogeneity information derived from EO imagery.
+\1 Assumption: The temporal output of the NDVI for an area defined as an agroecosystem landscape will generate a sinusoidal wave of total life force energy with mass, frequency, and amplitude that are a direct result of
+\2 the non-anthropic planetary conditions of solar incidence, water availability, and temperature regime in the region of interest
+\2 the extent of landscape fragmentation
+\2 the extent of landscape disturbance 
+\2 the landscape management regime
+\end{outline}
+
+
+\section{Workflow Pieces}
+\begin{outline}[enumerate]
+\1 Defining "gold-standard" agroecosystem landscapes
+\2 Amish Farms, Germany, China
+
+\1 Obtaining Sentinel2 raw and processed data
+\2 Google Earth Engine
+
+\1 Definition of the VIBE Index
+\2 
+\3 Known: 
+\3 Known: The
+
+
+\end{outline}
+
+
+
+
+
+\pagebreak
+
+%=====================================================
+%	NOTES
+%======================================================
+\thispagestyle{plain} 
+
+%####################################
+\section{NOTES}
+%####################################
+
+%---------------------------------------
+\bigskip
+\LARGE
+\begin{flushleft}
+\textbf{\textit{Scene Cloud Percentage versus ROI Clear Percentage in Sentinel-2 Data}}
+\end{flushleft}
+\normalsize
+%---------------------------------------
+
+\section{What each metric measures}
+
+\texttt{scene\_cloud\_percent} normally comes from the image metadata
+(\texttt{CLOUDY\_PIXEL\_PERCENTAGE} in Google Earth Engine). It is the share of
+pixels flagged as cloud over a whole granule (tile), about
+$109.8 \times 109.8$~km.
+
+\texttt{roi\_clear\_percent} is computed by the processing script over your
+region of interest (ROI) only, using a per-pixel mask such as the Scene
+Classification Layer (SCL) or Cloud Score+:
+\begin{equation}
+\texttt{roi\_clear\_percent} = 100 \times
+\frac{N_{\text{clear pixels in ROI}}}{N_{\text{pixels in ROI}}}
+\end{equation}
+
+The two differ in area, and possibly also in the masking method and in what
+counts as ``not clear'' (for example, cloud shadow). They are therefore
+\textbf{not complements}: in general,
+\[
+\texttt{roi\_clear\_percent} \neq 100 - \texttt{scene\_cloud\_percent}.
+\]
+
+\section{Your example}
+
+\begin{align*}
+\texttt{scene\_cloud\_percent} &= 32.87\% \\
+\texttt{roi\_clear\_percent} &= 99.27\%
+\quad (\text{only } 0.73\% \text{ of the ROI is not clear})
+\end{align*}
+
+A full tile covers about $12\,056~\text{km}^2$, so $32.87\%$ cloud corresponds
+to roughly $3\,963~\text{km}^2$ (assuming the tile is fully covered by data).
+About $8\,000~\text{km}^2$ remains cloud-free. Because clouds are usually
+unevenly distributed, a small ROI can easily lie in a clear part of the tile
+while other parts, such as mountain ridges or a passing cloud bank, are covered.
+
+\section{Reading the two together}
+
+\begin{center}
+\begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{6.5cm}@{}}
+\toprule
+Scene cloud & ROI clear & Use ROI? & Interpretation \\
+\midrule
+Low  & High & Yes & Mostly clear across the tile and at the site \\
+High & High & Yes, check & Cloudy elsewhere, clear at the site \\
+Low  & Low  & No & Mostly clear tile, but cloud over the site \\
+High & Low  & No & Widespread cloud, including the site \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Practical recommendations}
+
+\begin{itemize}
+  \item Select dates mainly by \texttt{roi\_clear\_percent}. A strict filter on
+        scene cloud (e.g.\ below $20\%$) would have rejected your usable date.
+  \item Use scene cloud only as a loose pre-filter, or not at all for a small ROI.
+  \item Inspect the RGB image when scene cloud is high, since masks can miss
+        thin cirrus, haze, cloud edges and shadows.
+  \item Check how the script treats missing data. If pixels without data are
+        excluded from the denominator, a partly covered ROI can still score high.
+\end{itemize}
+
+\section{A note on ``weather''}
+
+Both metrics describe cloud conditions \emph{at the moment of the satellite
+overpass} (late morning local time). They say nothing direct about rainfall,
+temperature, or conditions during the rest of the day.
+
+
+%---------------------------------------
+\bigskip
+\LARGE
+\begin{flushleft}
+\textbf{\textit{Tiles, Scenes and Regions of Interest in Sentinel-2 Data}}
+\end{flushleft}
+\normalsize
+%---------------------------------------
+
+
+\section{How tile, scene and ROI relate}
+
+\begin{center}
+\begin{tabular}{@{}lp{11cm}@{}}
+\toprule
+Term & Meaning \\
+\midrule
+Tile & A \emph{fixed} square of ground, $109.8 \times 109.8$~km, in a UTM-based
+grid. It is the same place on every date. \\
+Scene & The image of one tile from one acquisition (in Google Earth Engine, one
+image in the collection). It may only partly fill the tile. \\
+ROI & The area \emph{you} define. It can lie inside one tile or cross several. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In short, the tile says \emph{where}, the scene says \emph{where and when}, and
+the ROI says \emph{which part you care about}. ESA calls the tiled product a
+\emph{granule}; ``scene'' is used more loosely, so check how your script uses it.
+
+\section{Why there can be two tiles on the same date}
+
+\begin{itemize}
+  \item \textbf{Tiles overlap.} Neighbouring tiles share a strip about 10~km
+        wide (more where UTM zones meet). An ROI in that strip appears in both.
+  \item \textbf{The ROI crosses a tile edge.} Each tile then covers part of it,
+        and the two must be mosaicked.
+  \item \textbf{One pass covers many tiles.} The satellite images a swath about
+        290~km wide, which is cut into tiles.
+\end{itemize}
+
+You can also see the \emph{same} tile twice on one date, for example when a pass
+is split into two datastrips or when two processing versions are listed. Check
+the product identifiers. Avoid counting overlapping pixels twice: mosaic the
+images before computing ROI statistics.
+
+Each tile has its own \texttt{CLOUDY\_PIXEL\_PERCENTAGE}, so two tiles on one
+date can report different scene cloud values.
+
+\section{What 14QLG means}
+
+It is a Military Grid Reference System (MGRS) code. In file names and Earth
+Engine it may appear as \texttt{T14QLG} or as the property \texttt{MGRS\_TILE}.
+
+\begin{center}
+\begin{tabular}{@{}lp{11cm}@{}}
+\toprule
+Part & Meaning \\
+\midrule
+14 & UTM zone 14: longitudes $102^\circ$W to $96^\circ$W \\
+Q  & Latitude band Q: $16^\circ$N to $24^\circ$N \\
+LG & The 100~km grid square: column L, row G \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For 14QLG, the 100~km square spans eastings 300--400~km and northings
+2100--2200~km (UTM zone 14N). The Sentinel-2 tile is slightly larger
+(109.8~km), which produces the overlap.
+
+\subsection*{Your site}
+
+The point $19.190335^\circ$N, $100.088829^\circ$W is at about 385.5~km E,
+2122.2~km N, so it lies inside 14QLG. It is about 14~km west of where the
+neighbouring tile 14QMG begins, so a point or an ROI extending less than 14~km
+east of it does not reach that tile. If your two tiles include a different code,
+check the ROI coordinates and size used in that run.
+
+
+
+%----------------------------------------------------------------------------------------
+%	REFERENCE LIST
+%----------------------------------------------------------------------------------------
+\clearpage
+\thispagestyle{plain} 
+%\renewcommand{\thepage}{}
+\printbibliography
+
+
+\end{document}

@@ -1,0 +1,6 @@
+Title:          IPython Output
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        08 Dec 2026
+
+
