@@ -7,9 +7,152 @@ Revised:
 
 
 =============================================================================
-WORKFLOW LOGIC + ASSUMPTIONS
+Design of New Script:
+RL_WF02a_v1.0.py  <== short name
+RL_WF02a_PULL-sentinel2_SELECT-sits_CALC-ndvi+ndbi+VIBEdex_BUILD-csv_v1.0.py
 ==============================================================================
-See 'Logic+Assumptions_WF-Series-01.tex'
+See 'Logic+Assumptions_WF-Series-01.tex' for details
+
+SITS
+    Satellite Image Time Series
+
+Tiles/Scenes/ROis
+--------------------
+**tile** is a fixed square of ground, 
+
+**scene** is the image of a tile from one acquisition date, 
+
+**ROI** is the area you choose within one or more tiles.
+
+**14QLG** is a grid code: UTM zone 14, latitude band Q, 100 km square LG.
+
+You can get two tiles on one date because neighbouring tiles overlap and a single satellite pass covers many of them. 
+
+
+
+
+
+
+################
+General Instructions
+#####################
+The two attached reference scripts; namely, "RL_WF01a_v2.3.py" and "RL_WF01b_v2.4.py" will serve as templates to create the new script, "RL_WF02a_v1.0.py". More specifically,
+(a)
+(b)
+(c)
+
+#######################
+Detailed Tasks and
+Instructions for
+RL_WF02a_v1.0.py
+##################
+
+The new script "RL_WF02a_v1.0.py" must perform the following tasks:
+
+1. SEARCH AND OPEN CSV	
+	Search COPERNICUS/S2_SR_HARMONIZED for every acquisition date (scene) that covers the ROI between START_DATE and END_DATE. Create a lookup table (an array) that, for each date, shows: number of tiles, scene cloud %, % of the ROI covered, and % of the ROI that is clear (active cloud mask). Use the array for various tasks below. This table ultimately will be exported as a .csv file labeled, "sits-all_<latlong prefix>_<year>.csv" (see below)
+
+2. PAUSE-1  
+	The script stops, and
+    (a) the console displays the list of all acquisition dates and associated data from the array in 1.
+
+    (b) asks user to choose a selection threshold from 0-1. The threshold relates to the value of "roi_clear_percent" in the displayed data 
+
+    (c) given the threshold in (b), all acquisition dates and associated data from the array in 1 are again displayed in the console but those dates that equal or exceed the threshold are now flagged with an asterisk
+
+    (d) asks the user to review and approve the selected dates in (c), OR make adjustments to the selected dates by adding/removing acquisition dates. This cycle continues until there no more adjustments
+
+    (e) after final approval in (d) the console displays only those acquisition dates and associated data that have been flagged with an asterisk
+
+    (f) asks user for the number of growing weeks per year
+
+3. OPEN CSV
+    Once the acquistion dates have been confirmed in 2e., the selected acquistion dates should be transfered to a new .csv file labeled, "sits-selected_<latlong prefix>_<year>.csv". More data will be added to this .csv as the script progresses (see below)
+
+4. BUILD DATA ARRAYS AND PERFORN CALCULATIONS PER CONFIRMED ACQUISITION DATE
+    For each of the acquistion dates that have been confirmed in 2e., Sentinel 2 EO band data will be pulled and a series of calculations will be performed. Only a few of the final calculation results will be saved to the .csv opened in 3. (see below), but a series of .csv will be generated to hold various calculation outputs and checks, exactly as in the two attached reference scripts(see below). The new script should leverage GEE compute to the greatest extent possible for the creation of data arrays and subsequent calculations. Every calculation should be identical to the same calculation made in the two attached reference scripts. More specifically, the new script must do the following for each acquisition date listed in "sits-selected_<latlong prefix>_<year>.csv":
+
+    (a) pull data for bands B2, B3, B4, B8, B8A, B11 (all tiles of that date mosaicked, cloud mask, reflectance 0-1). Cloud mask: CLOUD_MASK_METHOD = "csplus" (Cloud Score+, cs_cdf)
+
+    (b) calculate per-pixel statistics (ppstats)
+        * ndvi = (B8 - B4) / (B8 + B4)
+        * ndbi = (B11 - B8A) / (B11 + B8A) (Normalized Difference Built-up Index)
+        * raoq = Rao's Q of NDVI: mean pairwise distance |ndvi_i - ndvi_j| over all pixel pairs of a (2r+1) x (2r+1) moving window (3x3 by default). Raw NDVI, NO rescaling, so the values are comparable across dates, sites and other studies.
+
+    (c) calculate Region-of-Interest statistics (roistats)
+        * Rao's Q for the ROI   = mean of the raoq ppstat
+        * RAW effective mesh size  = sum(a_i^2) / A_total   (m2, ha)
+        * RELATIVE effective mesh size  = MESH_raw / A_total     (0-1)
+          patches a_i = connected pixels with ndvi > MESH_NDVI_THRESHOLD
+          (v2.3: own MESH habitat threshold, default 0.60)
+
+        * Unbiased (true) ROI NDVI     = (mean NIR - mean Red) /
+                                        (mean NIR + mean Red) using ONLY pixels with
+                                        ndvi > NDVI_THRESHOLD
+
+        * Unbiased (true) ROI NDBI     = (mean B11 - mean B8A) /
+                                        (mean B11 + mean B8A) using ONLY pixels with
+                                        ndbi > NDBI_THRESHOLD 
+
+    (d) calculate VIBE Index
+        * Cell 6 – Part C functions of reference script "RL_WF01b_v2.4.py"
+
+
+
+5. EXPORTS INTO ONE FOLDER, "sits_<latlong prefix>_<year>" (on the Desktop)
+    (a) "sits-all_<latlong prefix>_<year>.csv"
+        *
+        *
+    (b) "sits-selected_<latlong prefix>_<year>.csv"
+        *
+        *
+
+    (c) into a unique, separate folder per acquisition date within "sits_<latlong prefix>_<year>" folder
+        * pixels_<acquistion date>_<latlong prefix>.csv                  
+            -- x, y (UTM metres, PIXEL CENTRES),
+            -- B2, B3, B4, B8, B8A, B11, ndvi, raoq, ndbi
+            -- letters: A x, B y, C-H B2..B11, I ndvi, J raoq, K ndbi
+        * "column-key_<acquistion date>_<latlong prefix>.csv"
+        * "grid-check_<acquistion date>_<latlong prefix>.csv"
+        * "roistats_<acquistion date>_<latlong prefix>.csv"
+        * "VIBEdex_components_<acquistion date>_<latlong prefix>.csv"
+        * "VIBEdex_column-key_<acquistion date>_<latlong prefix>.csv"
+
+"
+
+
+
+(all into ONE folder on the Desktop)
+        <prefix>_ndvi_classes+histogram.png  binned NDVI map + histogram
+        <prefix>_RGB.png                     true colour image of the ROI
+        <prefix>_pixels.csv                  x, y (UTM metres, PIXEL CENTRES),
+                                             B2..B8A, B11, ndvi, raoq, ndbi
+                                             letters: A x, B y, C-K B2..B11,
+                                             L ndvi, M raoq, N ndbi
+        <prefix>_roistats.csv                one row, columns A..AA (see ROISTATS_SCHEMA)
+        <prefix>_csv_column_key.csv          file, letter, column, description
+        <prefix>_grid_check.csv              value-based alignment of every .tif
+                                             with the pixel CSV (RUN_GRID_CHECK)
+        <prefix>_map.html                    interactive map
+        <prefix>_ndvi.tif, <prefix>_raoq.tif, <prefix>_ndbi.tif
+                                             (optional, EXPORT_GEOTIFFS), noData = -9999
+        <prefix>_mesh_patches.tif            (optional, EXPORT_MESH_TIF) 2 bands:
+                                             1 = patch_id (1 = largest patch, 0 = no patch)
+                                             2 = patch_area_m2
+                                             0     = valid pixel inside the ROI, not in a patch
+                                                     (ndvi <= MESH_NDVI_THRESHOLD)
+                                             -9999 = outside the ROI OR masked
+                                                     (cloud / no data)  (GDAL_NODATA)
+        dates_available_<start>_<end>.csv    the search table
+
+     Folder:  <DESKTOP_DIR>/SENTINEL2_<LON,LAT>_<DATE>
+     Prefix:  <EXPORT_PREFIX_BASE>_<YYYYMMDD>   e.g. UMA_S2_20220104
+
+
+
+
+
+
 
 
 Cloudy vs clear
@@ -19,10 +162,5 @@ In short, `scene_cloud_percent` describes cloud over the whole Sentinel-2 tile (
 The full explanation is in `sentinel2_cloud_metrics.tex`. It assumes the usual definitions (tile metadata for the first metric, a per-pixel mask over the ROI for the second), so check these against your script. I haven't test-compiled the file.
 
 
-Tiles/Scenes/ROis
---------------------
-A **tile** is a fixed square of ground, a **scene** is the image of a tile from one acquisition, and your **ROI** is the area you choose within one or more tiles. You can get two tiles on one date because neighbouring tiles overlap and a single satellite pass covers many of them.
 
-**14QLG** is a grid code: UTM zone 14, latitude band Q, 100 km square LG. Your UMA site falls inside it.
 
-The details are in `sentinel2_tile_scene_roi.tex`, which test-compiled without errors.
