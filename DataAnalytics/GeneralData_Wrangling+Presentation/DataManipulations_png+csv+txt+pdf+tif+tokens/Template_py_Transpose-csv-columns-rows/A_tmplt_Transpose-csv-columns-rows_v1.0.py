@@ -30,7 +30,7 @@ import csv
 from pathlib import Path
 
 desktop = Path("/home/bruce-vdb/Desktop")
-input_csv = desktop / "UMA_S2_20220106_VIBE-Index_components.csv"   # change if the .csv is elswhere
+input_csv = desktop / "UMA_S2_20220106_roistats.csv"   # change if the .csv is elswhere
 out = desktop / "transpose.csv"
 
 

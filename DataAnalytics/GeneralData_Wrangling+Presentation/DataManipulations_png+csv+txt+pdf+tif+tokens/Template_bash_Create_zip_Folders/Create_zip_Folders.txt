@@ -5,6 +5,24 @@ create a universally
 compatible ZIP file
 #####################
 
+-------------
+QUICK START
+---------------
+	# install zip package
+$ sudo aptitude install zip
+
+
+
+	a. cd to directory with the files to be zipped
+
+	b. zip in place
+$ zip -9r ./files.zip ./
+
+	c. zip and send .zip file to Desktop
+$ zip -9r ~/Desktop/files.zip ./
+
+	c. re-name file.zip, as needed
+
 me:
 will the following code create zip files that can be universally opened?
 
@@ -40,20 +58,4 @@ $ zip -9 -y -r -q file.zip folder/
 folder Refers to the folder to be zipped
 
 
--------------
-QUICK START
----------------
-	# install zip package
-$ sudo aptitude install zip
 
-
-
-	a. cd to directory with the files to be zipped
-
-	b. zip in place
-$ zip -9r ./files.zip ./
-
-	c. zip and send .zip file to Desktop
-$ zip -9r ~/Desktop/files.zip ./
-
-	c. re-name file.zip, as needed

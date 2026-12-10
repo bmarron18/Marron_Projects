@@ -33,44 +33,65 @@ You can get two tiles on one date because neighbouring tiles overlap and a singl
 
 
 
-################
+#####################
 General Instructions
 #####################
-The two attached reference scripts; namely, "RL_WF01a_v2.3.py" and "RL_WF01b_v2.4.py" will serve as templates to create the new script, "RL_WF02a_v1.0.py". More specifically,
-(a)
-(b)
-(c)
+You are building a new Python script for the GEE API. The new script will be labeled,"RL_WF02a_v1.0.py". The two attached reference scripts; namely, "RL_WF01a_v2.3.py" and "RL_WF01b_v2.4.py" will serve as templates to help build the new script. Also attached for reference are "RL_WF01a_v2.3_code_explanation.pdf" and "RL_WF01b_v2.4_code_explanation.pdf".
+
+
+Like the templates, the new script should be broken into sections demarcated by Spyder's cells. Note that from "RL_WF01a_v2.3.py" you should 
+    (a) use the docstring as a formatting guide to outline the actions performed by the new script
+    (b) use the "Quick Start" section in the docstring of the new script
+    (c) use the structure and functions in Cell 1 (Imports + CONFIGURATION), Cell 2 (Credentials & initialise), and  Cell 3 (Region of interest and export grid) verbatim, if possible, as the first three cells in the new script
+
+The new script "RL_WF02a_v1.0.py" will often perform tasks that are identical to the template scripts, "RL_WF01a_v2.3.py" and "RL_WF01b_v2.4.py". Whenever possible import the Python code / Spyder cell into the new script exactly as in the template script. Other relevant pieces that are to be taken from the template scripts are highlighted in the sections below.
+
 
 #######################
 Detailed Tasks and
 Instructions for
 RL_WF02a_v1.0.py
-##################
+########################
 
-The new script "RL_WF02a_v1.0.py" must perform the following tasks:
+The new script "RL_WF02a_v1.0.py" must perform the following sequential tasks:
 
 1. SEARCH AND OPEN CSV	
-	Search COPERNICUS/S2_SR_HARMONIZED for every acquisition date (scene) that covers the ROI between START_DATE and END_DATE. Create a lookup table (an array) that, for each date, shows: number of tiles, scene cloud %, % of the ROI covered, and % of the ROI that is clear (active cloud mask). Use the array for various tasks below. This table ultimately will be exported as a .csv file labeled, "sits-all_<latlong prefix>_<year>.csv" (see below)
+	Search COPERNICUS/S2_SR_HARMONIZED for every acquisition date (scene) that covers the ROI between START_DATE and END_DATE. Create a lookup table as a cloud-side array that, for each date, shows: number of tiles, scene cloud %, % of the ROI covered, and % of the ROI that is clear (active cloud mask). This array will be used for various tasks below. This array will be exported as a .csv file labeled, "sits-all_<latlong prefix>_<year>.csv" Note that "sits" stands for Satellite Image Time Series. The detailed contents of "sits-all_<latlong prefix>_<year>.csv" are exactly equivalent to "dates_available_2022-01-01_2023-01-01.csv" as exported from "RL_WF01a_v2.3.py"; namely,
+        * row 
+        * date
+        * n_tiles 
+        * tiles
+        * scene_cloud_pct
+        * roi_cover_pct
+        * roi_clear_pct
+
 
 2. PAUSE-1  
-	The script stops, and
-    (a) the console displays the list of all acquisition dates and associated data from the array in 1.
+	The script stops, and the IPython console:
 
-    (b) asks user to choose a selection threshold from 0-1. The threshold relates to the value of "roi_clear_percent" in the displayed data 
+    (a) displays the list of all acquisition dates and associated data from the array in 1. above (just like in "RL_WF01a_v2.3.py").
 
-    (c) given the threshold in (b), all acquisition dates and associated data from the array in 1 are again displayed in the console but those dates that equal or exceed the threshold are now flagged with an asterisk
+    (b) asks the user to choose an image selection threshold from 0-1. The threshold evaluates the value of "roi_clear_percent" in the data displayed in (a)
 
-    (d) asks the user to review and approve the selected dates in (c), OR make adjustments to the selected dates by adding/removing acquisition dates. This cycle continues until there no more adjustments
+    (c) displays all acquisition dates and associated data from the array as in 2.(a) but now with dates that equal to or exceed the threshold in (b) flagged with an asterisk
 
-    (e) after final approval in (d) the console displays only those acquisition dates and associated data that have been flagged with an asterisk
+    (d) asks the user to review and approve the selected dates in 2.(c), OR make adjustments to the selected dates by adding/removing acquisition dates. This cycle must continue until there no more adjustments and the user gives a final approval of the asterick-flagged dates
+
+    (e) now displays only those acquisition dates and associated data that have been given final approval in 2.(d)
 
     (f) asks user for the number of growing weeks per year
 
 3. OPEN CSV
-    Once the acquistion dates have been confirmed in 2e., the selected acquistion dates should be transfered to a new .csv file labeled, "sits-selected_<latlong prefix>_<year>.csv". More data will be added to this .csv as the script progresses (see below)
+    Once the acquistion dates have been confirmed in 2.(e) and the number of growing weeks per year has been inputted, data from the selected acquistion dates should be transfered to a new .csv file labeled, "sits-selected_<latlong prefix>_<year>.csv". More data will be added to this .csv as the script progresses. At the moment of creation "sits-selected_<latlong prefix>_<year>.csv" will contain:
+        * date
+        * scene_cloud_pct
+        * roi_cover_pct
+        * roi_clear_pct
 
 4. BUILD DATA ARRAYS AND PERFORN CALCULATIONS PER CONFIRMED ACQUISITION DATE
-    For each of the acquistion dates that have been confirmed in 2e., Sentinel 2 EO band data will be pulled and a series of calculations will be performed. Only a few of the final calculation results will be saved to the .csv opened in 3. (see below), but a series of .csv will be generated to hold various calculation outputs and checks, exactly as in the two attached reference scripts(see below). The new script should leverage GEE compute to the greatest extent possible for the creation of data arrays and subsequent calculations. Every calculation should be identical to the same calculation made in the two attached reference scripts. More specifically, the new script must do the following for each acquisition date listed in "sits-selected_<latlong prefix>_<year>.csv":
+    For each of the acquistion dates that have been confirmed in 2.(e), Sentinel 2 EO band data will be pulled and a series of cloud-side calculations will be performed. Only a few of the final calculation results will be saved to "sits-selected_<latlong prefix>_<year>.csv" (as described below), but a series of new .csv will be created to hold various calculation outputs and checks, exactly as in the two attached reference scripts. 
+
+    Again, the new script should leverage GEE compute to the greatest extent possible for the creation of data arrays and subsequent calculations (lazy server-side computation graph). Every calculation should be identical to the same calculation made in the two attached reference scripts. More specifically, the new script must do the following for each acquisition date listed in 2.(e) above:
 
     (a) pull data for bands B2, B3, B4, B8, B8A, B11 (all tiles of that date mosaicked, cloud mask, reflectance 0-1). Cloud mask: CLOUD_MASK_METHOD = "csplus" (Cloud Score+, cs_cdf)
 
@@ -96,6 +117,25 @@ The new script "RL_WF02a_v1.0.py" must perform the following tasks:
 
     (d) calculate VIBE Index
         * Cell 6 – Part C functions of reference script "RL_WF01b_v2.4.py"
+
+5. CALCULATION RESULTS TO CSV
+    Report/record the following calculation results to "sits-selected_<latlong prefix>_<year>.csv":
+    * date
+    * cloud_mask
+    * n_px_total
+    * ndvi_threshold
+    * ndvi_unbiased
+    * ndbi_threshold
+    * ndbi_unbiased
+    * raoq_roi
+    * mesh_ndvi_threshold
+    * mesh_relative
+    * mesh_raw_m2
+    * mesh_total_area
+    * area_total_m2
+    * n_patches
+    * 
+
 
 
 
