@@ -1,0 +1,30 @@
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/BuildQueries/Build_anthropic_RL_WF02a_ee-Template/Query_01/A_tmplt_AnalysisQuery_anthropic_v4.0.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+WF-Series-02_ScriptBuildNotes.txt        document   text/plain
+RL_WF01a_v2.3.py                         document   text/plain
+RL_WF01a_v2.3_code_explanation.pdf       document   application/pdf
+RL_WF01b_v2.4.py                         document   text/plain
+RL_WF01b_v2.4_code_explanation.pdf       document   application/pdf
+
+Uploaded WF-Series-02_ScriptBuildNotes.txt [document] -> file_01Md8pSg19wcDdb7c5SUp6yV
+Uploaded RL_WF01a_v2.3.py [document] -> file_01STjZK5z8jqXzV3gA8n6d9G
+Uploaded RL_WF01a_v2.3_code_explanation.pdf [document] -> file_01PgM8hgyABnT9u4AuUJw6fK
+Uploaded RL_WF01b_v2.4.py [document] -> file_01TbzQ1qWCjLdCgcQ8CwwZdx
+Uploaded RL_WF01b_v2.4_code_explanation.pdf [document] -> file_01SsPjisgsq5BAKC6of2o4kU
+Pass 1: message id = msg_011Chvt9qQVwk3P2fjrCCZ5o
+Pass 1: stop_reason = end_turn, input tokens = 155218, output tokens = 56076
+Runtime: 6m 59s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF02a_v1.0.py
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> RL_WF02a_v1.0.py
+Deleted WF-Series-02_ScriptBuildNotes.txt (file_01Md8pSg19wcDdb7c5SUp6yV)
+Deleted RL_WF01a_v2.3.py (file_01STjZK5z8jqXzV3gA8n6d9G)
+Deleted RL_WF01a_v2.3_code_explanation.pdf (file_01PgM8hgyABnT9u4AuUJw6fK)
+Deleted RL_WF01b_v2.4.py (file_01TbzQ1qWCjLdCgcQ8CwwZdx)
+Deleted RL_WF01b_v2.4_code_explanation.pdf (file_01SsPjisgsq5BAKC6of2o4kU)

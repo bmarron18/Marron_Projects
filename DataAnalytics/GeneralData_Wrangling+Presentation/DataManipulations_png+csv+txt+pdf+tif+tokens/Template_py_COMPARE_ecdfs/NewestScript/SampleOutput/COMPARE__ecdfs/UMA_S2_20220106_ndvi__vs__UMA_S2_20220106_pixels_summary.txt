@@ -1,0 +1,42 @@
+======================================================================
+ECDF comparison   run: 2026-12-02 12:32:32
+  A: /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_ndvi.csv  [col 'ndvi']
+  B: /home/bruce-vdb/Desktop/Test/UMA_S2_20220106_pixels.csv  [col 'ndvi']
+  paired = False, xy_cols = None, block_size = None, n_boot = 500, seed = 0
+  outputs -> /home/bruce-vdb/Desktop/COMPARE__ecdfs
+======================================================================
+
+Sample A  'UMA_S2_20220106_ndvi': n = 279463, mean = 0.6806, median = 0.7504, sd = 0.1672
+Sample B  'UMA_S2_20220106_pixels': n = 278365, mean = 0.6805, median = 0.7504, sd = 0.1672
+
+KS D            = 0.0011   (at x = 0.8182; F_A = 0.850, F_B = 0.849)
+KS p-value      = 0.996   (overconfident if pixels are spatially autocorrelated)
+Wasserstein W   = 0.0001   (same units as the variable)
+Anderson-Darling k-sample statistic = -1.296
+
+Shift function (B - A quantiles):
+  q = 0.05   +0.0000
+  q = 0.10   -0.0000
+  q = 0.15   -0.0001
+  q = 0.20   -0.0002
+  q = 0.25   -0.0002
+  q = 0.30   -0.0002
+  q = 0.35   -0.0001
+  q = 0.40   -0.0001
+  q = 0.45   -0.0001
+  q = 0.50   -0.0000
+  q = 0.55   -0.0000
+  q = 0.60   -0.0000
+  q = 0.65   -0.0000
+  q = 0.70   +0.0000
+  q = 0.75   +0.0000
+  q = 0.80   +0.0000
+  q = 0.85   +0.0000
+  q = 0.90   +0.0000
+  q = 0.95   +0.0000
+
+Files written:
+  /home/bruce-vdb/Desktop/COMPARE__ecdfs/UMA_S2_20220106_ndvi__vs__UMA_S2_20220106_pixels_ecdf.png
+  /home/bruce-vdb/Desktop/COMPARE__ecdfs/UMA_S2_20220106_ndvi__vs__UMA_S2_20220106_pixels_summary.txt
+  /home/bruce-vdb/Desktop/COMPARE__ecdfs/UMA_S2_20220106_ndvi__vs__UMA_S2_20220106_pixels_metrics.csv
+  /home/bruce-vdb/Desktop/COMPARE__ecdfs/UMA_S2_20220106_ndvi__vs__UMA_S2_20220106_pixels_shift-function.csv

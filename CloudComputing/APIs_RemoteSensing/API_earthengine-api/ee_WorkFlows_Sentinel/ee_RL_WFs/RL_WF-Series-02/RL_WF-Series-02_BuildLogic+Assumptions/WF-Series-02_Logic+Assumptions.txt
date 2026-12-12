@@ -18,15 +18,27 @@ SITS
 
 Tiles/Scenes/ROis
 --------------------
-**tile** is a fixed square of ground, 
+**tile**
+    a fixed square of ground, 
 
-**scene** is the image of a tile from one acquisition date, 
+**scene**
+    the image of a tile from one acquisition date, 
 
-**ROI** is the area you choose within one or more tiles.
+**ROI**
+    the area you choose within one or more tiles.
 
-**14QLG** is a grid code: UTM zone 14, latitude band Q, 100 km square LG.
+**14QLG** 
+    a grid code: UTM zone 14, latitude band Q, 100 km square LG.
 
 You can get two tiles on one date because neighbouring tiles overlap and a single satellite pass covers many of them. 
+
+
+Cloudy vs clear
+---------------
+In short, `scene_cloud_percent` describes cloud over the whole Sentinel-2 tile (about 110 × 110 km), while `roi_clear_percent` describes only your region of interest. Your date had cloud in about a third of the tile, but almost none of it over your site.
+
+The full explanation is in `sentinel2_cloud_metrics.tex`. It assumes the usual definitions (tile metadata for the first metric, a per-pixel mask over the ROI for the second), so check these against your script. I haven't test-compiled the file.
+
 
 
 
@@ -36,20 +48,21 @@ You can get two tiles on one date because neighbouring tiles overlap and a singl
 #####################
 General Instructions
 #####################
-You are building a new Python script for the GEE API. The new script will be labeled,"RL_WF02a_v1.0.py". The two attached reference scripts; namely, "RL_WF01a_v2.3.py" and "RL_WF01b_v2.4.py" will serve as templates to help build the new script. Also attached for reference are "RL_WF01a_v2.3_code_explanation.pdf" and "RL_WF01b_v2.4_code_explanation.pdf".
+You are building a new Python script for the GEE API. The new script will be labeled,"RL_WF02a_v1.0.py". The two attached reference scripts "RL_WF01a_v2.3.py" and "RL_WF01b_v2.4.py" will serve as templates to help build the new script. Also attached for reference are "RL_WF01a_v2.3_code_explanation.pdf" and "RL_WF01b_v2.4_code_explanation.pdf".
 
+The main purpose of this new script is to pull one year's worth of satellite data for a region of interest, calculate a variety of per-pixel statistics (ppstats) and region of interest statistics (roistats), and then compile and report selected roistats including the VIBE Index (VIBEdex). With these roistats available the script will then identify the dates where the maximum and minimum VIBEdex values occur.  
 
-Like the templates, the new script should be broken into sections demarcated by Spyder's cells. Note that from "RL_WF01a_v2.3.py" you should 
+Like the templates, the new script should be broken into sections demarcated by Spyder's cells. Note that from "RL_WF01a_v2.3.py" the script should 
     (a) use the docstring as a formatting guide to outline the actions performed by the new script
     (b) use the "Quick Start" section in the docstring of the new script
     (c) use the structure and functions in Cell 1 (Imports + CONFIGURATION), Cell 2 (Credentials & initialise), and  Cell 3 (Region of interest and export grid) verbatim, if possible, as the first three cells in the new script
 
-The new script "RL_WF02a_v1.0.py" will often perform tasks that are identical to the template scripts, "RL_WF01a_v2.3.py" and "RL_WF01b_v2.4.py". Whenever possible import the Python code / Spyder cell into the new script exactly as in the template script. Other relevant pieces that are to be taken from the template scripts are highlighted in the sections below.
+The new script "RL_WF02a_v1.0.py" will often perform tasks that are identical to the template scripts, "RL_WF01a_v2.3.py" and "RL_WF01b_v2.4.py". Whenever possible import the Python code / Spyder cell configuration into the new script exactly as in the template script. Other relevant pieces that are to be taken from the template scripts are highlighted in the sections below.
 
 
 #######################
 Detailed Tasks and
-Instructions for
+Instructions for Building
 RL_WF02a_v1.0.py
 ########################
 
@@ -81,7 +94,7 @@ The new script "RL_WF02a_v1.0.py" must perform the following sequential tasks:
 
     (f) asks user for the number of growing weeks per year
 
-3. OPEN CSV
+3. CREATED AND OPEN CSV-1
     Once the acquistion dates have been confirmed in 2.(e) and the number of growing weeks per year has been inputted, data from the selected acquistion dates should be transfered to a new .csv file labeled, "sits-selected_<latlong prefix>_<year>.csv". More data will be added to this .csv as the script progresses. At the moment of creation "sits-selected_<latlong prefix>_<year>.csv" will contain:
         * date
         * scene_cloud_pct
@@ -116,90 +129,93 @@ The new script "RL_WF02a_v1.0.py" must perform the following sequential tasks:
                                         ndbi > NDBI_THRESHOLD 
 
     (d) calculate VIBE Index
-        * Cell 6 – Part C functions of reference script "RL_WF01b_v2.4.py"
+        * see Cell 6 – Part C functions of the reference script "RL_WF01b_v2.4.py"
 
 5. CALCULATION RESULTS TO CSV
-    Report/record the following calculation results to "sits-selected_<latlong prefix>_<year>.csv":
-    * date
-    * cloud_mask
-    * n_px_total
-    * ndvi_threshold
-    * ndvi_unbiased
-    * ndbi_threshold
-    * ndbi_unbiased
-    * raoq_roi
-    * mesh_ndvi_threshold
-    * mesh_relative
-    * mesh_raw_m2
-    * mesh_total_area
-    * area_total_m2
-    * n_patches
-    * 
+    For each the acquistion dates that have been confirmed in 2.(e), report/record the following calculation results to "sits-selected_<latlong prefix>_<year>.csv":
+        * date
+        * cloud_mask
+        * area_total_m2
+        * n_px_total
+        * ndvi_threshold
+        * ndvi_unbiased
+        * ndbi_threshold
+        * ndbi_unbiased
+        * raoq_roi
+        * mesh_connectivity
+        * mesh_ndvi_threshold
+        * mesh_total_area
+        * mesh_raw_m2
+        * n_patches
+        * mesh_relative    
+        * VIBEdex
+
+
+6. CREATE X-Y DATA PLOT
+    Using the data in "sits-selected_<latlong prefix>_<year>.csv" from 5. above, create a plot of acquisition date (x-axis) vs VIBEdex values (y-axis). The graphic (.png) should indicate the maximum, minimum, and median values with a title that includes <latlon> and <year>. The graphic should be labeled, "plot_date-vs-VIBEdex_<latlong prefix>_<year>.png"
+
+
+7. CREATE FREQUENCY DISTRIBUTION TABLES
+    In a single .txt file labeled, "sits-selected_freq-dist-outputs.txt" write a frequency distribution table for each of the following variables found in "sits-selected_<latlong prefix>_<year>.csv":
+        * n_px_total
+        * ndvi_unbiased
+        * ndbi_unbiased
+        * raoq_roi
+        * mesh_total_area
+        * n_patches
+        * mesh_relative    
+        * VIBEdex
+
+    Please construct the frequency distribution tables using the following format example:
+        --------
+        EXAMPLE
+        --------
+        Frequency distribution: patch_id
+        Source: UMA_S2_20220106_mesh_patches.csv
+        N = 279475   (skipped blank/non-numeric: 0)
+        Min = 0.0000   Max = 426.0000   Mean = 1.5297   SD = 11.7757
+
+        Class interval                  Freq   Rel. freq   Cum. freq
+        ------------------------------------------------------------
+        [0.0000, 21.3000)             277670       0.994      277670
+        [21.3000, 42.6000)               548       0.002      278218
+        [42.6000, 63.9000)               266       0.001      278484
+        [63.9000, 85.2000)               184       0.001      278668
+        [85.2000, 106.5000)              143       0.001      278811
+        [106.5000, 127.8000)             117       0.000      278928
+        [127.8000, 149.1000)              95       0.000      279023
+        [149.1000, 170.4000)              67       0.000      279090
+        [170.4000, 191.7000)              63       0.000      279153
+        [191.7000, 213.0000)              49       0.000      279202
+        [213.0000, 234.3000)              44       0.000      279246
+        [234.3000, 255.6000)              42       0.000      279288
+        [255.6000, 276.9000)              36       0.000      279324
+        [276.9000, 298.2000)              22       0.000      279346
+        [298.2000, 319.5000)              21       0.000      279367
+        [319.5000, 340.8000)              21       0.000      279388
+        [340.8000, 362.1000)              22       0.000      279410
+        [362.1000, 383.4000)              21       0.000      279431
+        [383.4000, 404.7000)              21       0.000      279452
+        [404.7000, 426.0000]              23       0.000      279475
+        ------------------------------------------------------------
+        Total                         279475       1.000
+
+
+8. EXPORTS INTO ONE FOLDER ON DESKTOP
+    Create a folder on the Desktop (/home/bruce-vdb/Desktop) labeled, "sits_processed-data_<latlong prefix>_<year>". Export the following files into this folder:
+        * "sits-all_<latlong prefix>_<year>.csv"
+        * "sits-selected_<latlong prefix>_<year>.csv"
+        * "plot_date-vs-VIBEdex_<latlong prefix>_<year>.png"
+        * "sits-selected_freq-dist-outputs.txt"
 
 
 
 
-5. EXPORTS INTO ONE FOLDER, "sits_<latlong prefix>_<year>" (on the Desktop)
-    (a) "sits-all_<latlong prefix>_<year>.csv"
-        *
-        *
-    (b) "sits-selected_<latlong prefix>_<year>.csv"
-        *
-        *
-
-    (c) into a unique, separate folder per acquisition date within "sits_<latlong prefix>_<year>" folder
-        * pixels_<acquistion date>_<latlong prefix>.csv                  
-            -- x, y (UTM metres, PIXEL CENTRES),
-            -- B2, B3, B4, B8, B8A, B11, ndvi, raoq, ndbi
-            -- letters: A x, B y, C-H B2..B11, I ndvi, J raoq, K ndbi
-        * "column-key_<acquistion date>_<latlong prefix>.csv"
-        * "grid-check_<acquistion date>_<latlong prefix>.csv"
-        * "roistats_<acquistion date>_<latlong prefix>.csv"
-        * "VIBEdex_components_<acquistion date>_<latlong prefix>.csv"
-        * "VIBEdex_column-key_<acquistion date>_<latlong prefix>.csv"
-
-"
-
-
-
-(all into ONE folder on the Desktop)
-        <prefix>_ndvi_classes+histogram.png  binned NDVI map + histogram
-        <prefix>_RGB.png                     true colour image of the ROI
-        <prefix>_pixels.csv                  x, y (UTM metres, PIXEL CENTRES),
-                                             B2..B8A, B11, ndvi, raoq, ndbi
-                                             letters: A x, B y, C-K B2..B11,
-                                             L ndvi, M raoq, N ndbi
-        <prefix>_roistats.csv                one row, columns A..AA (see ROISTATS_SCHEMA)
-        <prefix>_csv_column_key.csv          file, letter, column, description
-        <prefix>_grid_check.csv              value-based alignment of every .tif
-                                             with the pixel CSV (RUN_GRID_CHECK)
-        <prefix>_map.html                    interactive map
-        <prefix>_ndvi.tif, <prefix>_raoq.tif, <prefix>_ndbi.tif
-                                             (optional, EXPORT_GEOTIFFS), noData = -9999
-        <prefix>_mesh_patches.tif            (optional, EXPORT_MESH_TIF) 2 bands:
-                                             1 = patch_id (1 = largest patch, 0 = no patch)
-                                             2 = patch_area_m2
-                                             0     = valid pixel inside the ROI, not in a patch
-                                                     (ndvi <= MESH_NDVI_THRESHOLD)
-                                             -9999 = outside the ROI OR masked
-                                                     (cloud / no data)  (GDAL_NODATA)
-        dates_available_<start>_<end>.csv    the search table
-
-     Folder:  <DESKTOP_DIR>/SENTINEL2_<LON,LAT>_<DATE>
-     Prefix:  <EXPORT_PREFIX_BASE>_<YYYYMMDD>   e.g. UMA_S2_20220104
 
 
 
 
 
-
-
-
-Cloudy vs clear
----------------
-In short, `scene_cloud_percent` describes cloud over the whole Sentinel-2 tile (about 110 × 110 km), while `roi_clear_percent` describes only your region of interest. Your date had cloud in about a third of the tile, but almost none of it over your site.
-
-The full explanation is in `sentinel2_cloud_metrics.tex`. It assumes the usual definitions (tile metadata for the first metric, a per-pixel mask over the ROI for the second), so check these against your script. I haven't test-compiled the file.
 
 
 

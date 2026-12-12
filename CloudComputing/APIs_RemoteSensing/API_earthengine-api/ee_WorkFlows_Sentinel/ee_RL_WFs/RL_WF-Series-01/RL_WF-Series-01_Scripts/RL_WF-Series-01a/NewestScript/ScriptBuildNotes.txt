@@ -6,6 +6,40 @@ Revised:        06 Dec 2026
 
 
 
+-------------------------------------
+changes to outputs
+
+5. CALCULATION RESULTS TO CSV
+    For each the acquistion dates that have been confirmed in 2.(e), report/record the following calculation results to "sits-selected_<latlong prefix>_<year>.csv":
+    * date
+    * cloud_mask
+    * area_total_m2
+    * n_px_total
+    * ndvi_threshold
+    * ndvi_unbiased
+    * ndbi_threshold
+    * ndbi_unbiased
+    * raoq_roi
+    * mesh_connectivity
+    * mesh_ndvi_threshold
+    * mesh_total_area
+    * mesh_raw_m2
+    * n_patches
+    * mesh_relative    
+    * VIBEdex
+
+
+7. CREATED AND OPEN CSV-2 FOR MAX 
+    Evaluate the data in the column, VIBEdex from "sits-selected_<latlong prefix>_<year>.csv". Locate the maximum value for VIBEdex and the its associated acquisition data. Create a new .csv file labeled, "sits_VIBEdex-MAX_<latlong prefix>_<year>.csv" and referencing the data arrays in 4. above
+    * x
+    * y
+    * ppstat_ndvi-in-tif
+    * ppstat_raoq-in-tif
+    * ppstat_ndbi-in-tif
+    * ppstat_mesh-patch-id
+
+
+
 -----------------------------------------------------------
 **Issues found in the scripts (listed as review points in the documents):**
 
