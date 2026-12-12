@@ -1,0 +1,78 @@
+file,letter,column,description
+sits-all_lat19.190335_lon-100.088829_2022.csv,A,row,row number
+sits-all_lat19.190335_lon-100.088829_2022.csv,B,date,acquisition date
+sits-all_lat19.190335_lon-100.088829_2022.csv,C,n_tiles,tiles of the date
+sits-all_lat19.190335_lon-100.088829_2022.csv,D,tiles,MGRS tiles
+sits-all_lat19.190335_lon-100.088829_2022.csv,E,scene_cloud_pct,mean scene cloud %
+sits-all_lat19.190335_lon-100.088829_2022.csv,F,roi_cover_pct,% of the ROI with data
+sits-all_lat19.190335_lon-100.088829_2022.csv,G,roi_clear_pct,% of the ROI clear (active mask)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,A,date,acquisition date
+sits-selected_lat19.190335_lon-100.088829_2022.csv,B,scene_cloud_pct,mean scene CLOUDY_PIXEL_PERCENTAGE
+sits-selected_lat19.190335_lon-100.088829_2022.csv,C,roi_cover_pct,% of the ROI with data
+sits-selected_lat19.190335_lon-100.088829_2022.csv,D,roi_clear_pct,% of the ROI clear (mask)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,E,cloud_mask,"cloud mask method (csplus:..., scl, none)"
+sits-selected_lat19.190335_lon-100.088829_2022.csv,F,area_total_m2,"A_total, m2"
+sits-selected_lat19.190335_lon-100.088829_2022.csv,G,n_px_total,valid ROI pixels (ndvi not masked)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,H,ndvi_threshold,NDVI threshold T
+sits-selected_lat19.190335_lon-100.088829_2022.csv,I,ndvi_unbiased,(mean NIR - mean Red)/(sum) over ndvi > T  (VIBE A)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,J,ndbi_threshold,NDBI threshold T_ndbi
+sits-selected_lat19.190335_lon-100.088829_2022.csv,K,ndbi_unbiased,(mean B11 - mean B8A)/(sum) over ndbi > T_ndbi
+sits-selected_lat19.190335_lon-100.088829_2022.csv,L,raoq_roi,mean moving-window Rao's Q of NDVI in the ROI
+sits-selected_lat19.190335_lon-100.088829_2022.csv,M,mesh_connectivity,MESH patch connectivity (8 or 4 neighbours)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,N,mesh_ndvi_threshold,MESH habitat threshold T_mesh (patches = ndvi > T_mesh)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,O,mesh_total_area,A_total definition (valid / roi)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,P,mesh_raw_m2,"sum(a_i^2)/A_total, m2 (patches ndvi > T_mesh)"
+sits-selected_lat19.190335_lon-100.088829_2022.csv,Q,n_patches,number of MESH patches (ndvi > T_mesh)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,R,mesh_relative,MESH_raw / A_total (0-1); patches ndvi > T_mesh (AA)
+sits-selected_lat19.190335_lon-100.088829_2022.csv,S,VIBEdex,VIBE Index = m * f^2 * (1/A)^exponent * d
+sits-selected_lat19.190335_lon-100.088829_2022.csv,T,VIBEdex_flag,MAX / MIN VIBEdex of the selected dates
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,A,date,acquisition date
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,B,cloud_mask,"cloud mask method (csplus:..., scl, none)"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,C,n_px_total,valid ROI pixels (ndvi not masked)
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,D,ndvi_threshold,NDVI threshold T
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,E,n_px_ndvi_le_0p25,pixels with ndvi <= T
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,F,n_px_ndvi_gt_0p25,pixels with ndvi > T
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,G,ratio_gt_0p25_to_total,n_px_ndvi_gt / n_px_total  (VIBE m)
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,H,ndvi_unbiased,(mean NIR - mean Red)/(sum) over ndvi > T  (VIBE A)
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,I,raoq_roi,mean moving-window Rao's Q of NDVI in the ROI
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,J,mesh_relative,MESH_raw / A_total (0-1); patches ndvi > T_mesh (AA)
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,K,ndvi_mean_all,"mean per-pixel NDVI, all valid pixels"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,L,ndvi_mean_gt_0p25,"mean per-pixel NDVI, ndvi > T"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,M,n_px_raoq,pixels with a valid Rao's Q
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,N,raoq_radius_px,Rao's Q window radius (pixels; 1 = 3x3)
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,O,raoq_normalized,"input rescaled 0-1 before Rao's Q (always False, raw NDVI)"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,P,mesh_raw_m2,"sum(a_i^2)/A_total, m2 (patches ndvi > T_mesh)"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,Q,mesh_raw_ha,"sum(a_i^2)/A_total, ha (patches ndvi > T_mesh)"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,R,n_patches,number of MESH patches (ndvi > T_mesh)
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,S,area_total_m2,"A_total, m2"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,T,mesh_total_area,A_total definition (valid / roi)
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,U,ndbi_unbiased,(mean B11 - mean B8A)/(sum) over ndbi > T_ndbi
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,V,ndbi_threshold,NDBI threshold T_ndbi
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,W,n_px_ndbi_gt_0,pixels with ndbi > T_ndbi
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,X,ndbi_mean_gt_0,"mean per-pixel NDBI, ndbi > T_ndbi"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,Y,raoq_input,"input of Rao's Q (ndvi = NDVI only, d = |ndvi_i - ndvi_j|)"
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,Z,mesh_connectivity,MESH patch connectivity (8 or 4 neighbours)
+<base>_<YYYYMMDD>_roistats.csv / sits-roistats-full_lat19.190335_lon-100.088829_2022.csv,AA,mesh_ndvi_threshold,MESH habitat threshold T_mesh (patches = ndvi > T_mesh)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,A,date,acquisition date (roistats A)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,B,Lat,ROI centre latitude (ROI_LON_LAT)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,C,Lon,ROI centre longitude (ROI_LON_LAT)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,D,m,ratio_gt_<T>_to_total (roistats G)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,E,growing_weeks,active growing weeks
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,F,f,growing_weeks / 52
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,G,A,ndvi_unbiased (roistats H)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,H,exponent,A exponent from A_EXPONENT_BINS
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,I,inv_A,1 / A
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,J,inv_A_pow,(1 / A) ^ exponent
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,K,mesh_relative,roistats J
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,L,raoq_roi,roistats I (Rao's Q of NDVI)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,M,mesh_lo,MESH reference lower limit (P5)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,N,mesh_hi,MESH reference upper limit (P95)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,O,raoq_lo,Rao's Q reference lower limit (P5)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,P,raoq_hi,Rao's Q reference upper limit (P95)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,Q,mesh_scaled,MESH rescaled 0-1 between the limits
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,R,raoq_scaled,Rao's Q rescaled 0-1 between the limits
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,S,d,"continuous d (bilinear between D_CORNERS, monotonic)"
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,T,d_legacy_split,"v2.0 d (v2.0 corners, 0.5 split; comparison only)"
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,U,d_limits_source,where the reference limits came from
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,V,VIBE-Index,m * f^2 * (1/A)^exponent * d  (= VIBEdex)
+sits-vibe-components_lat19.190335_lon-100.088829_2022.csv,W,d_ref_settings,run settings used to select the d reference pool

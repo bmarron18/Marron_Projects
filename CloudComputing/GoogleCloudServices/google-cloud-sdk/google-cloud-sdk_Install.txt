@@ -2,8 +2,52 @@ Title:          Installing google-cloud-sdk
 Project:        Remote Sensing for Ag
 Author:         bmarron
 Created:        23 Oct 2026
-Revised:        05 Nov 2026
+Revised:        12 Dec 2026
 
+
+
+##########
+version updates
+#################
+
+12 Dec 2026
+------------
+Update done!
+To revert your CLI to the previously installed version, you may run:
+  $ gcloud components update --version 594.0.1
+
+
+
+##############################
+Verify Your Active Credentials
+###############################
+
+<<< bash
+gcloud config list
+gcloud config get-value project
+
+gcloud config configurations activate default
+gcloud config set project NEW_PROJECT_ID
+
+    # Change the display name
+gcloud projects update agremotesensing --name="ag-remote-01"
+>>>
+
+
+Your active configuration is named **default**, and it holds three settings:
+    **account:** 
+        `marron.bruce.mx@gmail.com`, the identity gcloud uses for every command
+
+    **project:** 
+        `agremotesensing`, so you don't need `--project=agremotesensing` on each command
+
+    **disable_usage_reporting:** `
+        False`, meaning gcloud sends anonymous usage statistics to Google. Set it to `True` if you'd rather not: `gcloud config set disable_usage_reporting true`
+
+The configuration is stored at `~/.config/gcloud/configurations/config_default`, which is outside the SDK folder. That's why moving the SDK won't affect it. Since you work on one project, `default` is all you need. If you ever juggle several projects or accounts, you can create named configurations and switch between them
+
+One thing worth knowing: `gcloud config` only affects the gcloud tools. Your Python Earth Engine scripts take their project from `ee.Initialize(project='agremotesensing')`, so set that explicitly in your code.
+A couple of useful related commands:
 
 
 
@@ -11,7 +55,6 @@ Revised:        05 Nov 2026
 Install 
 google-cloud-sdk
 ##############
-
 
 Download .tar.gz file
 ----------
@@ -94,7 +137,7 @@ The Google Cloud CLI is configured and ready to use!
 
 
 
-move to new directory (from Downloads)
+move SDK to new directory (from Downloads)
 ---------------------------------------
 
 Yes, the install is tied to where it was unpacked (`~/Downloads/google-cloud-sdk`), and your PATH entry points there. It works, but if you clean out Downloads, gcloud breaks. The fix is to move it somewhere permanent. Your login and project settings live in `~/.config/gcloud`, so you won't need to re-authenticate.
@@ -137,65 +180,14 @@ gcloud info | grep "Installation Root"
 
 
 
-Verify Your Active Credentials
--------------------------------
-To confirm exactly who the CLI thinks you are and which project it is looking at, run:
-
-<<<bash
-gcloud config list
->>>
-
-[core]
-account = marron.bruce.mx@gmail.com
-disable_usage_reporting = False
-project = agremotesensing
-
-Your active configuration is: [default]
-
-
-This will print out your active user account identity and the active project = your-project-id on your screen. You are now ready to run your administration and bucket management commands safely.
-
-
-Your active configuration is named **default**, and it holds three settings:
-
-- **account:** `marron.bruce.mx@gmail.com`, the identity gcloud uses for every command
-- **project:** `agremotesensing`, so you don't need `--project=agremotesensing` on each command
-- **disable_usage_reporting:** `False`, meaning gcloud sends anonymous usage statistics to Google. Set it to `True` if you'd rather not: `gcloud config set disable_usage_reporting true`
-
-The configuration is stored at `~/.config/gcloud/configurations/config_default`, which is outside the SDK folder. That's why moving the SDK won't affect it.
-
-Since you work on one project, `default` is all you need. If you ever juggle several projects or accounts, you can create named configurations and switch between them:
-
-```
-gcloud config configurations create other-project
-gcloud config configurations list
-gcloud config configurations activate default
-```
-
-A couple of useful related commands:
-
-```
-gcloud config get-value project
-gcloud config set project NEW_PROJECT_ID
-```
-
-One thing worth knowing: `gcloud config` only affects the gcloud tools. Your Python Earth Engine scripts take their project from `ee.Initialize(project='agremotesensing')`, so set that explicitly in your code.
-
-
-
-
 Display name vs Project ID
 --------------------------
-Partly. The project **ID** can never be changed, but the **display name** can be changed freely without affecting anything. You keep using the project ID, agremotesensing. The display name is only a label in the console, and gcloud never uses it to identify a project.
-    - **Project ID** (`agremotesensing`): permanent. It's what gcloud, Earth Engine (`ee.Initialize(project=...)`), IAM, and API calls use.
-    - **Project number**: also permanent, and used internally by Google.
-    - **Display name**: a cosmetic label shown in the console. Changing it affects no authentication, IAM bindings, APIs, or your bucket.
+The project **ID** can never be changed, but the **display name** can be changed freely without affecting anything. You keep using the project ID, agremotesensing. The display name is only a label in the console, and gcloud never uses it to identify a project.
+    **Project ID** (`agremotesensing`): permanent. It's what gcloud, Earth Engine (`ee.Initialize(project=...)`), IAM, and API calls use.
 
-**Change the display name**
+    **Project number**: also permanent, and used internally by Google.
 
-```
-gcloud projects update agremotesensing --name="ag-remote-01"
-```
+    **Display name**: a cosmetic label shown in the console. Changing it affects no authentication, IAM bindings, APIs, or your bucket.
 
 
 **If you really need a different ID**
@@ -206,7 +198,7 @@ The only route is to create a new project and migrate:
     - Copy your data to a bucket in the new project. Bucket names are global and can't be renamed, so `gcloud storage cp -r gs://ag-remote-bucket01 gs://new-bucket` or `gcloud storage rsync` would be needed.
     - Update `ee.Initialize(project=...)` and your gcloud config in every script.
 
-Since everything is working now, I'd just change the display name if the label bothers you, and keep the ID as is.
+
 
 
 

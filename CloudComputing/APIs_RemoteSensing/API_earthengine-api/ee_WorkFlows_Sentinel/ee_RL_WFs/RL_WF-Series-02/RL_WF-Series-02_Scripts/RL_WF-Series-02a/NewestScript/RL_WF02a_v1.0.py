@@ -185,15 +185,10 @@ WEEKS_PER_YEAR = 52
 BANDS = ["B2", "B3", "B4", "B8", "B8A", "B11"]
 APPLY_CLOUD_MASK = True
 
-CLOUD_MASK_METHOD = "csplus"    # "csplus" = Cloud Score+ (recommended) vs "scl" = legacy
+CLOUD_MASK_METHOD = "csplus"    # "csplus" = Cloud Score+ (recommended)
+                                # "scl" = legacy
 
-# -- legacy SCL option ("scl"): used only when CLOUD_MASK_METHOD = "scl"
-# SCL classes REMOVED: 0 no data, 1 saturated/defective, 3 cloud shadow,
-# 8 cloud medium prob, 9 cloud high prob, 10 thin cirrus, 11 snow/ice
-MASK_SCL_CLASSES = [0, 1, 3, 8, 9, 10, 11]
-LIST_CLOUD_MAX = 60          # scene CLOUDY_PIXEL_PERCENTAGE limit (scl mode: listing AND mosaic)
-
-# -- Cloud Score+ option ("csplus")
+# -- Cloud Score+ (option "csplus")
 CS_PLUS_COLLECTION = "GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED"
 CS_PLUS_BAND = "cs_cdf"      # "cs_cdf" (recommended) or "cs"
 CS_PLUS_THRESHOLD = 0.60     # keep pixels with cs_cdf >= threshold (usual range 0.50-0.65)
@@ -206,57 +201,80 @@ EXPORT_SCALE = 10            # metres
 GEOTIFF_NODATA = -9999       # (kept for consistency with WF01a; no GeoTIFFs in WF02a)
 TILE_SCALE = 8               # memory head-room for reduceRegion/reduceToVectors
 
+
+# -- legacy SCL option ("scl"): used only when CLOUD_MASK_METHOD = "scl"
+# SCL classes REMOVED: 0 no data, 1 saturated/defective, 3 cloud shadow,
+# 8 cloud medium prob, 9 cloud high prob, 10 thin cirrus, 11 snow/ice
+MASK_SCL_CLASSES = [0, 1, 3, 8, 9, 10, 11]
+LIST_CLOUD_MAX = 60          # scene CLOUDY_PIXEL_PERCENTAGE limit (scl mode: listing AND mosaic)
+
+
 # ---- Per-pixel and ROI statistics (identical to WF01a v2.3) -------------------
 NDVI_THRESHOLD = 0.25        # pixels with ndvi <= threshold are excluded (m, A, counts)
 MESH_NDVI_THRESHOLD = 0.60   # MESH habitat = ndvi > this (patches for MESH only).
                              # Keep FIXED across dates / sites (d limits are pooled by it).
 NDBI_BANDS = ("B11", "B8A")  # (SWIR-1, narrow NIR): ndbi = (B11 - B8A) / (B11 + B8A)
 NDBI_THRESHOLD = 0.0         # ndbi_unbiased uses ONLY pixels with ndbi > threshold
-RAOQ_INPUT = "ndvi"          # Rao's Q is computed on raw NDVI only (fixed; roistats Y)
+
+RAOQ_INPUT = "ndvi"          # Rao's Q is computed on RAW NDVI only (fixed; roistats Y)
 RAOQ_RADIUS_PX = 1           # 1 -> 3x3 window (keep 1 for comparability)
+
 MESH_EIGHT_CONNECTED = True  # True = 8-neighbour patches, False = 4-neighbour
 MESH_TOTAL_AREA = "valid"    # "valid" = unmasked ROI area | "roi" = circle area
 
-# ---- VIBE Index (identical to WF01b v2.4 Part C) --------------------------------
+
+# ---- VIBE Index (VIBEdex)  (identical to WF01b v2.4 Part C) --------------------------------
 A_EXPONENT_BINS = [
     (0.2, 0.4, 2.0),
     (0.4, 0.6, 2.5),
     (0.6, 1.0, 3.0),
 ]
+
 D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
     ("Low", "Low"): 0.6,
     ("Low", "High"): 0.7,
     ("High", "Low"): 0.8,
     ("High", "High"): 1.3,
 }
+
 D_CORNERS_V20 = {   # v2.0 table, ONLY for the d_legacy_split audit column
     ("Low", "Low"): 0.7,
     ("Low", "High"): 0.6,
     ("High", "Low"): 0.8,
     ("High", "High"): 1.3,
 }
+
 HIGH_LOW_SPLIT = 0.5          # only for the d_legacy_split audit column
+
 D_REF_PCT = (5, 95)
 D_MESH_LIMITS = None          # e.g. (0.02, 0.45); set both to override everything else
 D_RAOQ_LIMITS = None          # e.g. (0.02, 0.12)
 D_REF_ROOT = None             # None = DESKTOP_DIR (same root as WF01b v2.4 by default)
+
 D_REF_POOL = "all"            # "all" = WF01a + WF02a roistats under D_REF_ROOT | "this_run"
+
 D_REF_GLOBS = ("SENTINEL2_*/*_roistats.csv",                        # WF01a runs
                "sits_processed-data_*/roistats_per-date/*_roistats.csv")  # WF02a runs
+
 D_REF_LIMITS_FILE = None      # None = <D_REF_ROOT>/VIBE_d_reference_limits_<settings>.json
+
 D_REF_MATCH_COLUMNS = ["raoq_input", "raoq_radius_px", "ndvi_threshold",
                        "mesh_total_area", "mesh_connectivity", "mesh_ndvi_threshold"]
+
 D_REF_MIN_N = 10              # minimum pooled values before pooled limits are used
 D_REF_FREEZE = False          # True = write the pooled limits to the JSON (on purpose, once)
+
 D_PROVISIONAL_LIMITS = {"mesh": (0.0, 1.0), "raoq": (0.0, 0.2)}   # NOT frozen, warning
 
 # ---- Graphics / frequency tables -------------------------------------------------
 LATLON_DECIMALS = 6
+
 PLOT_FIG_SIZE = (14, 7)
 PLOT_DPI = 200
 PLOT_LINE_COLOR = "seagreen"
 FREQ_VARIABLES = ["n_px_total", "ndvi_unbiased", "ndbi_unbiased", "raoq_roi",
                   "mesh_total_area", "n_patches", "mesh_relative", "VIBEdex"]
+
 FREQ_N_CLASSES = None         # None = Sturges: ceil(log2(N) + 1); or an int
 FREQ_DECIMALS = 4
 
