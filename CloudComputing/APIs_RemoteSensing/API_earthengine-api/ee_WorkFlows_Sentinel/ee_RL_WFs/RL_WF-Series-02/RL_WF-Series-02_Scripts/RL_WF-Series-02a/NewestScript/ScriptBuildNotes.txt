@@ -10,34 +10,88 @@ Created:        11 Dec 2026
 THINGS TO CHECK/MODIFY 
     RL_WF02a_v1.0.py  <== short name
     RL_WF02a_PULL-sentinel2_SELECT-sits_CALC-roistats_BUILD-csvs+png+txt_v1.0.py
+(and then change in WF01a v2.3)
 
-(and then chenge in WF01a v2.3)
 
-===============
-modifications
-=================
 
-* eliminate "raoq_normalized" from script
-* eliminate "mesh_total_area" (why valid or roi?)
+#####################
+RL_WF02a_v1.0.py
+#####################
 
-===================
-changes to outputs
-===================
+------- Modifications ---------------------------------
+A. Modifications
+    * eliminate "raoq_normalized" from script
+    * eliminate "mesh_total_area" (why valid or roi?)
+    * clean up "d"... remove d legacy and .json??
 
-* sits-all_lat19.190335_lon-100.088829_2022.csv
+What is this doing?????
+Lines 226 - 267 (v1.0)
+<<< python
+    # ---- VIBE Index (VIBEdex)  (identical to WF01b v2.4 Part C) --------------------------------
+    A_EXPONENT_BINS = [
+        (0.2, 0.4, 2.0),
+        (0.4, 0.6, 2.5),
+        (0.6, 1.0, 3.0),
+    ]
+
+    D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
+        ("Low", "Low"): 0.6,
+        ("Low", "High"): 0.7,
+        ("High", "Low"): 0.8,
+        ("High", "High"): 1.3,
+    }
+
+    D_CORNERS_V20 = {   # v2.0 table, ONLY for the d_legacy_split audit column
+        ("Low", "Low"): 0.7,
+        ("Low", "High"): 0.6,
+        ("High", "Low"): 0.8,
+        ("High", "High"): 1.3,
+    }
+
+    HIGH_LOW_SPLIT = 0.5          # only for the d_legacy_split audit column
+
+    D_REF_PCT = (5, 95)
+    D_MESH_LIMITS = None          # e.g. (0.02, 0.45); set both to override everything else
+    D_RAOQ_LIMITS = None          # e.g. (0.02, 0.12)
+    D_REF_ROOT = None             # None = DESKTOP_DIR (same root as WF01b v2.4 by default)
+
+    D_REF_POOL = "all"            # "all" = WF01a + WF02a roistats under D_REF_ROOT | "this_run"
+
+    D_REF_GLOBS = ("SENTINEL2_*/*_roistats.csv",                        # WF01a runs
+                   "sits_processed-data_*/roistats_per-date/*_roistats.csv")  # WF02a runs
+
+    D_REF_LIMITS_FILE = None      # None = <D_REF_ROOT>/VIBE_d_reference_limits_<settings>.json
+
+    D_REF_MATCH_COLUMNS = ["raoq_input", "raoq_radius_px", "ndvi_threshold",
+                           "mesh_total_area", "mesh_connectivity", "mesh_ndvi_threshold"]
+
+    D_REF_MIN_N = 10              # minimum pooled values before pooled limits are used
+    D_REF_FREEZE = False          # True = write the pooled limits to the JSON (on purpose, once)
+
+    D_PROVISIONAL_LIMITS = {"mesh": (0.0, 1.0), "raoq": (0.0, 0.2)}   # NOT frozen, warning
+>>>
+
+------- Changes to Outputs ---------------------------------
+A. Restructure and Rename a .csv
+Restructure "sits-all_2022_lat19.190335_lon-100.088829.csv"  as follows:
 Column      Data
 -------     -----
-    A       row 
+    A       row
     B       date
-    C       n_tiles tiles
+    C       tiles_ct             (formerly "n_tiles")
     D       scene_cloud_pct 
     E       roi_cover_pct
     F       roi_clear_pct
     G       cloud_mask
 
+Rename from: 
+    "sits-all_lat19.190335_lon-100.088829_2022.csv"
+Rename to:
+    "sits-all_2022_lat19.190335_lon-100.088829.csv"
 
 
-* sits-selected_lat19.190335_lon-100.088829_2022.csv
+B. Restructure and Rename a .csv
+Restructure "sits-selected_lat19.190335_lon-100.088829_2022.csv" as follows:
 Column      Data
 -------     -----
     A       row 
@@ -59,83 +113,102 @@ Column      Data
     Q       mesh_patches_ct             (formerly "n_patches")
     R       VIBEdex
     S       VIBEdex_flag
- 
- 
+
+Rename from: 
+    "sits-selected_lat19.190335_lon-100.088829_2022.csv"
+Rename to:
+    "sits-selected_2022_lat19.190335_lon-100.088829.csv"
+  
+
+C. Build new plots
+Using "plot_date-vs-VIBEdex_lat19.190335_lon-100.088829_2022.png" as a template, build the
+following new plots:
+    * date_vs_ndvi-mean-roi_2022_lat19.190335_lon-100.088829.png
+    * date_vs_ndbi-mean-roi_2022_lat19.190335_lon-100.088829.png
+    * date_vs_raoq-mean-roi_2022_lat19.190335_lon-100.088829.png
+    * date_vs_mesh-patches-ct_2022_lat19.190335_lon-100.088829.png
 
 
+D. Rename a plot
+Rename from:
+    "plot_date-vs-VIBEdex_lat19.190335_lon-100.088829_2022.png"
+Rename to:
+    "date_vs_VIBEdex_2022_lat19.190335_lon-100.088829.png"
 
 
-* UMA_S2_20220106_roistats.csv
-  (The one-row table. in WF01a v2.3)
-[rename: date-selected_lat19.190335_lon-100.088829_01062022]
-
+E. Restructure and Rename a set of  .csv
+In the folder labeled, "roistats_per-date", restructure all output .csv as follows:
 Column      Data
 -------     -----
-    A       row
+    A       row 
     B       date
-    C       scene_cloud_pct
-    D       roi_cover_pct
-    E       roi_clear_pct
-    F       cloud_mask
-    G       area_total_m2
-    H       n_px_total
+    C       total_area-m2               (formerly "area_total_m2")
+    D       total_px_ct                 (formerly "n_px_total")
+    E       ndvi_threshold 
+    F       ndvi-px-ct_to_total-px-ct   (formerly "ratio_gt_0p25_to_total")
+    G       ndvi_unbsed-mean_roi        (formerly "ndvi_unbiased")
+    H       ndbi_threshold  
+    I       ndbi_unbsed-mean_roi        (formerly "ndbi_unbiased")
+    J       raoq_spectral-input         (formerly "raoq_input")
+    K       raoq_px-ct-window           (formerly "raoq_radius_px")
+    L       raoq_px-ct                  (formerly, "n_px_raoq")
+    M       raoq_mean_roi               (formerly "raoq_roi")
+    N       mesh_neighbors              (formerly "mesh_connectivity")
+    O       mesh_habitat-threshold      (formerly "mesh_ndvi_threshold")
+    P       mesh_area-m2                (formerly "mesh_raw_m2")
+    Q       mesh_patches_ct             (formerly "n_patches")
+    R       VIBEdex
+    S       VIBEdex_flag
 
- 
-
-
-
-
-B & \code{cloud_mask}
-S & \code{}
-
-C & \code{n_px_total} 
-D & \code{ndvi_threshold} 
-E & \code{n_px_ndvi_le_0p25} 
-F & \code{n_px_ndvi_gt_0p25} 
-G & \code{ratio_gt_0p25_to_total} 
-H & \code{ndvi_unbiased} 
-I & \code{raoq_roi} 
-J & \code{mesh_relative} 
-K & \code{ndvi_mean_all} 
-L & \code{ndvi_mean_gt_0p25} 
-M & \code{n_px_raoq} 
-N & \code{raoq_radius_px} 
-O & \code{raoq_normalized} 
-P & \code{mesh_raw_m2} 
-Q & \code{mesh_raw_ha}
-R & \code{n_patches} 
- 
-T & \code{mesh_total_area} 
-U & \code{ndbi_unbiased} 
-V & \code{ndbi_threshold} 
-W & \code{n_px_ndbi_gt_0} 
-X & \code{ndbi_mean_gt_0} 
-Y & \code{raoq_input} 
-Z & \code{mesh_connectivity} 
-AA & \code{mesh_ndvi_threshold} 
+Rename from: 
+    "UMA_S2_<date>_roistats.csv"
+Rename to:
+    "roistats_<date>_lat19.190335_lon-100.088829.csv"
 
 
 
 
+###################
+RL_WF01a_v2.3.py
+####################
 
-5. CALCULATION RESULTS TO CSV
-    For each the acquistion dates that have been confirmed in 2.(e), report/record the following calculation results to "sits-selected_<latlong prefix>_<year>.csv":
-    * date
-    * cloud_mask
-    * area_total_m2
-    * n_px_total
-    * ndvi_threshold
-    * ndvi_unbiased
-    * ndbi_threshold
-    * ndbi_unbiased
-    * raoq_roi
-    * mesh_connectivity
-    * mesh_ndvi_threshold
-    * mesh_total_area
-    * mesh_raw_m2
-    * n_patches
-    * mesh_relative    
-    * VIBEdex
+---------  Modifications --------------------------
+A. Modifications
+    * eliminate "raoq_normalized" from script
+    * eliminate "mesh_total_area" (why valid or roi?)
+    * see above for RL_WF02a_v1.0.py
+
+
+--------  Changes to Outputs --------------------------
+A. Restructure and Rename a .csv
+Restructure "UMA_S2_20220106_roistats.csv" as follows:
+Column      Data
+-------     -----
+    A       row 
+    B       date
+    C       total_area-m2               (formerly "area_total_m2")
+    D       total_px_ct                 (formerly "n_px_total")
+    E       ndvi_threshold 
+    F       ndvi-px-ct_to_total-px-ct   (formerly "ratio_gt_0p25_to_total")
+    G       ndvi_unbsed-mean_roi        (formerly "ndvi_unbiased")
+    H       ndbi_threshold  
+    I       ndbi_unbsed-mean_roi        (formerly "ndbi_unbiased")
+    J       raoq_spectral-input         (formerly "raoq_input")
+    K       raoq_px-ct-window           (formerly "raoq_radius_px")
+    L       raoq_px-ct                  (formerly, "n_px_raoq")
+    M       raoq_mean_roi               (formerly "raoq_roi")
+    N       mesh_neighbors              (formerly "mesh_connectivity")
+    O       mesh_habitat-threshold      (formerly "mesh_ndvi_threshold")
+    P       mesh_area-m2                (formerly "mesh_raw_m2")
+    Q       mesh_patches_ct             (formerly "n_patches")
+    R       VIBEdex
+
+Rename from:
+    "UMA_S2_20220106_roistats.csv"
+Rename to:
+    "sidate_20220106_lat19.190335_lon-100.088829.csv"
+
+
 
 
 7. CREATED AND OPEN CSV-2 FOR MAX 
@@ -148,53 +221,7 @@ AA & \code{mesh_ndvi_threshold}
     * ppstat_mesh-patch-id
 
 
-==========================
-What is this doing?????
-remove d legacy and .json
-===========================
-Lines 226 - 267 (v1.0)
-# ---- VIBE Index (VIBEdex)  (identical to WF01b v2.4 Part C) --------------------------------
-A_EXPONENT_BINS = [
-    (0.2, 0.4, 2.0),
-    (0.4, 0.6, 2.5),
-    (0.6, 1.0, 3.0),
-]
 
-D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
-    ("Low", "Low"): 0.6,
-    ("Low", "High"): 0.7,
-    ("High", "Low"): 0.8,
-    ("High", "High"): 1.3,
-}
-
-D_CORNERS_V20 = {   # v2.0 table, ONLY for the d_legacy_split audit column
-    ("Low", "Low"): 0.7,
-    ("Low", "High"): 0.6,
-    ("High", "Low"): 0.8,
-    ("High", "High"): 1.3,
-}
-
-HIGH_LOW_SPLIT = 0.5          # only for the d_legacy_split audit column
-
-D_REF_PCT = (5, 95)
-D_MESH_LIMITS = None          # e.g. (0.02, 0.45); set both to override everything else
-D_RAOQ_LIMITS = None          # e.g. (0.02, 0.12)
-D_REF_ROOT = None             # None = DESKTOP_DIR (same root as WF01b v2.4 by default)
-
-D_REF_POOL = "all"            # "all" = WF01a + WF02a roistats under D_REF_ROOT | "this_run"
-
-D_REF_GLOBS = ("SENTINEL2_*/*_roistats.csv",                        # WF01a runs
-               "sits_processed-data_*/roistats_per-date/*_roistats.csv")  # WF02a runs
-
-D_REF_LIMITS_FILE = None      # None = <D_REF_ROOT>/VIBE_d_reference_limits_<settings>.json
-
-D_REF_MATCH_COLUMNS = ["raoq_input", "raoq_radius_px", "ndvi_threshold",
-                       "mesh_total_area", "mesh_connectivity", "mesh_ndvi_threshold"]
-
-D_REF_MIN_N = 10              # minimum pooled values before pooled limits are used
-D_REF_FREEZE = False          # True = write the pooled limits to the JSON (on purpose, once)
-
-D_PROVISIONAL_LIMITS = {"mesh": (0.0, 1.0), "raoq": (0.0, 0.2)}   # NOT frozen, warning
 
 
 
