@@ -1,0 +1,297 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}\urlstyle{tt}
+\DeclareRobustCommand{\code}[1]{\path{#1}}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[margin=2.4cm]{geometry}
+\emergencystretch=2em
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,
+  rulecolor=\color{gray!60},backgroundcolor=\color{gray!6},columns=fullflexible,keepspaces=true}
+\newcommand{\VIBE}{\mathrm{VIBEdex}}
+
+\title{The factor $d$ in the VIBE index:\\
+\large what it computes, and what can be removed}
+\author{}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Answers in brief}
+\begin{description}[style=nextline,leftmargin=0pt]
+  \item[Can the ``legacy'' $d$ be removed?]
+        \textbf{Yes, with no effect on any VIBEdex value.} \code{d_legacy_split},
+        \code{D_CORNERS_V20}, \code{HIGH_LOW_SPLIT} and \code{high_low()} only feed an
+        audit column and one printed comparison. They are not part of the formula.
+        The comparison has also lost its meaning: the 0.5 split was designed for the
+        old rescaled multi-band Rao's Q, whereas Rao's Q is now computed on raw NDVI
+        (Section~\ref{sec:legacy}).
+  \item[Can the \code{.json} file be removed?]
+        \textbf{Yes, but something must take over its job.} The file stores the two
+        pairs of reference limits (P5/P95 of MESH and of Rao's Q) that every $d$
+        depends on. If it is simply deleted, the limits are recomputed from whatever
+        roistats files are found at that moment and change whenever a date or site is
+        added, so past VIBEdex values change retroactively. The clean replacement is
+        a small limits table inside the code, keyed by the run settings
+        (Section~\ref{sec:json}). That keeps reproducibility and removes the file
+        I/O, the pooling code and the freeze switch.
+  \item[What is $d$?]
+        A multiplier between $0.6$ and $1.3$ that is built from the date's MESH and
+        Rao's Q, each rescaled to $[0,1]$ against fixed reference limits and then
+        combined by bilinear interpolation of four corner values
+        (Section~\ref{sec:d}).
+\end{description}
+
+\paragraph{Sources reviewed.}
+\code{RL_WF02a_v1.0.py} (lines 226--267, 1085--1311) and \code{RL_WF01b_v2.4.py}
+(lines 343--372, 1536--1692, 1715--1787). WF01a contains no $d$ code. I did not see
+your actual \code{VIBE_d_reference_limits_*.json}, so the file's current numbers and
+settings tag are not checked here.
+
+%=====================================================================
+\section{Where $d$ sits in the index}
+%=====================================================================
+\begin{equation}
+  \VIBE \;=\; m\;f^{2}\;\Bigl(\frac{1}{A}\Bigr)^{\varepsilon(A)}\;d .
+\end{equation}
+Here $m$ is the share of pixels with NDVI above the general threshold (roistats G),
+$f=$ growing weeks$/52$, $A$ is \code{ndvi_unbiased} (H), $\varepsilon(A)\in\{2.0,2.5,3.0\}$
+is the exponent bin for $A$ (\code{A_EXPONENT_BINS}), and $d$ is the
+landscape-structure factor. Of these only $d$ uses MESH (J) and Rao's Q (I).
+
+%=====================================================================
+\section{How $d$ is determined, step by step}
+\label{sec:d}
+%=====================================================================
+\subsection{Step 1: reference limits}
+Four numbers are needed: a lower and an upper limit for MESH and for Rao's Q,
+$[\ell_M,u_M]$ and $[\ell_Q,u_Q]$. They are the 5th and 95th percentiles
+(\code{D_REF_PCT = (5, 95)}) of a reference set of roistats values. Where they
+come from is decided by \code{get_d_limits} (Section~\ref{sec:json}).
+
+\subsection{Step 2: rescale to 0--1}
+\begin{equation}
+  M=\mathrm{clip}\!\Bigl(\frac{\mathrm{MESH}_{rel}-\ell_M}{u_M-\ell_M},0,1\Bigr),\qquad
+  Q=\mathrm{clip}\!\Bigl(\frac{\mathrm{RaoQ}-\ell_Q}{u_Q-\ell_Q},0,1\Bigr).
+\end{equation}
+(\code{rescale}.) The clipping means that the lowest 5\,\% and highest 5\,\% of the
+reference values all map to exactly 0 or 1.
+
+\subsection{Step 3: bilinear interpolation of four corners}
+\code{D_CORNERS} gives $d$ at the four corners of the unit square:
+\begin{center}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & $Q=0$ (``Low'' Rao's Q) & $Q=1$ (``High'' Rao's Q)\\
+\midrule
+$M=0$ (``Low'' MESH)  & 0.6 & 0.7\\
+$M=1$ (``High'' MESH) & 0.8 & 1.3\\
+\bottomrule
+\end{tabular}
+\end{center}
+\code{d_continuous} interpolates linearly in each direction:
+\begin{equation}
+  d=0.6(1-M)(1-Q)+0.7(1-M)Q+0.8M(1-Q)+1.3MQ
+   \;=\;0.6+0.1\,Q+0.2\,M+0.4\,MQ .
+  \label{eq:d}
+\end{equation}
+Properties that follow directly from Eq.~\eqref{eq:d}:
+\begin{itemize}[nosep]
+  \item $0.6\le d\le1.3$, so $d$ can change VIBEdex by at most a factor of $1.3/0.6\approx2.17$.
+  \item All coefficients are non-negative, so $d$ is non-decreasing in both $M$ and $Q$.
+        The corner assertion in the code (WF01b l.~367--371, WF02a l.~312--316) enforces
+        exactly this. Partial slopes: $\partial d/\partial Q=0.1+0.4M$ and
+        $\partial d/\partial M=0.2+0.4Q$.
+  \item The $0.4\,MQ$ term is an interaction: a date that is both well connected
+        (high MESH) and heterogeneous (high Rao's Q) gets a disproportionate bonus.
+  \item The words ``Low'' and ``High'' are only the names of the corners. Nothing is
+        classified; $M$ and $Q$ vary continuously.
+\end{itemize}
+
+\subsection{Worked example}
+Take the example limits written in the code comments, $[\ell_M,u_M]=[0.02,0.45]$ and
+$[\ell_Q,u_Q]=[0.02,0.12]$, and a date with $\mathrm{MESH}_{rel}=0.20$,
+$\mathrm{RaoQ}=0.08$:
+\[
+M=\frac{0.20-0.02}{0.43}=0.4186,\qquad Q=\frac{0.08-0.02}{0.10}=0.60,
+\]
+\[
+d=0.6+0.1(0.60)+0.2(0.4186)+0.4(0.4186)(0.60)=0.8442 .
+\]
+(The four-corner form gives $0.1395+0.2442+0.1340+0.3265=0.8442$.)
+
+\subsection{Step 4: use in the index}
+In the per-date loop (WF02a l.~1280--1311; WF01b l.~1746--1790) a date with a missing
+$m$, $A$, MESH or Rao's Q gets NaN. Otherwise $d$ is computed from Eq.~\eqref{eq:d} and
+multiplied into VIBEdex.
+
+%=====================================================================
+\section{The limits and the \code{.json} file}
+\label{sec:json}
+%=====================================================================
+\subsection{Priority chain in \code{get_d_limits}}
+\begin{enumerate}[nosep]
+  \item \textbf{Config.} If both \code{D_MESH_LIMITS} and \code{D_RAOQ_LIMITS} are set,
+        they are used and nothing else is read.
+  \item \textbf{Frozen file.} \code{VIBE_d_reference_limits_<settings>.json} in
+        \code{D_REF_ROOT}. It is used only if the \code{settings} stored in it equal
+        this run's settings; otherwise a warning is printed and the file is ignored.
+  \item \textbf{Pool.} All roistats files found under \code{D_REF_ROOT}
+        (duplicates removed by resolved path and by SHA-1 of the content), keeping only
+        rows whose settings equal this run's. If at least \code{D_REF_MIN_N = 10} values
+        exist, P5/P95 are taken. They are written to the JSON \emph{only} if
+        \code{D_REF_FREEZE = True}; otherwise a note says they will change as data are added.
+  \item \textbf{Provisional.} MESH $(0,1)$ and Rao's Q $(0,0.2)$, with a warning.
+\end{enumerate}
+
+\subsection{What ``settings'' means}
+\code{D_REF_MATCH_COLUMNS}: \code{raoq_input}, \code{raoq_radius_px},
+\code{ndvi_threshold}, \code{mesh_total_area}, \code{mesh_connectivity},
+\code{mesh_ndvi_threshold}. Their normalised values are joined into a tag such as
+\code{ndvi-1-0p25-valid-8-0p6}. The idea is sound: MESH and Rao's Q change meaning with
+each of these settings, so limits made under one set of settings must not rescale values
+made under another.
+
+\subsection{What the JSON contains}
+\code{mesh}, \code{raoq} (the limits), \code{percentiles}, \code{settings},
+\code{settings_tag}, \code{n_files}, \code{n_mesh}, \code{n_raoq}, the pool/glob used,
+a creation time, and the list of files that went in. So it is both the cache of the
+limits and a provenance record.
+
+\subsection{Why the limits must not float}
+Without a frozen value, the percentiles are those of the current pool. Adding one new date
+or site shifts $\ell$ and $u$, hence $M$, $Q$ and $d$ of \emph{every other date}. VIBEdex
+would then depend on what else happens to be on disk. Two further points:
+\begin{itemize}[nosep]
+  \item WF01b pools only the WF01a folders (\code{D_REF_GLOB}), while WF02a pools both
+        WF01a and WF02a files (\code{D_REF_GLOBS}) and has an extra
+        \code{D_REF_POOL = "this_run"} mode. With nothing frozen the two scripts therefore
+        compute different limits for the same site, despite the comment ``same file''.
+  \item With \code{"this_run"}, $d$ is defined relative to the dates of the current run
+        only. That is acceptable for exploration, not for a reported index.
+\end{itemize}
+
+\subsection{Recommended replacement: a limits table in the code}
+Keep the \emph{content} of the JSON, drop the file machinery.
+\begin{lstlisting}
+# Reference limits (P5, P95) frozen on <date> from n = <n> roistats values.
+D_LIMITS = {
+    "ndvi-1-0p25-valid-8-0p6": dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
+}
+
+def get_d_limits(tag):
+    if tag not in D_LIMITS:
+        raise KeyError(f"No d reference limits for settings {tag}; "
+                       "derive them first (derive_d_limits).")
+    lim = D_LIMITS[tag]
+    return dict(mesh=lim["mesh"], raoq=lim["raoq"],
+                source=f"D_LIMITS[{tag!r}]", settings=tag)
+\end{lstlisting}
+The one-off derivation (the existing pooling code, WF02a l.~1172--1217) becomes a separate
+function, \code{derive_d_limits}, that you run on purpose; it prints a line to paste into
+\code{D_LIMITS}. Effects:
+\begin{itemize}[nosep]
+  \item The safety property is kept: a run with unfamiliar settings fails loudly instead of
+        being rescaled with the wrong limits.
+  \item Removed: \code{D_REF_ROOT}, \code{D_REF_POOL}, \code{D_REF_GLOBS}/\code{D_REF_GLOB},
+        \code{D_REF_LIMITS_FILE}, \code{D_REF_MIN_N}, \code{D_REF_FREEZE},
+        \code{D_PROVISIONAL_LIMITS}, the content-hash de-duplication, and the file read/write.
+  \item VIBEdex values are \emph{identical} if the numbers in \code{D_LIMITS} equal those of
+        the current JSON. Test this by running old and new code on the same roistats and
+        comparing $d$.
+  \item Because the table sits in the code, WF01b and WF02a would still need one shared copy.
+        Put \code{A_EXPONENT_BINS}, \code{D_CORNERS}, \code{a_exponent}, \code{rescale},
+        \code{d_continuous} and \code{D_LIMITS} in one small module imported by both.
+\end{itemize}
+The simpler alternative is to set \code{D_MESH_LIMITS} and \code{D_RAOQ_LIMITS} (option~1 of
+the chain, which already exists) and delete the rest. It is shorter but gives up the
+check against changed settings.
+
+\subsection{Things that must \emph{not} be deleted with it}
+\begin{itemize}[nosep]
+  \item In WF02a, \code{D_REF_MATCH_COLUMNS}, \code{run_settings}, \code{_norm_setting} and
+        \code{THIS_RUN_SETTINGS} are also used by \code{local_roistats_ok}
+        (l.~958, 800) to decide whether an existing per-date roistats file can be reused by
+        \code{SKIP_EXISTING}. Keep them; rename the list (for example
+        \code{RUN_SETTINGS_COLUMNS}) so its name no longer says ``d reference''.
+  \item \code{json} is also imported for the Earth Engine credentials (WF02a l.~374), so the
+        import stays.
+\end{itemize}
+
+\subsection{Interaction with the earlier recommendations}
+If \code{mesh_total_area} is removed (first review), the settings tag changes. A frozen JSON
+that still lists \code{mesh_total_area} in its \code{settings} no longer equals the new
+settings, so the code prints ``file NOT used'' and silently falls back to the pool, giving
+new limits. When you switch, copy the old \code{mesh} and \code{raoq} numbers into
+\code{D_LIMITS} under the new tag (if all other settings are unchanged, VIBEdex stays
+identical) and archive the old JSON as provenance.
+
+%=====================================================================
+\section{Removing the legacy $d$}
+\label{sec:legacy}
+%=====================================================================
+\subsection{What it is}
+\code{d_legacy_split} is the v2.0 factor: the v2.0 corner table (\code{D_CORNERS_V20},
+with the 0.7 and 0.6 corners the other way round) applied by a hard split at
+\code{HIGH_LOW_SPLIT = 0.5} on the \emph{unscaled} MESH and Rao's Q. It is written to the
+audit file and shown as ``(legacy split d = \dots)'' in WF01b's printout; it multiplies
+nothing.
+
+\subsection{Why it should go}
+\begin{itemize}[nosep]
+  \item It has no effect on VIBEdex.
+  \item It is no longer comparable: the 0.5 split came from the era of rescaled multi-band Rao's
+        Q. Since WF01a v2.2 Rao's Q is raw NDVI, and the code's own provisional limit
+        (0.2) and example limits (0.02--0.12) show that values near 0.5 are not expected.
+        The legacy column would therefore almost always say ``Low'' for Rao's Q.
+  \item It carries an extra assertion (\code{set(D_CORNERS) == set(D_CORNERS_V20)}) and a second
+        corner table that must be kept in step.
+\end{itemize}
+
+\subsection{Edits}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.1cm}p{3.5cm}p{7.4cm}@{}}
+\toprule
+Script & Lines & Remove\\
+\midrule
+WF02a & 240--245, 247 & \code{D_CORNERS_V20}, \code{HIGH_LOW_SPLIT}\\
+WF02a & 317 & \code{assert set(D_CORNERS) == set(D_CORNERS_V20)}\\
+WF02a & 1099--1100 & \code{high_low()}\\
+WF02a & 1262 & schema row \code{d_legacy_split}\\
+WF02a & 1283--1284, 1307 & computation and the record entry\\
+WF01b & 343--348, 364 & \code{D_CORNERS_V20}, \code{HIGH_LOW_SPLIT}\\
+WF01b & 372 & the same assertion\\
+WF01b & 1536--1537 & \code{high_low()}\\
+WF01b & 1715, 1752, 1780, 1787 & schema row, computation, record entry, printout\\
+WF01b & docstring 84--88 & mention of the legacy corners (keep the note about the
+        swapped corners in the change log)\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the audit file \code{sits-vibe-components}, column T (\code{d_legacy_split}) disappears and
+\code{d_limits_source}, \code{VIBE-Index}, \code{d_ref_settings} move from U, V, W to T, U, V.
+Both scripts write this same schema (``WF01b schema''), so change both.
+
+%=====================================================================
+\section{Suggested order of work}
+%=====================================================================
+\begin{enumerate}[nosep]
+  \item Open the current \code{VIBE_d_reference_limits_*.json} and note its \code{settings} and
+        the four limit values.
+  \item Remove the legacy $d$ (no numerical change).
+  \item Create the shared module and \code{D_LIMITS} with those four numbers under the current
+        tag; replace \code{get_d_limits}; move the pooling code into \code{derive_d_limits}.
+  \item Run old and new code on the same roistats; confirm identical $d$ and VIBEdex.
+  \item Only then remove \code{mesh_total_area} and \code{raoq_normalized} and re-key the table
+        to the new tag.
+\end{enumerate}
+
+\end{document}

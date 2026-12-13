@@ -7,6 +7,50 @@ Revised:        06 Dec 2026
 
 
 -------------------------------------
+###################
+RL_WF01a_v2.3.py
+####################
+
+---------  Modifications --------------------------
+A. Modifications
+    * eliminate "raoq_normalized" from script
+    * eliminate "mesh_total_area" (why valid or roi?)
+    * see above for RL_WF02a_v1.0.py
+
+
+--------  Changes to Outputs --------------------------
+A. Restructure and Rename a .csv
+Restructure "UMA_S2_20220106_roistats.csv" as follows:
+Column      Data
+-------     -----
+    A       row 
+    B       date
+    C       total_area-m2               (formerly "area_total_m2")
+    D       total_px_ct                 (formerly "n_px_total")
+    E       ndvi_threshold 
+    F       ndvi-px-ct_to_total-px-ct   (formerly "ratio_gt_0p25_to_total")
+    G       ndvi_unbsed-mean_roi        (formerly "ndvi_unbiased")
+    H       ndbi_threshold  
+    I       ndbi_unbsed-mean_roi        (formerly "ndbi_unbiased")
+    J       raoq_spectral-input         (formerly "raoq_input")
+    K       raoq_px-ct-window           (formerly "raoq_radius_px")
+    L       raoq_px-ct                  (formerly, "n_px_raoq")
+    M       raoq_mean_roi               (formerly "raoq_roi")
+    N       mesh_neighbors              (formerly "mesh_connectivity")
+    O       mesh_habitat-threshold      (formerly "mesh_ndvi_threshold")
+    P       mesh_area-m2                (formerly "mesh_raw_m2")
+    Q       mesh_patches_ct             (formerly "n_patches")
+    R       VIBEdex
+
+Rename from:
+    "UMA_S2_20220106_roistats.csv"
+Rename to:
+    "sidate_20220106_lat19.190335_lon-100.088829.csv"
+
+
+
+
+
 
 
 

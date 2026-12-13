@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.4)  7 DEC 2026 10:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.4)  13 DEC 2026 13:10
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1346,7 +1346,7 @@ Package csquotes Info: ... found 'babel' package.
 Package csquotes Info: Adjusting default style.
 Package csquotes Info: Redefining alias 'default' -> 'english'.
 LaTeX Font Info:    Trying to load font information for T1+pplx on input line 2
-21.
+32.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/t1pplx.fd
 File: t1pplx.fd 2004/09/06 font definitions for T1/pplx.
@@ -1354,24 +1354,24 @@ File: t1pplx.fd 2004/09/06 font definitions for T1/pplx.
 (./Logic+Assumptions_WF-Series-02.aux)
 \openout1 = `Logic+Assumptions_WF-Series-02.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 221.
-LaTeX Font Info:    ... okay on input line 221.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 232.
+LaTeX Font Info:    ... okay on input line 232.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -1452,8 +1452,8 @@ Package biblatex Info: Trying to load bibliographic data...
 Package biblatex Info: ... file 'Logic+Assumptions_WF-Series-02.bbl' found.
 
 (./Logic+Assumptions_WF-Series-02.bbl)
-Package biblatex Info: Reference section=0 on input line 221.
-Package biblatex Info: Reference segment=0 on input line 221.
+Package biblatex Info: Reference section=0 on input line 232.
+Package biblatex Info: Reference segment=0 on input line 232.
 
 (/usr/local/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
@@ -1491,16 +1491,16 @@ Package pdflscape Info: Auto-detected driver: pdftex on input line 81.
 ))
 \footinsdefault=\insert251
 \FN@cache251=\box91
-LaTeX Info: Redefining \microtypecontext on input line 221.
-Package microtype Info: Applying patch `item' on input line 221.
-Package microtype Info: Applying patch `toc' on input line 221.
-Package microtype Info: Applying patch `eqnum' on input line 221.
+LaTeX Info: Redefining \microtypecontext on input line 232.
+Package microtype Info: Applying patch `item' on input line 232.
+Package microtype Info: Applying patch `toc' on input line 232.
+Package microtype Info: Applying patch `eqnum' on input line 232.
 
 
-Package microtype Warning: Unable to apply patch `footnote' on input line 221.
+Package microtype Warning: Unable to apply patch `footnote' on input line 232.
 
-Package microtype Info: Applying patch `verbatim' on input line 221.
-LaTeX Info: Redefining \microtypesetup on input line 221.
+Package microtype Info: Applying patch `verbatim' on input line 232.
+LaTeX Info: Redefining \microtypesetup on input line 232.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
@@ -1518,7 +1518,7 @@ Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: hyperref package is loaded.
 Package caption Info: listings package is loaded.
 Package caption Info: End \AtBeginDocument code.
-Package hyperref Info: Link coloring OFF on input line 221.
+Package hyperref Info: Link coloring OFF on input line 232.
 
 (./Logic+Assumptions_WF-Series-02.out) (./Logic+Assumptions_WF-Series-02.out)
 \@outlinefile=\write5
@@ -1530,51 +1530,51 @@ Package microtype Info: Character `029' is missing
 (microtype)             in font `T1/pplx/m/sc/14.4'.
 (microtype)             Ignoring protrusion settings for this character.
 LaTeX Font Info:    Trying to load font information for OT1+pplx on input line 
-236.
+247.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/ot1pplx.fd
 File: ot1pplx.fd 2004/09/06 font definitions for OT1/pplx.
 )
 LaTeX Font Info:    Trying to load font information for OML+zplm on input line 
-236.
+247.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/omlzplm.fd
 File: omlzplm.fd 2002/09/08 Fontinst v1.914 font definitions for OML/zplm.
 )
 LaTeX Font Info:    Trying to load font information for OMS+zplm on input line 
-236.
+247.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/omszplm.fd
 File: omszplm.fd 2002/09/08 Fontinst v1.914 font definitions for OMS/zplm.
 )
 LaTeX Font Info:    Trying to load font information for OMX+zplm on input line 
-236.
+247.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/omxzplm.fd
 File: omxzplm.fd 2002/09/08 Fontinst v1.914 font definitions for OMX/zplm.
 )
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 15.0049pt on input line 236.
+(Font)              scaled to size 15.0049pt on input line 247.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 10.42007pt on input line 236.
+(Font)              scaled to size 10.42007pt on input line 247.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 8.33606pt on input line 236.
+(Font)              scaled to size 8.33606pt on input line 247.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 15.0049pt on input line 236.
+(Font)              scaled to size 15.0049pt on input line 247.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 10.42007pt on input line 236.
+(Font)              scaled to size 10.42007pt on input line 247.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 8.33606pt on input line 236.
+(Font)              scaled to size 8.33606pt on input line 247.
 LaTeX Font Info:    Trying to load font information for OT1+zplm on input line 
-236.
+247.
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/ot1zplm.fd
 File: ot1zplm.fd 2002/09/08 Fontinst v1.914 font definitions for OT1/zplm.
@@ -1583,10 +1583,10 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `zplm' (encoding: OT1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-<graphics/UMA_Logo.png, id=63, 495.8525pt x 158.5925pt>
+<graphics/UMA_Logo.png, id=272, 495.8525pt x 158.5925pt>
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 252.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 263.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1602,7 +1602,7 @@ ocal/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc}
  <./graphics/UMA_Logo.png>]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 283.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 294.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1618,19 +1618,19 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 12.50409pt on input line 307.
+(Font)              scaled to size 12.50409pt on input line 318.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 9.37807pt on input line 307.
+(Font)              scaled to size 9.37807pt on input line 318.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 7.29405pt on input line 307.
+(Font)              scaled to size 7.29405pt on input line 318.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 12.50409pt on input line 307.
+(Font)              scaled to size 12.50409pt on input line 318.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 9.37807pt on input line 307.
+(Font)              scaled to size 9.37807pt on input line 318.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 7.29405pt on input line 307.
+(Font)              scaled to size 7.29405pt on input line 318.
 
-Overfull \hbox (14.35623pt too wide) in paragraph at lines 304--308
+Overfull \hbox (14.35623pt too wide) in paragraph at lines 315--319
 \T1/cmtt/m/n/12 scene_cloud_percent \T1/pplx/m/n/12 (-20) nor-mally comes from 
 the im-age meta-data (\T1/cmtt/m/n/12 CLOUDY_PIXEL_PERCENTAGE
  []
@@ -1638,13 +1638,13 @@ the im-age meta-data (\T1/cmtt/m/n/12 CLOUDY_PIXEL_PERCENTAGE
 [3{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}
 ]
 LaTeX Font Info:    Trying to load font information for TS1+pplx on input line 
-356.
+367.
  (/usr/local/texlive/2026/texmf-dist/tex/latex/psnfss/ts1pplx.fd
 File: ts1pplx.fd 2004/09/06 font definitions for TS1/pplx.
 )
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 396.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 407.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1657,7 +1657,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 [4]
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 442.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 453.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1668,9 +1668,28 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [5]
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <12> not available
+(Font)              Font shape `T1/cmtt/m/n' tried instead on input line 477.
+
+Underfull \hbox (badness 1178) in paragraph at lines 497--505
+[]\T1/pplx/m/n/12 (+20) Two thresh-olds ex-ist. Only
+ []
+
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 455.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 514.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[6]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 567.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 
@@ -1680,43 +1699,592 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                You might also make \topmargin smaller:
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
-[6]
+[7]
 
-LaTeX Warning: Empty bibliography on input line 458.
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 599.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 599.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\UrlFont' on input line 599.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 599.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\endgroup' on input line 599.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 599.
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 614.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[8]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 664.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[9]
+
+Package paralist Warning: Incorrect label; no or multiple counters.
+(paralist)                The label is: nosep on input line 697.
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 720.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[10]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 763.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 763.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\UrlFont' on input line 763.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 763.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\endgroup' on input line 763.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 763.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 763.
+
+
+Overfull \hbox (2.0194pt too wide) in paragraph at lines 768--777
+ [] 
+ []
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 781.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[11]
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 11.40997pt on input line 791.
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 6.25204pt on input line 791.
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 11.40997pt on input line 791.
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 6.25204pt on input line 791.
+
+Underfull \hbox (badness 5036) in paragraph at lines 796--797
+[]|\T1/pplx/m/n/10.95 (+20) Keep only $\T1/cmtt/m/n/10.95 area _ total = area _
+ valid$\T1/pplx/m/n/10.95 (+20) ; delete
+ []
+
+
+Package paralist Warning: Incorrect label; no or multiple counters.
+(paralist)                The label is: nosep on input line 809.
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 824.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[12]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\UrlFont' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\endgroup' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\UrlFont' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 848.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\endgroup' on input line 848.
+
+
+Overfull \hbox (1.51906pt too wide) in paragraph at lines 856--858
+[]$\OML/zplm/m/it/12 A[] \OT1/zplm/m/n/12 = \OML/zplm/m/it/12 A[]$\T1/pplx/m/n/
+12 (-20) : ge-o-met-ric area of the cir-cle poly-gon ($\T1/cmtt/m/n/12 area _ o
+f _ interest . area(maxError =
+ []
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 874.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 874.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\UrlFont' on input line 874.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 874.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\endgroup' on input line 874.
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 881.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[13]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 895.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 895.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\UrlFont' on input line 895.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 895.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\endgroup' on input line 895.
+
+
+Overfull \hbox (1.33342pt too wide) in paragraph at lines 916--916
+[]|\T1/pplx/m/n/10.95 (-20) Default| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 919--919
+[]|$\T1/cmtt/m/n/10.95 MESH _ NDVI _
+ []
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 927.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[14]
+
+Package paralist Warning: Incorrect label; no or multiple counters.
+(paralist)                The label is: nosep on input line 928.
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 979.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[15]
+LaTeX Font Info:    Font shape `T1/cmtt/bx/it' in size <20.74> not available
+(Font)              Font shape `T1/cmtt/m/it' tried instead on input line 1012.
+
+LaTeX Font Info:    Font shape `U/msa/m/n' will be
+(Font)              scaled to size 21.61124pt on input line 1012.
+LaTeX Font Info:    Font shape `U/msb/m/n' will be
+(Font)              scaled to size 21.61124pt on input line 1012.
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1035.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[16]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1078.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[17]
+Underfull \hbox (badness 10000) in paragraph at lines 1098--1102
+[]
+ []
+
+
+Underfull \hbox (badness 2359) in paragraph at lines 1132--1134
+[]|\T1/pplx/m/n/10.95 (+20) Delete schema (l. 773--774) and value (l. 921); cha
+nge
+ []
+
+
+Underfull \hbox (badness 3623) in paragraph at lines 1134--1136
+[]|\T1/pplx/m/n/10.95 (+20) Remove $\T1/cmtt/m/n/10.95 "O" : "raoq _ normalized
+"$ \T1/pplx/m/n/10.95 (+20) from $\T1/cmtt/m/n/10.95 ROISTATS _ TEMPLATE$
+ []
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1138.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[18]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1182.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[19]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1196.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1196.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1207.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1207.
+
+
+Overfull \hbox (36.20299pt too wide) detected at line 1242
+[][][]\OML/zplm/m/it/12 d \OT1/zplm/m/n/12 = \OT1/pplx/m/n/12 0.6\OT1/zplm/m/n/
+12 (\OT1/pplx/m/n/12 1 \OMS/zplm/m/n/12 ^^@ \OML/zplm/m/it/12 M\OT1/zplm/m/n/12
+ )(\OT1/pplx/m/n/12 1 \OMS/zplm/m/n/12 ^^@ \OML/zplm/m/it/12 Q\OT1/zplm/m/n/12 
+) + \OT1/pplx/m/n/12 0.7\OT1/zplm/m/n/12 (\OT1/pplx/m/n/12 1 \OMS/zplm/m/n/12 ^
+^@ \OML/zplm/m/it/12 M\OT1/zplm/m/n/12 )\OML/zplm/m/it/12 Q \OT1/zplm/m/n/12 + 
+\OT1/pplx/m/n/12 0.8\OML/zplm/m/it/12 M\OT1/zplm/m/n/12 (\OT1/pplx/m/n/12 1 \OM
+S/zplm/m/n/12 ^^@ \OML/zplm/m/it/12 Q\OT1/zplm/m/n/12 ) + \OT1/pplx/m/n/12 1.3\
+OML/zplm/m/it/12 MQ  \OT1/zplm/m/n/12 =  \OT1/pplx/m/n/12 0.6 \OT1/zplm/m/n/12 
++ \OT1/pplx/m/n/12 0.1 \OML/zplm/m/it/12 Q \OT1/zplm/m/n/12 + \OT1/pplx/m/n/12 
+0.2 \OML/zplm/m/it/12 M \OT1/zplm/m/n/12 + \OT1/pplx/m/n/12 0.4 \OML/zplm/m/it/
+12 MQ\OT1/pplx/m/n/12 .
+ []
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1242.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[20]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 1274.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 1274.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\UrlFont' on input line 1274.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 1274.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\endgroup' on input line 1274.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 1277.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\<def>-command' on input line 1277.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\UrlFont' on input line 1277.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\begingroup' on input line 1277.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\endgroup' on input line 1277.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 1277.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `subscript' on input line 1277.
+
+
+Package paralist Warning: Incorrect label; no or multiple counters.
+(paralist)                The label is: nosep on input line 1278.
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1289.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[21]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1329.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+
+LaTeX Font Warning: Font shape `T1/cmtt/m/n' in size <153.57375> not available
+(Font)              size <35.83> substituted on input line 1329.
+
+[22]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1373.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[23]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1375.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 1375.
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1404--1405
+[]|$\T1/cmtt/m/n/10.95 assertset(D _ CORNERS ) = = set(D _ CORNERS _
+ []
+
+
+Underfull \hbox (badness 6412) in paragraph at lines 1411--1411
+[]|\T1/pplx/m/n/10.95 (+20) 1715, 1752, 1780,
+ []
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1420.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[24]
+
+Package paralist Warning: Incorrect label; no or multiple counters.
+(paralist)                The label is: nosep on input line 1424.
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1441.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[25]
+
+LaTeX Warning: Empty bibliography on input line 1444.
 
 (./Logic+Assumptions_WF-Series-02.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-08-10>
  ***********
+
+
+LaTeX Font Warning: Size substitutions with differences
+(Font)              up to 117.74374pt have occurred.
+
 Package rerunfilecheck Info: File `Logic+Assumptions_WF-Series-02.out' has not 
 changed.
-(rerunfilecheck)             Checksum: B7734E55EC2CD4EE1DDF38F8167936AD;2366.
+(rerunfilecheck)             Checksum: 262CC6356DF9EBAD85CEE72D4C995EF3;12766.
 Package logreq Info: Writing requests to 'Logic+Assumptions_WF-Series-02.run.xm
 l'.
 \openout1 = `Logic+Assumptions_WF-Series-02.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 41435 strings out of 467099
- 791317 string characters out of 5408266
- 1857187 words of memory out of 5000000
- 69776 multiletter control sequences out of 15000+600000
- 692234 words of font info for 301 fonts, out of 8000000 for 9000
+ 42510 strings out of 467099
+ 802383 string characters out of 5408266
+ 2170910 words of memory out of 5000000
+ 70375 multiletter control sequences out of 15000+600000
+ 733201 words of font info for 548 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 107i,16n,108p,1207b,5160s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb>
-</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><
-/usr/local/texlive/2026/texmf-dist/fonts/type1/public/fpl/fplrc8a.pfb></usr/loc
-al/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sftt1200.pfb></usr/local
-/texlive/2026/texmf-dist/fonts/type1/urw/palatino/uplb8a.pfb></usr/local/texliv
-e/2026/texmf-dist/fonts/type1/urw/palatino/uplbi8a.pfb></usr/local/texlive/2026
-/texmf-dist/fonts/type1/urw/palatino/uplr8a.pfb></usr/local/texlive/2026/texmf-
-dist/fonts/type1/urw/palatino/uplri8a.pfb>
-Output written on Logic+Assumptions_WF-Series-02.pdf (6 pages, 169378 bytes).
+ 107i,17n,108p,1207b,5160s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
+></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb>
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></
+usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></u
+sr/local/texlive/2026/texmf-dist/fonts/type1/public/mathpazo/fplmr.pfb></usr/lo
+cal/texlive/2026/texmf-dist/fonts/type1/public/mathpazo/fplmri.pfb></usr/local/
+texlive/2026/texmf-dist/fonts/type1/public/fpl/fplrc8a.pfb></usr/local/texlive/
+2026/texmf-dist/fonts/type1/public/cm-super/sfit1095.pfb></usr/local/texlive/20
+26/texmf-dist/fonts/type1/public/cm-super/sfit2074.pfb></usr/local/texlive/2026
+/texmf-dist/fonts/type1/public/cm-super/sftc1440.pfb></usr/local/texlive/2026/t
+exmf-dist/fonts/type1/public/cm-super/sftt1095.pfb></usr/local/texlive/2026/tex
+mf-dist/fonts/type1/public/cm-super/sftt1200.pfb></usr/local/texlive/2026/texmf
+-dist/fonts/type1/public/cm-super/sftt1440.pfb></usr/local/texlive/2026/texmf-d
+ist/fonts/type1/public/cm-super/sftt3583.pfb></usr/local/texlive/2026/texmf-dis
+t/fonts/type1/urw/palatino/uplb8a.pfb></usr/local/texlive/2026/texmf-dist/fonts
+/type1/urw/palatino/uplbi8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1
+/urw/palatino/uplr8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/urw/pa
+latino/uplri8a.pfb>
+Output written on Logic+Assumptions_WF-Series-02.pdf (25 pages, 432575 bytes).
 PDF statistics:
- 168 PDF objects out of 1000 (max. 8388607)
- 140 compressed objects within 2 object streams
- 41 named destinations out of 1000 (max. 500000)
- 94850 words of extra memory for PDF output out of 106986 (max. 10000000)
+ 661 PDF objects out of 1000 (max. 8388607)
+ 590 compressed objects within 6 object streams
+ 210 named destinations out of 1000 (max. 500000)
+ 144930 words of extra memory for PDF output out of 154059 (max. 10000000)
 

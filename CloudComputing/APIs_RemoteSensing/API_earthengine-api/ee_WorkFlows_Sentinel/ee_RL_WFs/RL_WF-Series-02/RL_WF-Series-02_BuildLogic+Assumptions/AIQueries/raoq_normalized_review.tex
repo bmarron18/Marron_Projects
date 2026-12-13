@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}\urlstyle{tt}
+\DeclareRobustCommand{\code}[1]{\path{#1}}
+\usepackage{listings}
+\usepackage[margin=2.4cm]{geometry}
+\emergencystretch=2em
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,columns=fullflexible,keepspaces=true}
+
+\title{Can \code{raoq_normalized} be eliminated?}
+\author{}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Answer}
+\textbf{Yes.} Since WF01a~v2.2 the column is a dead constant: it is always the
+string \code{"False"}, no calculation reads it, and the information it once carried
+is now carried by \code{raoq_input}. The only real cost is that it sits at roistats
+letter~O, so removing it shifts the letters of the 12 columns after it
+(P$\to$O, \dots, AA$\to$Z). That cost is purely cosmetic for the code (see
+Section~\ref{sec:cost}), but it affects any external file, spreadsheet or note that
+refers to columns by letter.
+
+\section{What it was and why it is still there}
+Up to WF01a~v2.1, Rao's Q was computed on several bands rescaled to 0--1
+(\code{RAOQ_NORMALIZE}, \code{RAOQ_NORM_MODE}, \code{RAOQ_PCT*},
+\code{RAOQ_LIMITS_CSV}, \code{RAOQ_FIXED_LIMITS}), and column O recorded whether the
+rescaling had been applied. In v2.2 Rao's Q became NDVI-only on raw values
+(single band, $d_{ij}=|\mathrm{ndvi}_i-\mathrm{ndvi}_j|$, $3\times3$ window), and all
+of those settings were removed. The v2.2 change log (WF01a l.~89--92) says:
+``ROISTATS O (raoq\_normalized) is kept for stable letters and is always
+\code{"False"}.'' So the column survives only to keep the A--AA lettering intact.
+
+\section{Every occurrence in the five scripts}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.1cm}p{2.4cm}p{8.6cm}@{}}
+\toprule
+Script & Line(s) & Role\\
+\midrule
+WF01a v2.3 & 91 & Docstring: ``kept for stable letters''\\
+WF01a v2.3 & 756--757 & Entry in \code{ROISTATS_SCHEMA} (letter O)\\
+WF01a v2.3 & 791 & \code{"raoq_normalized": "False"} in \code{ROISTAT_VALUES}\\
+WF02a v1.0 & 773--774 & Entry in \code{ROISTATS_SCHEMA}\\
+WF02a v1.0 & 921 & \code{"raoq_normalized": "False"} in the GEE feature\\
+WF01b v2.4 & 314 & Entry ``O'' in \code{ROISTATS_TEMPLATE}\\
+\bottomrule
+\end{tabular}
+\end{center}
+There is no use in any computation, filter, comparison or plot. It is not in
+\code{D_REF_MATCH_COLUMNS} (the settings that decide which runs are pooled for the
+VIBE reference limits), not in the \code{needed} columns that WF01b checks, and not
+in \code{FREQ_VARIABLES}. Only the structural constants know about it: the
+\code{assert len(ROISTAT_COLUMNS) == 27} lines (WF01a l.~805, WF02a l.~791) and the
+``27 columns A..AA'' wording in the docstrings.
+
+\section{Is any information lost?}
+No. The only thing O could ever distinguish is ``old multi-band, rescaled Rao's Q''
+from ``new NDVI-only, raw Rao's Q''. That distinction is already made by
+\code{raoq_input} (column Y): it is absent from files of v2.1 or older, and WF01b
+prints a note when it is missing (l.~1169--1171). WF02a also asserts
+\code{RAOQ_INPUT == "ndvi"} (l.~299). Files made before v2.2 have no way of being
+confused with current ones.
+
+\section{What actually depends on the letters}
+\label{sec:cost}
+Searching for letter-based access in the three scripts that read roistats:
+\begin{itemize}[nosep]
+  \item Part C of WF01b uses only \code{letters["G"]} (l.~1149) and \code{m.cols["G"]}
+        (l.~1726), that is the ratio column. G comes before O and does not move.
+  \item Everything else (H, I, J, \dots) is read by name through \code{A_COL},
+        \code{RAOQ_COL}, \code{MESH_COL}, \code{MESH_THR_COL}.
+  \item The remaining use of the letters is the check at l.~1154--1162, which prints
+        ``columns match the standard letters A--AA'' or a NOTE that some columns are
+        ``not at their standard letter''. It is a report, not a test that stops the run.
+  \item WF01a only uses the letters to print its column listing (l.~1217); WF02a to
+        write \code{sits_column_key.csv}.
+\end{itemize}
+So no calculation changes. What changes is (i) the printed letters, (ii) the NOTE that
+a current WF01b prints on old 27-column files after the template is re-lettered, and
+(iii) any spreadsheet, R or Python code of your own that reads roistats by position.
+
+\paragraph{Backward compatibility in WF02a.}
+\code{local_roistats_ok} (l.~955) tests \code{set(ROISTAT_COLUMNS) <= set(df.columns)},
+a subset test. Existing per-date roistats that still contain O pass it, so
+\code{SKIP_EXISTING} will not force a new Earth Engine run, and the assembly steps
+(l.~1044, 1060) select columns by name, so O is simply dropped from the merged files.
+
+\section{Options}
+\begin{description}[style=nextline]
+  \item[A. Keep it as is]
+        Zero risk, no re-lettering, a permanently useless column (``False'' in every row).
+  \item[B. Remove only \code{raoq_normalized}]
+        Letters P--AA each move one position left. 26 columns, A--Z.
+  \item[C. Remove it together with \code{mesh_total_area} (recommended if you remove either)]
+        The earlier review concluded that \code{mesh_total_area} (column T) can also go
+        once \code{MESH_TOTAL_AREA} is fixed to \code{"valid"}. Doing both in
+        \emph{one} schema change re-letters the file once instead of twice and gives a
+        25-column schema, A--Y. Columns that change letter:
+\end{description}
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{\hspace{1.2cm}}lll@{}}
+\toprule
+Column & Now & New (C) & Column & Now & New (C)\\
+\midrule
+\code{mesh_raw_m2} & P & O & \code{ndbi_threshold} & V & T\\
+\code{mesh_raw_ha} & Q & P & \code{n_px_ndbi_gt_<Tb>} & W & U\\
+\code{n_patches} & R & Q & \code{ndbi_mean_gt_<Tb>} & X & V\\
+\code{area_total_m2} & S & R & \code{raoq_input} & Y & W\\
+\code{ndbi_unbiased} & U & S & \code{mesh_connectivity} & Z & X\\
+ & & & \code{mesh_ndvi_threshold} & AA & Y\\
+\bottomrule
+\end{tabular}
+\end{center}
+A--N (including G, H, I, J, which VIBE uses) are unchanged in all options. The letters
+quoted in the Cell~5 Part~B documentation (``U and Y'', ``AA'') would become
+S, W and Y under option C.
+
+\section{Edits needed (option B or C)}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.1cm}p{10.8cm}@{}}
+\toprule
+Script & Change\\
+\midrule
+WF01a & Delete the schema entry (l.~756--757) and the value (l.~791); change the assert
+        (l.~805) to the new count; update the docstring (l.~91 and the ``27 columns''
+        wording) and add a change-log line (``v2.4: raoq\_normalized removed'').\\
+WF02a & Delete schema (l.~773--774) and value (l.~921); change \code{assert len(...)==27}
+        (l.~791) and the two ``27 columns A..AA'' strings (l.~47, 81).\\
+WF01b & Remove \code{"O": "raoq_normalized"} from \code{ROISTATS_TEMPLATE} (l.~314) and
+        re-letter P--AA as in the table; update the letter mentions in the docstring.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Optional simplification in WF01b.}
+Because only G is ever looked up by letter, the hard-coded letter template could be
+replaced by letters derived from each file's own header (position $\to$ letter). Then
+the ``not at their standard letter'' NOTE disappears, old and new files both read
+cleanly, and future schema changes never need to touch WF01b's template.
+
+\paragraph{What I would \emph{not} remove.}
+\code{raoq_input} (Y) is also a constant (\code{"ndvi"}, enforced by an assert), but it
+is the discriminator for pre-v2.2 files and one of the \code{D_REF_MATCH_COLUMNS}, so it
+still has a job. \code{raoq_radius_px} (N) is a real setting and a pooling key.
+
+\end{document}

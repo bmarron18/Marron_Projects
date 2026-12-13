@@ -1,0 +1,570 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+
+\usepackage{url}\urlstyle{tt}\DeclareRobustCommand{\code}[1]{\path{#1}}
+\emergencystretch=2em
+\newcommand{\MESH}{\mathrm{MESH}}
+\newcommand{\Atot}{A_{tot}}
+\newcommand{\Tm}{T_{mesh}}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{gray!60},
+  backgroundcolor=\color{gray!6},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\title{MESH in the WF01a / WF01b / WF02a workflow\\
+\large What the code computes, what the Cell~5 Part~B documentation means,\\
+and answers to three design questions}
+\author{}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+%=====================================================================
+\section*{Summary of the answers}
+%=====================================================================
+\begin{description}[style=nextline,leftmargin=0pt]
+  \item[Is it possible to eliminate \code{mesh_total_area}?]
+        \textbf{Yes.} Despite its name it is \emph{not} an area. In the code
+        it is a text switch (\code{MESH_TOTAL_AREA = "valid" | "roi"}) that
+        selects how the denominator $\Atot$ is defined, and it is copied into
+        roistats column~T as a text label. The numeric $\Atot$ is
+        \code{area_total_m2} (column~S) and must stay. Fix the definition to
+        \code{"valid"}, delete the switch, the assert, the frequency-table
+        entry and the pooling match column. Column~T itself should either be
+        kept as a constant text field (no change to the column letters) or be
+        dropped together with a re-lettering of U--AA (Section~\ref{sec:q1}).
+  \item[Why a choice between \code{valid} and \code{roi}?]
+        There is no strong reason for one. The two options differ by a
+        simple, exactly known factor, $\MESH_{rel}^{roi}=\MESH_{rel}^{valid}\,v^{2}$
+        with $v=A_{valid}/A_{roi}$, so the switch only changes how cloud cover
+        enters the number. \code{"valid"} is the only variant in which
+        numerator and denominator come from the same pixel mask, it is the
+        variant WF01b treats as the standard (it warns otherwise), and the VIBE
+        reference limits are calibrated on a single definition
+        (Section~\ref{sec:q2}).
+  \item[How does the NDVI threshold affect patch selection?]
+        Two thresholds exist. Only \code{MESH_NDVI_THRESHOLD} (0.60 in WF02a;
+        roistats column AA) defines patches in WF01a~v2.3+/WF02a. The general
+        \code{NDVI_THRESHOLD} (0.25, column~D) no longer does (it did in
+        WF01a~$\le$~v2.2). A pixel is habitat iff $\mathrm{NDVI}>\Tm$; patches
+        are the 8-connected (or 4-connected) components of that set.
+        $\MESH_{rel}$ is non-increasing in $\Tm$, and the habitat set shrinks
+        nested, so the threshold sets both how much habitat exists and how it
+        is connected (Section~\ref{sec:q3}).
+\end{description}
+
+\paragraph{Sources reviewed.}
+\code{RL_WF01b_v2.4.py} (Part B, MESH; Part C, VIBE settings) and
+\code{RL_WF02a_v1.0.py} (the GEE MESH calculation, function
+\code{date_roistats}). WF01a itself was not supplied. WF02a states that its
+roistats are identical to WF01a~v2.3, so the GEE part below is taken from
+WF02a. Line numbers refer to the files as received.
+
+%=====================================================================
+\section{Overview: where MESH is computed}
+%=====================================================================
+MESH is computed in two different places, and it helps to keep them apart.
+
+\begin{enumerate}
+  \item \textbf{Google Earth Engine side (WF01a, WF02a).} For each date, the
+        server builds a habitat mask, turns it into patches, sums the squared
+        patch areas and divides by $\Atot$. The result is written to roistats
+        as columns J (\code{mesh_relative}), P (\code{mesh_raw_m2}),
+        Q (\code{mesh_raw_ha}), R (\code{n_patches}), S (\code{area_total_m2}),
+        T (\code{mesh_total_area}), Z (\code{mesh_connectivity}) and AA
+        (\code{mesh_ndvi_threshold}). WF01a additionally exports a 2-band
+        raster (\code{patch_id}, \code{patch_area_m2}). WF02a exports no raster.
+  \item \textbf{Local side (WF01b Part B, the ``Cell~5'' you pasted).} It reads
+        the raster and roistats of one date, \emph{recomputes} MESH from the raster
+        and compares it with the roistats value, checks that the raster matches
+        the NDVI pixel table, draws maps, and warns when the result is saturated.
+        It is therefore both a visualisation and an audit of the GEE number.
+        Part~C (VIBE) then uses only the roistats value in column~J.
+\end{enumerate}
+
+%=====================================================================
+\section{The mathematics}
+%=====================================================================
+\subsection{Definition}
+Let the reference area be $\Atot$ and let the habitat form $n$ patches of areas
+$a_1,\dots,a_n$ (a patch is one connected set of habitat pixels). The effective
+mesh size (Jaeger 2000) is
+\begin{equation}
+  \MESH=\frac{1}{\Atot}\sum_{i=1}^{n}a_i^{2}\quad[\mathrm{m^2}],
+  \qquad
+  \MESH_{rel}=\frac{\MESH}{\Atot}=\sum_{i=1}^{n}\Bigl(\frac{a_i}{\Atot}\Bigr)^{2}=\sum_i s_i^{2}.
+  \label{eq:mesh}
+\end{equation}
+In the code these are \code{mesh_raw_m2} and \code{mesh_relative}
+(WF02a lines 903--904), with \code{mesh_raw_ha} $=$ \code{mesh_raw_m2}$/10^4$.
+
+\textbf{Interpretation.} Put two random points in the reference area. The
+probability that both fall in patch $i$ is $s_i^2$; summing over patches gives
+the probability that they fall in the \emph{same} patch. $\MESH$ is that
+probability times $\Atot$: the expected size of the habitat patch reachable from
+a random point, counting non-habitat points as contributing zero.
+
+\subsection{Bounds}
+Let $s_1=\max_i s_i$ and $p=\sum_i s_i$ the habitat share of $\Atot$. Then
+\begin{equation}
+  s_1^{2}\;\le\;\MESH_{rel}\;\le\;s_1\,p\;\le\;p\;\le\;1.
+  \label{eq:bounds}
+\end{equation}
+The upper bound follows from $\sum s_i^2\le s_1\sum s_i$. The consequences are:
+\begin{itemize}[nosep]
+  \item with no habitat, $\MESH_{rel}=0$; with all of $\Atot$ in one patch,
+        $\MESH_{rel}=1$;
+  \item when one patch dominates ($s_1\to p$), $\MESH_{rel}\approx s_1^2\approx p^2$
+        and the index records only the habitat \emph{amount}, not its
+        fragmentation. This is the ``saturation'' of \code{print_mesh_summary}.
+\end{itemize}
+
+\subsection{Worked example}
+Take $\Atot=100$~ha with patches of 40, 10 and 5~ha plus ten patches of 1~ha.
+\[
+\sum a_i^2=1600+100+25+10=1735~\mathrm{ha^2},\quad
+\MESH=17.35~\mathrm{ha},\quad \MESH_{rel}=0.1735 .
+\]
+Here $s_1=0.40$, $p=0.65$, and indeed $0.16\le0.1735\le0.26$.
+A saturated case: one patch of 92~ha and eight of 1~ha give
+$\MESH_{rel}=(8464+8)/10^4=0.8472\approx s_1^2=0.8464$; the eight small patches
+are invisible in the index. WF01b warns when $s_1>$ \code{MESH_SATURATION_WARN}
+(0.90).
+
+\subsection{Monotonicity in the threshold}
+Raising $\Tm$ removes pixels from the habitat set, so every high-threshold
+patch is contained in exactly one low-threshold patch. If a patch $P$ splits into
+parts $q_j$ then $\sum_j |q_j|^2\le(\sum_j|q_j|)^2\le|P|^2$. Hence, for a fixed
+$\Atot$ (same date, same mask),
+\begin{equation}
+  \Tm'>\Tm\;\Longrightarrow\;\MESH_{rel}(\Tm')\le\MESH_{rel}(\Tm).
+  \label{eq:mono}
+\end{equation}
+This is what makes a threshold-sensitivity curve (Section~\ref{sec:q3}) a clean
+diagnostic.
+
+%=====================================================================
+\section{The GEE calculation, step by step (WF02a, \code{date_roistats})}
+%=====================================================================
+\begin{enumerate}
+  \item \textbf{Cloud-masked reflectance.} All tiles of the date are mosaicked,
+        masked (Cloud Score+ by default) and scaled to 0--1 (lines 810--816).
+        Masked pixels carry no value in everything that follows.
+  \item \textbf{NDVI and habitat.}
+\begin{lstlisting}
+ndvi    = bands_img.normalizedDifference(["B8","B4"])   # (NIR-Red)/(NIR+Red), 10 m
+veg     = ndvi.gt(T)      # T  = NDVI_THRESHOLD      = 0.25   (counts, ndvi_unbiased)
+habitat = ndvi.gt(TM)     # TM = MESH_NDVI_THRESHOLD = 0.60   (MESH patches only)
+\end{lstlisting}
+        Comparison with a masked pixel stays masked, so cloud pixels are neither
+        habitat nor ``not habitat''; they are simply absent.
+  \item \textbf{Patches as connected components.}
+\begin{lstlisting}
+patch_img = habitat.selfMask().toInt().rename("veg")
+              .addBands(ee.Image.pixelArea().rename("area")).clip(area_of_interest)
+patches = patch_img.reduceToVectors(reducer=ee.Reducer.sum(), geometry=area_of_interest,
+              crs=EXPORT_CRS, scale=EXPORT_SCALE, geometryType="centroid",
+              eightConnected=MESH_EIGHT_CONNECTED, labelProperty="veg", ...)
+\end{lstlisting}
+        \code{selfMask()} keeps only habitat pixels (value 1). The first band
+        (\code{veg}) is the label, so each connected group of equal label
+        becomes one feature. The second band (\code{area}, ground area of each
+        10~m pixel) is summed per feature into the property \code{sum}. Thus
+        $a_i=\sum_{\text{pixels in patch }i}\mathrm{pixelArea}$. Connectivity is
+        8-neighbour when \code{MESH_EIGHT_CONNECTED = True} (default).
+  \item \textbf{Sum of squares.}
+\begin{lstlisting}
+patches   = patches.map(lambda f: f.set("a2", ee.Number(f.get("sum")).pow(2)))
+sum_a2    = ee.Number(patches.aggregate_sum("a2"))     # = sum a_i^2   [m^2 squared]
+n_patches = patches.size()
+\end{lstlisting}
+  \item \textbf{Denominator $\Atot$.}
+\begin{lstlisting}
+area_valid = pixelArea().updateMask(ndvi.mask()).reduceRegion(sum, **RR).get("area")
+area_roi   = area_of_interest.area(maxError=1)
+area_total = area_valid if MESH_TOTAL_AREA == "valid" else area_roi
+\end{lstlisting}
+        \code{area_valid} is the ground area of all cloud-free pixels inside the
+        circle (the circle is \code{roi.buffer(BUFFER_M)}). \code{area_roi} is the
+        geometric area of the circle polygon, independent of clouds.
+  \item \textbf{Result.}
+\begin{lstlisting}
+mesh_raw_m2   = sum_a2.divide(area_total)        # MESH      [m^2]
+mesh_relative = mesh_raw_m2.divide(area_total)   # MESH_rel  [0-1]
+\end{lstlisting}
+        These are Eq.~\eqref{eq:mesh}. The same \code{area_total} is stored as
+        \code{area_total_m2} (S) and the setting as \code{mesh_total_area} (T).
+\end{enumerate}
+
+\paragraph{What is \emph{not} in $\Atot$ or in the patches.}
+Non-habitat pixels with $\mathrm{NDVI}\le\Tm$ stay in $\Atot$ (bare soil,
+buildings, water, sparse vegetation) but belong to no patch. Cloud pixels are in
+neither (with \code{valid}). Habitat cut by the circle boundary or by a cloud hole
+is truncated, which biases $\MESH$ downward.
+
+%=====================================================================
+\section{What Cell~5 Part~B does (the text you pasted)}
+%=====================================================================
+In one sentence: \emph{it reloads the patch raster of one date, recomputes MESH
+from it, compares that with the number GEE wrote to roistats, checks that
+raster and NDVI table agree pixel by pixel, draws two maps, warns if one patch
+swallows the ROI, and exports a CSV.} Function by function:
+
+\begin{description}[style=nextline]
+  \item[\code{find_mesh_inputs(prefix)} (l.~1119)]
+        Builds the two paths \code{<prefix>_mesh_patches.tif} and
+        \code{<prefix>_roistats.csv} and stops if either is missing. There is no
+        fallback to another date, so raster and statistics always come from the
+        same run.
+
+  \item[\code{mesh_threshold(roistats,row0)} (l.~1132)]
+        Answers ``which NDVI value defined habitat for this file?''. It tries
+        \code{mesh_ndvi_threshold} (AA, WF01a~v2.3+) first, then
+        \code{ndvi_threshold} (D). In WF01a~$\le$~v2.2 patches were made with D
+        because AA did not exist. It returns \code{(value, column_name)}, or
+        \code{(None, None)}, so every later message can name the column used.
+
+  \item[\code{load_roistats} (l.~1143)]
+        Reads the roistats, builds the threshold-dependent column names (for
+        example \code{ratio_gt_0p25_to_total}) from D and V, checks that the
+        columns needed by Part~C exist (\code{date}, G, H, I, J), and compares
+        the column order with the standard letters A--AA. Mismatches only print
+        a note, because columns are read \emph{by name}. The letter range reported
+        is \code{max(letters, key=letter_index)}, so a v2.3 file gives ``A-AA''.
+        It prints U, Y and AA. Without AA it notes that D was used and that the
+        result is often saturated.
+
+  \item[\code{load_mesh_bands} (l.~1185)]
+        Reads the 2-band GeoTIFF in either storage layout (pixel-interleaved or
+        planar), takes the band order from \code{GDAL_METADATA} (names
+        \code{patch_id}, \code{patch_area_m2}) instead of assuming positions, and
+        masks only the \emph{real} \code{GDAL_NODATA} value. This avoids treating
+        0 as missing, since 0 legitimately means ``not in a patch''.
+
+  \item[\code{build_mesh_context} (l.~1226)] The core. Steps:
+        \begin{enumerate}[nosep]
+          \item \textbf{Outside mask.} A pixel is ``outside'' if \code{patch_id}
+                or \code{patch_area_m2} is non-finite (outside the circle, cloud,
+                no data). \code{inpatch} $=$ finite and \code{patch_id}$>0$.
+          \item \textbf{Patch areas by pixel count.} \code{np.unique(pid_in,
+                return_index, return_counts)} gives, for each patch, its pixel
+                count and the first pixel where it occurs. Band~2 is constant
+                within a patch, so one lookup per patch gives $a_i$.
+          \item \textbf{Cross-check.} \code{ratio = counts*sx*sy/patch_area}
+                compares the pixel-count area with the band-2 area; its median
+                should be $\approx1$ (small deviations come from the ground-area
+                versus nominal-pixel-area difference in UTM).
+          \item \textbf{Ranking and class image.} Patches are sorted by area; the
+                top \code{MESH_TOP_K} (20) get their own class, the rest are
+                lumped as ``other''.
+          \item \textbf{Denominator.} \code{area_total_m2} from roistats if
+                present; otherwise (v2.2 files) the number of valid raster pixels
+                times pixel area. \emph{Note:} this variable is called
+                \code{roi_area_m2} although it holds $\Atot$ in whatever
+                definition was used, which invites confusion.
+          \item \textbf{MESH check.} $\MESH=\sum a_i^2/\Atot$ and
+                $\MESH_{rel}=\MESH/\Atot$ from the raster are printed next to the
+                roistats values. For a v2.3 raster they should agree.
+          \item \textbf{New:} it stores \code{mesh_thr}, \code{mesh_thr_col}.
+        \end{enumerate}
+
+  \item[\code{check_alignment_mesh} (l.~1303)]
+        Tests that the raster sits on the same grid as the pixel CSV.
+        It builds a boolean from the CSV, $\mathrm{NDVI}>T$ with
+        $T=$ \code{m.mesh_thr} (empty where NDVI is missing), and one from the
+        raster, \code{patch_id}$>0$ (empty where no-data), then compares them
+        with \code{grid_value_check}. If habitat were defined with another
+        threshold than the one recorded, agreement would collapse. The report
+        label names the column used, e.g. ``MESH: patch\_id $>$ 0 vs ndvi $>$ 0.6
+        (mesh\_ndvi\_threshold)''. The check is skipped when no threshold exists.
+
+  \item[\code{plot_mesh_map}, \code{plot_mesh_patches}]
+        Left panel of the first figure: patch area on a log colour scale (patch
+        sizes span orders of magnitude), with rings, a scale bar and distinct
+        classes ``Not in a patch'' and ``Outside ROI / cloud''. Right panel: top-$k$
+        bars plus ``other''. The text box begins ``Habitat: NDVI $>\Tm$''; with no
+        patches it reads ``no pixel above the MESH NDVI threshold''. The second
+        figure colours the top-$k$ patches with \code{tab20} and the rest grey.
+
+  \item[\code{print_mesh_summary} (l.~1449)]
+        Prints valid pixels, pixels in a patch and the top-$k$ list, then the
+        \textbf{saturation warning}: with $s_1=\max_i a_i/\Atot$, it warns if
+        $s_1>$ \code{MESH_SATURATION_WARN}, because by Eq.~\eqref{eq:bounds}
+        $\MESH_{rel}\ge s_1^2$ and then $\MESH_{rel}\approx s_1^2$ merely reflects the
+        habitat share. Suggested remedies: raise \code{MESH_NDVI_THRESHOLD} in
+        WF01a, or use 4-neighbour patches. \emph{Note:} the per-patch percentages
+        in the same printout are shares of the \emph{total patch area}
+        (\code{m.total_patch}), whereas the warning uses $\Atot$; two different
+        denominators in one printout should be labelled.
+
+  \item[\code{export_mesh_csv}]
+        Writes $x$, $y$ (pixel centres), \code{patch_id}, \code{patch_area_m2}
+        for valid pixels inside the ROI.
+
+  \item[\code{run_mesh_part}]
+        Driver: inputs $\to$ output folder $\to$ roistats $\to$ tags $\to$ context
+        $\to$ grid check $\to$ both figures $\to$ summary (with saturation check)
+        $\to$ CSV.
+\end{description}
+
+%=====================================================================
+\section{Question 1: Can \code{mesh_total_area} be eliminated?}
+\label{sec:q1}
+%=====================================================================
+\subsection{What it actually is}
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+Name & Where & Type & Meaning\\
+\midrule
+\code{MESH_TOTAL_AREA} & WF02a l.~223 (WF01a likewise) & config string & \code{"valid"} or \code{"roi"}\\
+\code{mesh_total_area} & roistats column T & text column & copy of the setting\\
+\code{area_total_m2} & roistats column S & number (m$^2$) & the actual $\Atot$\\
+\bottomrule
+\end{tabular}
+\end{center}
+So ``eliminating the variable'' means eliminating the \emph{choice}, not the
+quantity $\Atot$. WF02a states this itself (l.~105): ``mesh\_total\_area is the
+A\_total DEFINITION, a text column; the numeric A\_total is area\_total\_m2.''
+
+\subsection{Verdict}
+Yes, it can go, because (a) nothing computes with the text value; (b) with the
+switch fixed to \code{valid} the denominator is always
+\code{area_valid}; (c) the only downstream uses are bookkeeping (listed below);
+and (d) WF01b already treats anything other than \code{valid} as a warning (l.~1766).
+
+\subsection{Places to change}
+\begin{center}
+\small
+\begin{tabular}{@{}p{2.2cm}p{3.1cm}p{8.2cm}@{}}
+\toprule
+File & Line(s) & Change\\
+\midrule
+WF02a & 223, 303 & Delete \code{MESH_TOTAL_AREA} and its \code{assert}.\\
+WF02a & 897--901 & Keep only \code{area_total = area_valid}; delete \code{area_roi}.\\
+WF02a & 926 (and 796) & Write the constant \code{"valid"} (or drop the column, see below).\\
+WF02a & 262, 276 & Remove from \code{D_REF_MATCH_COLUMNS} and from \code{FREQ_VARIABLES} (a constant text column gives a meaningless frequency table).\\
+WF01b & 316, 359 & Same removal from the match list; keep or remove the template entry T.\\
+WF01b & 1766--1767 & Delete the warning (or keep it while old ``roi'' files may still exist).\\
+WF01a & same constructs & Mirror the changes so the three scripts stay identical.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Decision needed: column T}
+Column T sits in the middle of the lettered schema (A--AA), and WF01b, the audit key
+and the documentation use letters (U, Y, AA). Two options:
+\begin{enumerate}[nosep]
+  \item \textbf{Keep T as a constant} \code{"valid"}. Nothing re-letters; old and new
+        files stay mutually readable; the file records the definition used.
+        This is the lowest-risk choice and my recommendation.
+  \item \textbf{Drop T.} Cleaner schema (26 columns) but U--AA shift by one letter,
+        so every letter reference in the code and documentation must change, and old
+        files then read as ``columns not at their standard letter''
+        (the NOTE at l.~1158).
+\end{enumerate}
+If old runs made with \code{"roi"} exist, do not pool them with new runs. Either
+keep T in \code{D_REF_MATCH_COLUMNS} until they are retired, or exclude them
+explicitly. Pooling them would mix two definitions of $\mathrm{MESH}_{rel}$
+into one P5/P95 reference.
+
+\subsection{Cleaned-up core (WF02a)}
+\begin{lstlisting}
+area_total = ee.Number(
+    ee.Image.pixelArea().updateMask(ndvi.mask())
+      .reduceRegion(reducer=ee.Reducer.sum().unweighted(), **RR).get("area"))
+mesh_raw_m2   = ee.Number(ee.Algorithms.If(area_total.gt(0),
+                          sum_a2.divide(area_total), NODATA))
+mesh_relative = ee.Number(ee.Algorithms.If(area_total.gt(0),
+                          ee.Number(mesh_raw_m2).divide(area_total), NODATA))
+\end{lstlisting}
+The \code{If} guard is an addition: with a fully masked ROI, \code{area_total} is 0
+and the current code divides by zero, while the other statistics fall back to
+\code{NODATA} (e.g.\ \code{ndvi_unbiased}). This is a small edge case, since dates
+are pre-selected by a clear-sky threshold.
+
+\paragraph{Optional further simplification.}
+$N$, the number of valid pixels, already exists as \code{n_total}. In a projected
+grid one may then write $\MESH_{rel}=\sum n_i^2/N^2$ with pixel counts $n_i$
+(summing the \code{veg} band instead of \code{area}). Pixel area cancels and no
+separate area reduction is needed. Do this only if numerator and denominator are
+both on the count basis; mixing a pixel-area numerator with a count-based
+denominator reintroduces the small UTM scale-factor bias. Absolute $\MESH$ in
+m$^2$ then needs $\MESH_{rel}\times\Atot$ anyway, so the gain is modest.
+
+%=====================================================================
+\section{Question 2: Why a choice between \code{valid} and \code{roi}?}
+\label{sec:q2}
+%=====================================================================
+\subsection{The two definitions}
+\begin{description}[nosep]
+  \item[\code{valid}] $\Atot=A_{valid}$: ground area of the pixels that have a
+        finite NDVI (inside the circle, not cloud-masked, not outside the tile
+        footprint). The comment in the code reads ``unmasked ROI area''.
+  \item[\code{roi}] $\Atot=A_{roi}$: geometric area of the circle polygon
+        (\code{area_of_interest.area(maxError=1)}), whatever the pixel status.
+\end{description}
+
+\subsection{The exact relation between them}
+Let $v=A_{valid}/A_{roi}\le1$. For the same patches,
+\begin{equation}
+  \MESH^{roi}=\MESH^{valid}\,v,\qquad
+  \MESH_{rel}^{roi}=\MESH_{rel}^{valid}\,v^{2}.
+  \label{eq:valroi}
+\end{equation}
+For the worked example ($\Atot^{valid}=100$~ha, $A_{roi}=125$~ha, $v=0.8$):
+$\MESH^{roi}=1735/125=13.88$~ha and $\MESH_{rel}^{roi}=0.1110=0.1735\times0.64$.
+Hence the choice is not a different physical quantity but a deterministic
+rescaling by cloud cover. With \code{roi}, a date with 20\,\% cloud has its
+relative MESH cut by 36\,\% although the landscape did not change; with
+\code{valid} the cloud only enters through the truncation of patches.
+
+\subsection{Arguments for fixing \code{valid}}
+\begin{enumerate}
+  \item \textbf{Consistent numerator and denominator.} Patch areas are sums of
+        pixel areas of the same masked image that defines \code{area_valid}.
+        \code{area_roi} comes from the polygon geometry; the two differ by boundary
+        pixels, so with \code{roi} even a cloud-free, completely vegetated circle
+        need not give exactly $\MESH_{rel}=1$.
+  \item \textbf{Downstream standard.} WF01b prints a warning when T is not
+        \code{valid} (l.~1766); the Part~B fallback for old files also uses the valid
+        pixel area (l.~1279); and the user-facing comment in WF02a defaults to
+        \code{valid}.
+  \item \textbf{VIBE calibration.} $\MESH_{rel}$ enters $d$ after rescaling between
+        P5/P95 reference limits that are pooled \emph{only} across runs with equal
+        settings (\code{D_REF_MATCH_COLUMNS}). A second definition therefore
+        fragments the reference pool and the frozen JSON files.
+  \item \textbf{Recoverability.} The factor $v$ in Eq.~\eqref{eq:valroi} can be
+        reconstructed from the clear-sky share already in CSV-1
+        (\code{roi_clear_pct}; verify that its definition matches $A_{valid}/A_{roi}$),
+        so nothing is lost by always storing the \code{valid} variant.
+\end{enumerate}
+
+\subsection{Possible case for keeping \code{roi}}
+A fixed denominator makes dates comparable as ``fraction of the full circle'' and
+treats cloud as unknown. That is defensible for a deliberate cloud-penalised
+index, but it mixes weather into the measure. If that is wanted, it is better as a
+reported factor ($v$ next to the result) than as a switch that silently changes
+the meaning of column~J.
+
+\subsection{Residual problem unaffected by the choice}
+Cloud holes cut real patches into artificial pieces, which lowers $\MESH$ for either
+definition. A minimum clear fraction (the existing \code{CLEAR_THRESHOLD} step
+for approving dates) is the practical safeguard.
+
+%=====================================================================
+\section{Question 3: How does the NDVI threshold affect patch selection?}
+\label{sec:q3}
+%=====================================================================
+\subsection{Two thresholds with different jobs}
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.6cm}p{1.1cm}p{1.2cm}p{6.6cm}@{}}
+\toprule
+Setting & Col. & Default & Used for\\
+\midrule
+\code{NDVI_THRESHOLD} & D & 0.25 & \code{n_low}, \code{n_high}, ratio $m$, \code{ndvi_unbiased} $A$; \textbf{not} patches in v2.3+/WF02a\\
+\code{MESH_NDVI_THRESHOLD} & AA & 0.60 & habitat $=$ NDVI $>\Tm$; the \emph{only} patch definition\\
+\bottomrule
+\end{tabular}
+\end{center}
+Pixels with $0.25<\mathrm{NDVI}\le0.60$ therefore count as vegetation for
+$A$ and $m$ (VIBE) but as non-habitat for MESH. In WF01a~$\le$~v2.2 the same
+value D served both purposes; \code{mesh_threshold()} reproduces that fallback.
+
+\subsection{Mechanism}
+\begin{enumerate}[nosep]
+  \item Binary habitat map $H(x)=1$ iff $\mathrm{NDVI}(x)>\Tm$ (strict inequality;
+        masked pixels stay masked).
+  \item Patches $=$ connected components of $\{H=1\}$ with 8 or 4 neighbours.
+  \item $a_i=\sum\mathrm{pixelArea}$ over each component; $\MESH$ from
+        Eq.~\eqref{eq:mesh}.
+\end{enumerate}
+Changing $\Tm$ therefore changes \emph{two things at once}: how much habitat
+there is ($p$ in Eq.~\eqref{eq:bounds}) and how it is connected. $\Atot$ itself
+does \emph{not} change with $\Tm$.
+
+\subsection{Behaviour}
+By Eq.~\eqref{eq:mono}, $\MESH_{rel}$ is non-increasing as $\Tm$ rises, but the
+\emph{number} of patches is not monotone.
+\begin{center}
+\small
+\begin{tabular}{@{}p{3.3cm}p{5.2cm}p{5.2cm}@{}}
+\toprule
+ & Low $\Tm$ & High $\Tm$\\
+\midrule
+Habitat share $p$ & large & small\\
+Patches & few, merged & many small, then fewer as they vanish\\
+Largest share $s_1$ & near $p$ (one giant patch) & small\\
+$\MESH_{rel}$ & $\approx p^2$ (saturated, amount only) & low, sensitive to structure\\
+Noise sensitivity & low & high (isolated pixels, speckle)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why saturation is abrupt (percolation).}
+For randomly arranged pixels on a square grid, a spanning cluster appears when
+$p$ passes about $0.593$ (4-neighbour) or $0.407$ (8-neighbour). NDVI is spatially
+autocorrelated so the real values differ, but the jump is similar: below it patches
+are small and $\MESH_{rel}$ is low; above it one patch percolates and $\MESH_{rel}$
+jumps toward $p^2$. That is why 8-neighbour patches saturate earlier than
+4-neighbour ones, and why WF01b suggests raising $\Tm$ or using 4-neighbour patches.
+
+\subsection{Practical consequences}
+\begin{itemize}
+  \item \textbf{Keep $\Tm$ fixed} across dates and sites: the code comments say so,
+        and \code{mesh_ndvi_threshold} is a pooling match column for the VIBE limits.
+        A different $\Tm$ invalidates the frozen P5/P95 files.
+  \item \textbf{Season and sensor.} The same $\Tm$ gives a different habitat share in
+        wet and dry seasons, so a fixed value measures phenology as well as
+        fragmentation. 0.60 is a high value for dry-season semi-arid vegetation and
+        may leave almost no habitat then (the opposite failure to saturation:
+        $\MESH_{rel}\to0$, written as 0, not as NODATA).
+  \item \textbf{Choose $\Tm$ by a sweep, not by eye.} For one clear date, run
+        $\Tm=0.30,0.35,\dots,0.80$ and tabulate $p$, $n_{patches}$, $s_1$,
+        $\MESH_{rel}$. Pick a value after the saturation regime
+        ($s_1<0.90$) and before the empty regime, then freeze it.
+  \item \textbf{Verification.} \code{check_alignment_mesh} compares the raster with
+        NDVI $>\Tm$ from the pixel CSV. A failure means that the recorded and the
+        actually used threshold differ.
+\end{itemize}
+
+%=====================================================================
+\section{Observations and clean-up list}
+%=====================================================================
+\begin{enumerate}
+  \item Remove the \code{valid}/\code{roi} switch (Section~\ref{sec:q1}); keep
+        \code{area_total_m2}.
+  \item In WF01b \code{build_mesh_context}, rename \code{roi_area_m2} to
+        \code{area_total_m2}; it holds $\Atot$, not the ROI area.
+  \item In \code{print_mesh_summary}, label the denominators: per-patch percentages
+        are of the total patch area; the saturation test is against $\Atot$.
+  \item Guard the division by $\Atot$ in WF01a/WF02a (Section~\ref{sec:q1}).
+  \item State connectivity (4 or 8) and $\Tm$ in the figure caption (columns Z, AA
+        are already available in roistats).
+  \item Add an optional threshold-sweep output (Section~\ref{sec:q3}).
+  \item WF01a and WF02a contain the same MESH/ROI-statistics code by design;
+        moving it to one shared function or module would prevent the three scripts
+        drifting apart.
+  \item Edge truncation at the circle boundary lowers $\MESH$; mention it in the
+        methods note, or consider reporting the share of habitat pixels touching the
+        boundary.
+\end{enumerate}
+
+\end{document}
