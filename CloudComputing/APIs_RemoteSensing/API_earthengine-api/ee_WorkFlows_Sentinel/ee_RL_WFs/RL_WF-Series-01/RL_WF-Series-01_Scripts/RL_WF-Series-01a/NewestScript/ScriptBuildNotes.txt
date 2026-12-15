@@ -6,20 +6,40 @@ Revised:        06 Dec 2026
 
 
 
--------------------------------------
+-------------------------------------------------
 ###################
 RL_WF01a_v2.3.py
 ####################
 
----------  Modifications --------------------------
-A. Modifications
-    * eliminate "raoq_normalized" from script
-    * eliminate "mesh_total_area" (why valid or roi?)
-    * see above for RL_WF02a_v1.0.py
+------- Modifications 
+A. Completely remove the variable "raoq_normalized" from the script, permanently set the text switch "MESH_TOTAL_AREA" to "valid", and then remove the variable "MESH_TOTAL_AREA"
+
+NOTE: Remove "raoq_normalized" together with \code{mesh_total_area}, which is recommended if you remove either. The earlier review concluded that \code{mesh_total_area} can also go once \code{MESH_TOTAL_AREA} is fixed to \code{"valid"}. Doing both in one schema change re-letters the file once instead of twice. 
 
 
---------  Changes to Outputs --------------------------
-A. Restructure and Rename a .csv
+B. Completely remove "d" legacy and its associated variables \code{d_legacy_split}, \code{D_CORNERS_V20}, \code{HIGH_LOW_SPLIT} and \code{high_low()
+
+NOTE: "d" legacy can be removed with no effect on any VIBEdex value. \code{d_legacy_split}, \code{D_CORNERS_V20}, \code{HIGH_LOW_SPLIT} and \code{high_low()} only feed an audit column and one printed comparison. They are not part of the formula. The comparison has also lost its meaning: the 0.5 split was designed for the old rescaled multi-band Rao's Q, whereas Rao's Q is now computed on raw NDVI.
+
+
+C. Completely remove the \code{.json} file associated with "d" and replace it with a small limits table inside the code, keyed by the run settings. That is. keep the content of the .json file, but drop the file machinery. For example,
+<<< python
+    # Reference limits (P5, P95) frozen on <date> from n = <n> roistats values.
+D_LIMITS = {
+    "ndvi-1-0p25-valid-8-0p6": dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
+}
+
+def get_d_limits(tag):
+    if tag not in D_LIMITS:
+        raise KeyError(f"No d reference limits for settings {tag}; "
+                       "derive them first (derive_d_limits).")
+    lim = D_LIMITS[tag]
+    return dict(mesh=lim["mesh"], raoq=lim["raoq"],
+                source=f"D_LIMITS[{tag!r}]", settings=tag)
+>>>
+
+
+D. Restructure and Rename a .csv
 Restructure "UMA_S2_20220106_roistats.csv" as follows:
 Column      Data
 -------     -----
@@ -42,10 +62,63 @@ Column      Data
     Q       mesh_patches_ct             (formerly "n_patches")
     R       VIBEdex
 
-Rename from:
+After restructuring rename from: 
     "UMA_S2_20220106_roistats.csv"
-Rename to:
-    "sidate_20220106_lat19.190335_lon-100.088829.csv"
+to:
+    "roistats_<satellite-image-date>_lat19.190335_lon-100.088829.csv"
+
+
+E. Change names of all output files as follows:
+* from: "dates_available_2022-01-01_2023-01-01.csv"
+    to: "sits-all_<sits-year>_lat19.190335_lon-100.088829.csv"
+
+* from: "UMA_S2_20220106_csv_column_key.csv"
+    to: "column-key_<satellite-image-date>_lat19.190335_lon-100.088829.csv"
+
+* from: "UMA_S2_20220106_grid_check.csv"
+    to: "grid_check_<satellite-image-date>_lat19.190335_lon-100.088829.csv"
+
+* from: "UMA_S2_20220106_map.html"
+    to: "map_<satellite-image-date>_lat19.190335_lon-100.088829.html"
+
+* from: "UMA_S2_20220106_mesh_patches.tif"
+    to: "mesh_<satellite-image-date>_lat19.190335_lon-100.088829.tif"
+
+
+* from: "UMA_S2_20220106_ndbi.tif"
+    to: "ndbi_<satellite-image-date>_lat19.190335_lon-100.088829.tif"
+
+
+* from: "UMA_S2_20220106_ndvi_classes+histogram.png"
+    to: "ndvi-hstgrm_<satellite-image-date>_lat19.190335_lon-100.088829.png"
+
+
+* from: "UMA_S2_20220106_ndvi.tif"
+    to: "ndvi_<satellite-image-date>_lat19.190335_lon-100.088829.tif"
+
+
+* from: UMA_S2_20220106_pixels.csv
+    to: "pixel-data_<satellite-image-date>_lat19.190335_lon-100.088829.csv"
+
+
+* from: "UMA_S2_20220106_raoq.tif"
+    to: "raoq_<satellite-image-date>_lat19.190335_lon-100.088829.tif"
+
+
+* from: UMA_S2_20220106_RGB.png
+    to: "RGB_<satellite-image-date>_lat19.190335_lon-100.088829.png"
+
+
+* from: UMA_S2_20220106_roistats.csv
+    to: "roistats_<satellite-image-date>_lat19.190335_lon-100.088829.csv"
+
+
+
+
+
+
+
+
 
 
 

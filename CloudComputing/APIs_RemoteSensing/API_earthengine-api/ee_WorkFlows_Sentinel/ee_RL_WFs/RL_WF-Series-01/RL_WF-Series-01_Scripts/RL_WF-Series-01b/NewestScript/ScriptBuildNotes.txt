@@ -5,6 +5,78 @@ Created:        29 Nov 2026
 Revised:        06 Dec 2026
 
 
+-----------------------------------------------------------------
+
+------- Modifications
+A. Drop the prefix, "GeospatialDisplays+Data" from the name of the s0-named output folders and rename the folder, "VIBE-Index" to "VIBEdex". The complete list of all output folders is now given as:
+   * MESH
+   * NDBI
+   * NDVI
+   * RAOQ
+   * VIBEdex
+
+B. Inside the relabeled folders,  rename each of the files as follows:
+   (i) inside the MESH folder rename
+      from: "UMA_S2_20220106_mesh_patches.csv"
+        to: "mesh-pixel-patch_<satellite-image-date>_lat19.190335_lon-100.088829.csv"
+
+      from: "UMA_S2_20220106_mesh_patches_MESH_lat19.190335_lon-100.088829_map.png"
+        to: "mesh-hstgrm_<satellite-image-date>_lat19.190335_lon-100.088829.png"
+
+      from: "UMA_S2_20220106_mesh_patches_MESH_lat19.190335_lon-100.088829_patches.png"
+        to: "mesh-map_<satellite-image-date>_lat19.190335_lon-100.088829.png"
+
+      from: "UMA_S2_20220106_mesh_patches_tags.txt"
+        to: "mesh-tags_<satellite-image-date>_lat19.190335_lon-100.088829.png"
+
+
+   (ii) in the NDBI folder rename
+      from:
+        to:
+
+      from:
+        to:
+
+      from:
+        to:
+
+      from:
+        to:
+
+   (iii) in the NDVI folder rename
+      from:
+        to:
+
+      from:
+        to:
+
+      from:
+        to:
+
+      from:
+        to:
+
+   (iv) in the RAOQ folder rename
+      from:
+        to:
+
+      from:
+        to:
+
+      from:
+        to:
+
+      from:
+        to:
+
+C. To maximum extent possible use the NDVI output in WF01a
+
+
+
+
+  
+
+
 
 ---------------------------------------------------------
 **Issues found in the scripts (listed as review points in the documents):**
