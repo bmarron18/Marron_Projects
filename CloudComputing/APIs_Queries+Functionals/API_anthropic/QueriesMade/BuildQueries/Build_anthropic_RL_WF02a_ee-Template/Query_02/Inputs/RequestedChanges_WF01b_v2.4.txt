@@ -1,0 +1,80 @@
+
+#######################################
+Requested Changes to RL_WF01b_v2.4.py
+########################################
+Please make the changes listed A.- C. below to the script, RL_WF01b_v2.4.py. After the changes are made, rename the script from RL_WF01b_v2.4.py to RL_WF01b_v3.0.py and provide a hard-copy.
+NB. sits = satellite image time series
+
+
+A. 
+To the maximum extent possible use the style of the build code for the graphics file formerly labeled, "UMA_S2_20220106_ndvi_classes+histogram.png" (found in in RL_WF01a_v2.3.py) for building 
+the (re-named) histogram graphics files for 
+  * MESH (ie, "mesh-hstgrm_<satellite-image-date>_lat<latitude>_lon<longitude>.png")
+  * NDBI (ie, "ndbi-hstgrm_<satellite-image-date>_lat<latitude>_lon<longitude>.png")
+  * NDVI (ie, "ndvi-hstgrm_<satellite-image-date>_lat<latitude>_lon<longitude>.png") and 
+  * RAOQ (ie, "raoq-hstgrm_<satellite-image-date>_lat<latitude>_lon<longitude>.png")
+
+B. 
+(i) Drop the prefix, "GeospatialDisplays+Data" from the name of the so-named output folders and (ii) rename the folder, "VIBE-Index" to "VIBEdex". The complete list of all output folders should now be given as:
+   * MESH
+   * NDBI
+   * NDVI
+   * RAOQ
+   * VIBEdex
+
+C. 
+Inside the re-labeled folders,  rename each of the files as follows:
+   (i) inside the MESH folder rename
+      from: "UMA_S2_20220106_mesh_patches.csv"
+        to: "mesh-ppstat_<satellite-image-date>_lat<latitude>_lon<longitude>.csv"
+
+      from: "UMA_S2_20220106_mesh_patches_MESH_lat19.190335_lon-100.088829_map.png"
+        to: "mesh-hstgrm_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+      from: "UMA_S2_20220106_mesh_patches_MESH_lat19.190335_lon-100.088829_patches.png"
+        to: "mesh-map_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+      from: "UMA_S2_20220106_mesh_patches_tags.txt"
+        to: "mesh-tags_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+
+   (ii) inside the NDBI folder rename
+      from: "UMA_S2_20220106_ndbi.csv"
+        to: "ndbi-ppstat_<satellite-image-date>_lat<latitude>_lon<longitude>.csv"
+
+      from: "UMA_S2_20220106_ndbi_NDBI_lat19.190335_lon-100.088829_classes.png"
+        to: "ndbi-class-map_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+      from: "UMA_S2_20220106_ndbi_NDBI_lat19.190335_lon-100.088829_map.png"
+        to: "ndbi-hstgrm_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+      from: "UMA_S2_20220106_ndbi_tags.txt"
+        to: "ndbi-tags_<satellite-image-date>_lat<latitude>_lon<longitude>.txt"
+
+
+   (iii) inside the NDVI folder rename
+      from: "UMA_S2_20220106_ndvi.csv"
+        to: "ndvi-ppstat_<satellite-image-date>_lat<latitude>_lon<longitude>.csv"
+
+      from: "UMA_S2_20220106_ndvi_NDVI_lat19.190335_lon-100.088829_classes.png"
+        to: "ndvi-class-map_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+      from: "UMA_S2_20220106_ndvi_NDVI_lat19.190335_lon-100.088829_map.png"
+        to: "ndvi-hstgrm_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+      from: "UMA_S2_20220106_ndvi_tags.txt"
+        to: "ndvi-tags_<satellite-image-date>_lat<latitude>_lon<longitude>.txt"
+
+
+   (iv) inside the RAOQ folder rename
+      from: "UMA_S2_20220106_raoq.csv"
+        to: "raoq-ppstat_<satellite-image-date>_lat<latitude>_lon<longitude>.csv"
+
+      from: "UMA_S2_20220106_raoq_RAOQ_lat19.190335_lon-100.088829_classes.png"
+        to: "raoq-class-map_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+      from: "UMA_S2_20220106_raoq_RAOQ_lat19.190335_lon-100.088829_map.png"
+        to: "raoq-hstgrm_<satellite-image-date>_lat<latitude>_lon<longitude>.png"
+
+      from: "UMA_S2_20220106_raoq_tags.txt"
+        to: "raoq-tags_<satellite-image-date>_lat<latitude>_lon<longitude>.txt"

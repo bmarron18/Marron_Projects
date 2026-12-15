@@ -1,0 +1,26 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        15 Dec 2026   
+
+
+You will be revising three related Python scripts that are used to access the GEE API. The detailed \
+modifications for each script are contained in RequestedChanges_<script-name>.txt files that accompany \
+each script. To the greatest extent possible the three scripts should share similar, if not identical, \
+configurations. Thank you!
+
+"RL_WF02a_v1.0.py",
+"RequestedChanges_WF02a_v1.0.txt",  
+"RL_WF01a_v2.3.py",
+"RequestedChanges_WF01a_v2.3.txt",
+"RL_WF01b_v2.4.py",
+"RequestedChanges_WF01b_v2.4.txt",
+
+
+usr_msg = (
+    "You will be revising three related Python scripts that are used to access the GEE API. The detailed "
+    "modifications for each script are contained in RequestedChanges_<script-name>.txt files that "
+    "accompany each script. To the greatest extent possible the three scripts should share similar, if "
+    "not identical, configurations. Thank you!"
+)
+

@@ -1,0 +1,45 @@
+Title:          IPython Output
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        15 Dec 2026
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/BuildQueries/Build_anthropic_RL_WF02a_ee-Template/Query_02/A_tmplt_AnalysisQuery_anthropic_v4.0.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+RL_WF02a_v1.0.py                         document   text/plain
+RequestedChanges_WF02a_v1.0.txt          document   text/plain
+RL_WF01a_v2.3.py                         document   text/plain
+RequestedChanges_WF01a_v2.3.txt          document   text/plain
+RL_WF01b_v2.4.py                         document   text/plain
+RequestedChanges_WF01b_v2.4.txt          document   text/plain
+
+Uploaded RL_WF02a_v1.0.py [document] -> file_01SboykoKA7f8236vzX7fD1p
+Uploaded RequestedChanges_WF02a_v1.0.txt [document] -> file_01JgnW1Zg3i6S1Ry6yRfiiu1
+Uploaded RL_WF01a_v2.3.py [document] -> file_01PqiykTLRVVqnTqAmoj1rkF
+Uploaded RequestedChanges_WF01a_v2.3.txt [document] -> file_01NwiJd4yYP9FB1e3ertrGBy
+Uploaded RL_WF01b_v2.4.py [document] -> file_016TsPaseQad4bPsTrkvNi3q
+Uploaded RequestedChanges_WF01b_v2.4.txt [document] -> file_017MNB8rqdU1qCezvHybXxTY
+Pass 1: message id = msg_011Ci4FLj8zkR1qdcUzhG92P
+Pass 1: stop_reason = max_tokens, input tokens = 112878, output tokens = 128000
+Reply hit max_tokens -- requesting continuation...
+Pass 2: message id = msg_011Ci4GYCQzcF1SAp38MachW
+Pass 2: stop_reason = end_turn, input tokens = 240952, output tokens = 45567
+Runtime: 20m 48s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01a_v3.0.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF02a_v3.0.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01b_v3.0.py
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> RL_WF01a_v3.0.py
+  file  -> RL_WF02a_v3.0.py
+  file  -> RL_WF01b_v3.0.py
+Deleted RL_WF02a_v1.0.py (file_01SboykoKA7f8236vzX7fD1p)
+Deleted RequestedChanges_WF02a_v1.0.txt (file_01JgnW1Zg3i6S1Ry6yRfiiu1)
+Deleted RL_WF01a_v2.3.py (file_01PqiykTLRVVqnTqAmoj1rkF)
+Deleted RequestedChanges_WF01a_v2.3.txt (file_01NwiJd4yYP9FB1e3ertrGBy)
+Deleted RL_WF01b_v2.4.py (file_016TsPaseQad4bPsTrkvNi3q)
+Deleted RequestedChanges_WF01b_v2.4.txt (file_017MNB8rqdU1qCezvHybXxTY)

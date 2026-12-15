@@ -2,7 +2,108 @@ Title:          Script Build Notes
 Project:        Remote Sensing for Ag
 Author:         bmarron
 Created:        29 Nov 2026
-Revised:        06 Dec 2026
+Revised:        15 Dec 2026
+
+
+
+---------------------------------------------------------------------
+======================================================================
+ Run        : 2026-12-15 15:48:33
+ Runtime    : 20m 48s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011Ci4FLj8zkR1qdcUzhG92P  (pass 1)
+              msg_011Ci4GYCQzcF1SAp38MachW  (pass 2)
+ Input      : RL_WF02a_v1.0.py [document]
+              RequestedChanges_WF02a_v1.0.txt [document]
+              RL_WF01a_v2.3.py [document]
+              RequestedChanges_WF01a_v2.3.txt [document]
+              RL_WF01b_v2.4.py [document]
+              RequestedChanges_WF01b_v2.4.txt [document]
+ Output     : RL_WF01a_v3.0.py  (1824 lines)
+              RL_WF02a_v3.0.py  (1564 lines)
+              RL_WF01b_v3.0.py  (1896 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+I've revised all three scripts as requested. They now share one identical v3.0 block covering the roistats schema, the run-settings tag, the VIBEdex functions and the in-code D_LIMITS table. WF01a and WF02a also share one identical GEE roistats graph (`compute_ppstats` and `roistats_values`).
+
+The most important point is that D_LIMITS is shipped empty. You need to paste the frozen limits in before the VIBEdex values mean anything (see "Things you need to do" at the end).
+
+[File saved: RL_WF01a_v3.0.py (1824 lines)]
+
+[File saved: RL_WF02a_v3.0.py (1564 lines)]
+
+[File saved: RL_WF01b_v3.0.py (1896 lines)]
+
+How the three scripts now line up
+
+1. All three scripts contain the same configuration and code for:
+   - the roistats v3.0 schema (`ROISTATS_V3_SCHEMA`; A..R, plus S `VIBEdex_flag` in WF02a);
+   - the run-settings tag and `A_EXPONENT_BINS` / `D_CORNERS`;
+   - the `D_LIMITS` table, `get_d_limits()` and `derive_d_limits()`;
+   - the VIBEdex functions and the VIBE components schema.
+
+   If you edit any of these, edit all three scripts the same way.
+
+2. WF01a and WF02a also share the same GEE code (`compute_raos_q`, `compute_ppstats`, `roistats_values`, `GEE_COLUMNS`) and the same sits-all writer.
+
+
+
+Decisions I made where the requests were ambiguous (please check)
+
+1. **D_LIMITS is empty.** I did not have the contents of your `VIBE_d_reference_limits_<tag>.json` file.
+   - Copy its "mesh" and "raoq" pairs into `D_LIMITS` under the key `"ndvi-1-0p25-valid-8-0p6"`. Alternatively, set `DERIVE_D_LIMITS = True` once; the scripts then print a ready-to-paste entry and write no file.
+   - Until then, `D_LIMITS_FALLBACK = "provisional"` uses `D_PROVISIONAL_LIMITS` and prints a warning.
+   - Set `D_LIMITS_FALLBACK = "error"` to get the KeyError behaviour from your example. WF01a and WF02a check this before any GEE work starts.
+
+2. **The settings tag still contains "valid"**, for example `ndvi-1-0p25-valid-8-0p6`. `MESH_TOTAL_AREA` and `mesh_total_area` are gone, but keeping the fixed word in the tag means your existing frozen key stays valid.
+
+3. **MESH relative is no longer a column.** The VIBEdex d needs it, so it is always computed as `mesh_area-m2 / total_area-m2` (P / C).
+
+4. **`raoq_px-ct-window` (K) holds the window radius (1 = 3x3)**, because the request says "formerly raoq_radius_px". If you meant the pixel count of the window (9), say so.
+
+5. **`<satellite-image-date>` is written as YYYY-MM-DD**, for example `roistats_2022-01-06_lat19.190335_lon-100.088829.csv`.
+
+6. **The MESH tags file is `mesh-tags_<tag>.txt`.** The request said .png, which I took to be a typo.
+
+7. **WF01a now computes VIBEdex itself**, because the new roistats has VIBEdex in column R.
+   - WF01a asks for the growing weeks right after you pick the date.
+   - WF01b recalculates VIBEdex and reports whether it matches column R.
+
+8. **Column moves in the restructured CSVs:**
+   - sits-all no longer has the `tiles` (MGRS list) column; the list still appears in the on-screen table.
+   - `cloud_mask` moved into sits-all.
+   - `scene_cloud_pct`, `roi_cover_pct` and `roi_clear_pct` are no longer in sits-selected.
+
+9. **WF02a per-date roistats files no longer record the cloud mask.** `SKIP_EXISTING` cannot detect a changed mask, so delete `roistats_per-date/` after changing the cloud-mask settings.
+
+10. **Removed or renamed audit outputs:**
+    - The raw GEE roistats table is read into memory and not saved.
+    - The WF02a audit file `sits-roistats-full` was removed.
+    - In the VIBE components files, the column "VIBE-Index" is now "VIBEdex" and `d_legacy_split` is gone.
+
+11. **Bucket layout:** exports now go to `gs://<bucket>/WF01a/<tag>/` and `gs://<bucket>/WF02a/<sits-year>_lat_lon/`. Clean them with `gcloud storage rm --recursive` on those folders.
+
+12. **Names I left unchanged because they were not in the requests:**
+    - the WF02a main folder (`sits_processed-data_<latlon>_<year>`);
+    - `sits-selected_freq-dist-outputs.txt`;
+    - `audit/sits_column_key.csv`.
+
+13. **Things that changed beyond the requests:**
+    - The WF02a VIBE audit file was renamed to `sits-vibe-components_<year>_<latlon>.csv`, so it follows the new tag order. These four items need your agreement.
+    - In WF01b, `CENTER_LON_LAT` is now `ROI_LON_LAT`, as in the other two scripts. If set to None, it is read from the run tag.
+    - The *-hstgrm figures now show classified maps with class-coloured histograms (WF01a style). The continuous-colour maps from v2.4 are no longer produced.
+    - The VIBEdex folder files are now `VIBEdex_<tag>.csv`, `VIBEdex-components_<tag>.csv` and `VIBEdex-column-key_<tag>.csv`.
+
+14. **WF01b v3.0 reads only WF01a v3.0 folders** (`eod_*`). `derive_d_limits` still pools old v2.x and v1.0 roistats files that match the same settings.
+
+Things you need to do before the first run
+
+1. Paste the limits into `D_LIMITS` in all three scripts.
+2. Point WF01b's `DATA_DIR` at a new `eod_<date>_lat<LAT>_lon<LON>` folder.
+
+
 
 
 
@@ -111,18 +212,6 @@ E. Change names of all output files as follows:
 
 * from: UMA_S2_20220106_roistats.csv
     to: "roistats_<satellite-image-date>_lat19.190335_lon-100.088829.csv"
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

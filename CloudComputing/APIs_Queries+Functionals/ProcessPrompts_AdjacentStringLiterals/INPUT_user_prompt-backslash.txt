@@ -1,10 +1,4 @@
-You are building a new Python script for the GEE API. The new script will be labeled, RL_WF02a_v1.0.py.\
-The main purpose of this new script is to pull one year's worth of satellite data for a \
-region of interest, calculate a variety of per-pixel statistics (ppstats) and region of interest \
-statistics (roistats), and then compile and report selected roistats including the VIBE Index \
-(VIBEdex). With these roistats available the script will then identify the dates where the maximum \
-and minimum VIBEdex values occur and provide some useful output files. The detailed instructions \
-for building this new script are given in the attached file, WF-Series-02_ScriptBuildNotes.txt. \
-Additionally, please review the four attached files as templates and for helpful code: \
-(i) RL_WF01a_v2.3.py; (ii) RL_WF01a_v2.3_code_explanation.pdf; (iii) RL_WF01b_v2.4.py; and \
-(iv) RL_WF01b_v2.4_code_explanation.pdf. Thank you!
+You will be revising three related Python scripts that are used to access the GEE API. The detailed \
+modifications for each script are contained in RequestedChanges_<script-name>.txt files that accompany \
+each script. To the greatest extent possible the three scripts should share similar, if not identical, \
+configurations. Thank you!
