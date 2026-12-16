@@ -21,8 +21,7 @@ Functionality
   1. SEARCH   every acquisition date covering the ROI (server-side table)
                 --> sits-all_<sits-year>_lat<LAT>_lon<LON>.csv
                  (row, date, tiles_ct, scene_cloud_pct, roi_cover_pct,
-                  roi_clear_pct, cloud_mask)
-                 (same file as in WF01a v3.1)
+                  roi_clear_pct, cloud_mask) (same file as in WF01a v3.1)
                  
   2. PAUSE    (a) all dates listed, 
               (b) user selects threshold 0-1 on roi_clear_pct / 100,
@@ -56,7 +55,7 @@ Functionality
                 d = bilinear between D_CORNERS of MESH relative (P / C) and Rao's Q (M),
                     both rescaled 0-1 between the d limits (frozen or ROI-derived)
                     
-  5. CSVs     roistats_sits-selected_... completed (columns A..S):
+  5. CSV      roistats_sits-selected_... completed (columns A..S):
               row, date, total_area-m2, total_px_ct, ndvi_threshold,
               ndvi-px-ct_to_total-px-ct, ndvi_unbsed-mean_roi, ndbi_threshold,
               ndbi_unbsed-mean_roi, raoq_spectral-input, raoq_px-ct-window,
@@ -113,20 +112,19 @@ Method notes
   * COMPUTE_MODE = "export": one GEE table export per date (parallel, polled
     together; a failed date does not stop the others). "getinfo": one date after
     the other with getInfo() (no bucket; may time out on large ROIs).
+    
   * SKIP_EXISTING = True: a date whose per-date roistats file already exists AND
     was made with the same settings (J, K, E, N, O, H) is not recomputed.
     NB: the cloud mask is no longer stored in the per-date files (it is in
     sits-all): delete roistats_per-date/ after changing the cloud mask settings.
+    
   * The raw GEE table is read into memory; a provisional per-date file (VIBEdex
     empty) is written at once, then rewritten with VIBEdex / flag at the end.
+  
   * roistats NODATA is written as -9999 in the per-date files and as an EMPTY
     cell in roistats_sits-selected.
 
-  NB
-    * The script PAUSES twice in step 2 (see above to run without prompts).
-    * Raise TILE_SCALE if exports fail with "User memory limit exceeded".
-    * To rebuild CSVs / PNGs / TXT from existing per-date roistats without any new
-      GEE computation: keep SKIP_EXISTING = True (all dates are found locally).
+ 
 
   ---------------------------------------------------------------------------
   QUICK START
@@ -176,10 +174,17 @@ D_LIMITS = {
 }
 >>>
 
+  4.  NB
+     * Raise TILE_SCALE if exports fail with "User memory limit exceeded".
+     
+     * To rebuild CSVs / PNGs / TXT from existing per-date roistats without any new
+       GEE computation: keep SKIP_EXISTING = True (all dates are found locally).
 
-  4. Run:  python3 RL_WF02a_v3.1.py   (or cell by cell in Spyder)
+
+  5. Run:  python3 RL_WF02a_v3.1.py   (or cell by cell in Spyder)
 
   5. Clean the bucket (WF02a writes into gs://<bucket>/WF02a/...):
+      
  <<< bash
      gcloud storage ls -l --recursive gs://ag-remote-bucket01/
 
@@ -251,7 +256,7 @@ TILE_SCALE = 8               # memory head-room for reduceRegion/reduceToVectors
 MASK_SCL_CLASSES = [0, 1, 3, 8, 9, 10, 11]
 LIST_CLOUD_MAX = 60          # scene CLOUDY_PIXEL_PERCENTAGE limit (scl mode: listing AND mosaic)
 
-# ---- Per-pixel and ROI statistics (SHARED: WF01a v3.0 = WF02a v3.0) -----------
+# ---- Per-pixel and ROI statistics (SHARED: WF01a v3.1 = WF02a v3.1) -----------
 NDVI_THRESHOLD = 0.25        # pixels with ndvi <= threshold are excluded (m, A)
 MESH_NDVI_THRESHOLD = 0.60   # MESH habitat = ndvi > this (patches for MESH only).
                              # Keep FIXED across dates / sites (D_LIMITS are keyed by it).
@@ -350,7 +355,7 @@ CRS_TRANSFORM = [EXPORT_SCALE, 0, 0, 0, -EXPORT_SCALE, 0]
 
 # %%
 # =============================================================================
-# SHARED v3.0 BLOCK  (identical in RL_WF01a_v3.0, RL_WF01b_v3.0, RL_WF02a_v3.0)
+# SHARED BLOCK  (identical in RL_WF01a_v3.1, RL_WF01b_v3.1, RL_WF02a_v3.1)
 #   roistats v3.0 schema, run-settings tag, VIBE Index (VIBEdex), d reference limits
 # =============================================================================
 NODATA = -9999               # roistats "no value" code
