@@ -6,6 +6,48 @@ Revised:        06 Dec 2026
 
 
 
+-------------------------------------------------------------------
+
+-----------------------------------------------------------------------------
+
+I'll add this to WF02a: limits derived from this ROI's own approved dates, which you can then freeze by pasting one line into `D_LIMITS`.
+
+I made **`RL_WF02a_v3.1.py`**, which derives the `d` limits (P5 and P95 of MESH and Rao's Q) from your ROI's own approved dates. `DERIVE_D_LIMITS` is gone, replaced by one setting:
+
+| `D_LIMITS_MODE` | What it does |
+|---|---|
+| `"auto"` (default) | Uses the frozen values for this ROI if present, otherwise derives them |
+| `"derive"` | Always derives, ignoring frozen values |
+| `"frozen"` | Stops before any GEE work if there are no frozen values |
+
+**To freeze:** run once in `"auto"`, copy the entry the script prints into `D_LIMITS`, and run again. Each entry is tied to the ROI centre, radius and run settings, so one site's limits can't be applied to another by accident.
+
+The provisional limits and the search through old roistats files are removed. The script compiles and the limits logic passed a test on made-up numbers, but I haven't run it against Earth Engine.
+
+**Before you rely on the values**
+- **At least 10 dates** with values are needed, otherwise the script stops before calculating VIBEdex.
+- **Unfrozen values can shift** if you change the dates, year or cloud mask. Freeze from a representative set, ideally a full year.
+- **Comparing sites:** each ROI's limits are relative to its own range, so `d` isn't directly comparable between sites. For that, give each site's entry the same numbers.
+- **WF01a and WF01b** aren't updated. A single date can't produce percentiles, so they should read the frozen entry from WF02a. Attach them and I'll make that change.
+
+
+I updated both scripts to v3.1. **WF01a** and **WF01b** now use only the frozen `d` limits for your ROI and settings, and never derive their own or fall back to placeholders.
+
+**Order to run**
+1. Run `RL_WF02a_v3.1.py` for the ROI.
+2. Copy the `D_LIMITS` entry it prints into all three scripts.
+3. Run `WF01a`, then `WF01b`.
+
+**If the entry is missing**
+- **`WF01a`** stops before any Earth Engine work.
+- **`WF01b`** still produces the NDVI, NDBI, Rao's Q and MESH outputs, then stops at the VIBEdex step.
+
+**One new setting:** `WF01b` now has `BUFFER_M = 3000`, because the radius is part of the entry's key. If you change the radius in `WF01a` or `WF02a`, change it here too.
+
+All three scripts compile, and `WF01a` and `WF01b` build the expected key for your UMA ROI. I haven't run them against Earth Engine or your data folders. Your existing `eod_*` folder should still work with `WF01b`, since I didn't change the input file names or columns.
+
+
+
 ------------------------------------------------------------------
 
 ======================================================================
