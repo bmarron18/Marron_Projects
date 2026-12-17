@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Created : 28 Nov 2026
-Modified: 12 Dec 2026
+Modified: 16 Dec 2026
 Authors : bruce-vdb, claude
 
 -----------------------------------------------------------------------------
@@ -11,6 +11,13 @@ RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+ndbi+roistats+VIBEdex_BUILD-csv+pn
 -----------------------------------------------------------------------------
   "eod" = Earth-observation date (ONE Sentinel-2 acquisition date, ONE circular ROI).
   "sits" = satellite image time series (the table of all dates searched).
+  
+  Selects ONE date (MAX or MIN od VIBEdex from WF02a v3.1). Pulls band data and then
+  calculates ppstats, roistats and generates .tif and .csv files for RL_WF01b_v3.1.py
+  
+====================
+Functionality
+===================
 
   1. SEARCH   COPERNICUS/S2_SR_HARMONIZED for every acquisition date that
               covers the ROI between START_DATE and END_DATE. For each date:
@@ -18,19 +25,23 @@ RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+ndbi+roistats+VIBEdex_BUILD-csv+pn
               ROI clear (active cloud mask).
               -> sits-all_<sits-year>_lat<LAT>_lon<LON>.csv
                  (row, date, tiles_ct, scene_cloud_pct, roi_cover_pct,
-                  roi_clear_pct, cloud_mask)        (same file as WF02a v3.0)
+                  roi_clear_pct, cloud_mask)        (same file as WF02a v3.1)
+                 
   2. PAUSE    The script asks for ONE date (date or row number) and the number
               of growing weeks per year (VIBEdex f). Set SELECTED_DATE and
               GROWING_WEEKS to skip the prompts.
+              
   3. EXTRACT  Bands B2, B3, B4, B5, B6, B7, B8, B8A, B11 (all tiles of the date
               mosaicked, cloud mask, reflectance 0-1).
               Cloud mask: CLOUD_MASK_METHOD = "csplus" (Cloud Score+, cs_cdf) or "scl".
+              
   4. PPSTATS  (per-pixel statistics)
               ndvi = (B8 - B4) / (B8 + B4)
               ndbi = (B11 - B8A) / (B11 + B8A)
               raoq = Rao's Q of NDVI: mean pairwise |ndvi_i - ndvi_j| over all
                      pixel pairs of a (2r+1) x (2r+1) moving window (3x3).
                      Raw NDVI, NO rescaling.
+                     
   5. ROISTATS (Region-of-Interest statistics, v3.0 schema A..R, see ROISTATS_V3_SCHEMA)
               i)   Rao's Q for the ROI          = mean of the raoq ppstat       (M)
               ii)  effective mesh size MESH     = sum(a_i^2) / A_total, m2       (P)
@@ -45,6 +56,7 @@ RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+ndbi+roistats+VIBEdex_BUILD-csv+pn
                    m = F, f = growing weeks / 52, A = G,
                    d = bilinear between D_CORNERS of MESH relative and Rao's Q,
                        both rescaled 0-1 between the frozen D_LIMITS limits
+                       
   6. EXPORTS  (all into ONE folder on the Desktop)
         <DESKTOP_DIR>/eod_<date>_lat<LAT>_lon<LON>/
             sits-all_<sits-year>_lat<LAT>_lon<LON>.csv
@@ -63,8 +75,12 @@ RL_WF01a_PULL-sentinel2_SELECT-date_CALC-ndvi+ndbi+roistats+VIBEdex_BUILD-csv+pn
                                                            -9999 = outside ROI / cloud / no data
      <date> = YYYY-MM-DD, <sits-year> = year of START_DATE (or YYYY-YYYY)
 
+===============
+Versions
+===============
+
 V3.1 changes (vs V3.0)
-  * d limits: frozen D_LIMITS entry keyed by ROI + settings is required (taken from
+  * d limits: frozen D_LIMITS entry keyed by ROI + settings is REQUIRED(taken from
     WF02a v3.1). Provisional limits and derive_d_limits() are removed.
 
 V3.0 changes (vs V2.3)
@@ -80,20 +96,23 @@ V3.0 changes (vs V2.3)
             The raw GEE roistats table is read into memory (not saved locally).
   * SITS    sits-all CSV restructured (tiles_ct, cloud_mask), same as WF02a v3.0.
 
+
+=============
 Method notes
+==============
   * B5, B6, B7, B8A, B11 are native 20 m, resampled to the 10 m grid (nearest by
     default). NDVI (and so Rao's Q) uses only native 10 m bands (B4, B8).
+                    
   * Rao's Q input (NDVI) is reprojected to the 10 m grid BEFORE the window.
     Pixels whose window contains a masked pixel are masked.
+    
   * MESH uses reduceToVectors; patches are cut at the ROI boundary.
+  
   * NDVI classes: class i holds EDGES[i] < ndvi <= EDGES[i+1], i.e. (a, b].
+                                                                     
   * roistats NODATA (-9999, e.g. no pixel above a threshold) is kept as -9999.
 
-  NB
-    * The script PAUSES after the date search (set SELECTED_DATE, GROWING_WEEKS).
-    * Raise TILE_SCALE if exports fail with "User memory limit exceeded".
-    * To redraw the PNG / redo the grid check / recompute VIBEdex from existing files:
-      set SELECTED_DATE, RUN_EXPORT = False and RUN_DOWNLOAD = False.
+ 
 
   ---------------------------------------------------------------------------
   QUICK START
@@ -114,16 +133,54 @@ Method notes
       source ~/.bashrc
   >>>
 
-  3. Paste the D_LIMITS entry printed by RL_WF02a_v3.1.py for this ROI.
+  3. Copy/Paste in D_LIMITS from RL_WF02a_v3.1.py 
+ D_LIMITS are printed in the console by RL_WF02a_v3.1.py for this ROI. See 
+ /RL_WF-Series-02/RL_WF-Series-02_Scripts/RL_WF-Series-02a/NewestScript/SampleOutput/IPython_Output.txt
+  
+ **Recommended Run Sequence*
+     (i) Run `RL_WF02a_v3.1.py` for the ROI and the sits.
+     (ii) Copy the `D_LIMITS` entry it prints into all three scripts for the same ROI
+          and the same date(s) within the same sits.
+     (iii) Run `WF01a`, then run `WF01b`.
 
-  4. Run:  python3 RL_WF01a_v3.1.py   (or cell by cell in Spyder)
+<<< python in this script
+D_LIMITS = {
+    # "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
+    #     dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
+}
+>>>
+  
+  4.  NB
+     * Raise TILE_SCALE if exports fail with "User memory limit exceeded".
+     
+     * To redraw the PNG / redo the grid check / recompute VIBEdex from existing files:
+       set SELECTED_DATE, RUN_EXPORT = False and RUN_DOWNLOAD = False.
+  
 
-  5. Clean the bucket (WF01a writes into gs://<bucket>/WF01a/...):
+  5. Run:  python3 RL_WF01a_v3.1.py   (or cell by cell in Spyder)
+
+  6. Clean the bucket (WF01a writes into gs://<bucket>/WF01a/...):
  <<< bash
      gcloud storage ls -l --recursive gs://ag-remote-bucket01/
 
      gcloud storage rm --recursive gs://ag-remote-bucket01/WF01a/
 >>>
+
+
+
+---------------------------------------
+Based on output from RL_WF02a_v3.1.py, 
+enter data for this run:
+    LON, LAT
+    Date of Interest (MAX or MIN of VIBEdex)
+------------------------------------
+
+ROI_LON_LAT = [-100.088829, 19.190335]
+VIBEdex
+    MAX     2022-03-12
+    MIN     2022-10-13
+
+
 
 """
 # %%
@@ -214,13 +271,24 @@ D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
     ("High", "High"): 1.3,
 }
 
+###################
+# D_LIMITS
+###################
 # d reference limits (P5, P95) of MESH relative (= mesh_area-m2 / total_area-m2) and of
 # Rao's Q (raoq_mean_roi), FROZEN per ROI and run settings. This script reads them only:
 # run RL_WF02a_v3.1.py for the ROI, then paste the entry it prints into D_LIMITS.
-D_LIMITS = {
+#D_LIMITS = {
     # "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
     #     dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
+#}
+
+
+D_LIMITS = {
+    # 16 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
+        dict(mesh=(0.13409030895720356, 0.7087928224837963), raoq=(0.042351176681884706, 0.06385998187952946)),
 }
+
 
 # ---- Value-based grid check (pixel CSV vs every downloaded .tif) -------------
 RUN_GRID_CHECK = True        # needs tifffile + imagecodecs (skipped with a message if missing)

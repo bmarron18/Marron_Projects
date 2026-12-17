@@ -1,0 +1,45 @@
+==========================================================
+TIFF FILE: ndvi_2022-03-12_lat19.190335_lon-100.088829.tif
+Path: /home/bruce-vdb/Desktop/eod_2022-03-12_lat19.190335_lon-100.088829/ndvi_2022-03-12_lat19.190335_lon-100.088829.tif
+Pages: 1
+==========================================================
+
+--- Page 0 ---
+shape: (599, 598), dtype: float32, compression: LZW
+GDAL_NODATA: -9999.0
+min: -0.359281450510025, max: 0.9141236543655396, mean: 0.5930  (nodata excluded)
+ImageWidth: 598
+ImageLength: 599
+BitsPerSample: 32
+Compression: 5
+PhotometricInterpretation: 1
+SamplesPerPixel: 1
+PlanarConfiguration: 1
+Predictor: 1
+TileWidth: 256
+TileLength: 256
+TileOffsets: (788, 208354, 466221, 507112, 771506, 1056272, 1131642, 1172428, 1243313)
+TileByteCounts: (207566, 257867, 40891, 264394, 284766, 75370, 40786, 70885, 1637)
+SampleFormat: 3
+ModelPixelScaleTag: (10.0, 10.0, 0.0)
+ModelTiepointTag: (0.0, 0.0, 0.0, 382540.0, 2125240.0, 0.0)
+GeoKeyDirectoryTag: (1, 1, 0, 7, 1024, 0, 1, 1, 1025, 0, 1, 1, 1026, 34737, 22, 0, 2049, 34737, 7, 22, 2054, 0, 1, 9102, 3072, 0, 1, 32614, 3076, 0, 1, 9001)
+GeoAsciiParamsTag: WGS 84 / UTM zone 14N|WGS 84|
+GDAL_METADATA: <GDALMetadata>
+  <Item name="DESCRIPTION" sample="0" role="description">ndvi</Item>
+</GDALMetadata>
+GDAL_NODATA: -9999
+
+--- GeoTIFF metadata ---
+KeyDirectoryVersion: 1
+KeyRevision: 1
+KeyRevisionMinor: 0
+GTModelTypeGeoKey: 1
+GTRasterTypeGeoKey: 1
+GTCitationGeoKey: WGS 84 / UTM zone 14N
+GeogCitationGeoKey: WGS 84
+GeogAngularUnitsGeoKey: 9102
+ProjectedCSTypeGeoKey: 32614
+ProjLinearUnitsGeoKey: 9001
+ModelPixelScale: [10.0, 10.0, 0.0]
+ModelTiepoint: [0.0, 0.0, 0.0, 382540.0, 2125240.0, 0.0]

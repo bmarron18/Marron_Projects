@@ -2,22 +2,25 @@
 # -*- coding: utf-8 -*-
 """
 Created:  31 Oct 2026
-Modified: 12 Dec 2026
+Modified: 16 Dec 2026
 @author: bruce-vdb, claude
 
 ---------------------------------------------------------------------------
 RL_WF01b_v3.1.py       <== short name
-RL_WF01b_EXTRACT-ppstats_CALC-VIBEdex_BUILD-csvs+hstgrms+maps_v3.0
+RL_WF01b_EXTRACT-ppstats_CALC-VIBEdex_BUILD-csvs+hstgrms+maps_v3.1.py
 ---------------------------------------------------------------------------
   Reads ONE output folder of RL_WF01a_v3.1.py:
       DATA_DIR = <DESKTOP_DIR>/eod_<date>_lat<LAT>_lon<LON>
-  ONE run tag "<date>_lat<LAT>_lon<LON>" (RUN_TAG, or the newest roistats_*.csv in
-  DATA_DIR) drives all parts, so Parts A, B and C always use the same date.
+      ONE run tag "<date>_lat<LAT>_lon<LON>" (RUN_TAG, or the newest roistats_*.csv in
+      DATA_DIR) drives all parts, so Parts A, B and C always use the same date.
+      Inputs (WF01a v3.0 names):
+          ndvi_<tag>.tif, raoq_<tag>.tif, ndbi_<tag>.tif, mesh_<tag>.tif,
+          ppbands+ppstats_<tag>.csv, roistats_<tag>.csv (v3.0 columns A..R)
 
-  Inputs (WF01a v3.0 names):
-      ndvi_<tag>.tif, raoq_<tag>.tif, ndbi_<tag>.tif, mesh_<tag>.tif,
-      ppbands+ppstats_<tag>.csv, roistats_<tag>.csv (v3.0 columns A..R)
 
+====================
+Functionality
+===================
   PART A  PER-PIXEL STATISTICS (one run per entry in PPSTAT_JOBS: NDVI, RAOQ, NDBI)
     Input: <product>_<tag>.tif; if missing (SOURCE = "auto"), the per-pixel data in
     ppbands+ppstats_<tag>.csv (column, or a normalized difference of two bands).
@@ -50,6 +53,10 @@ RL_WF01b_EXTRACT-ppstats_CALC-VIBEdex_BUILD-csvs+hstgrms+maps_v3.0
       The value is compared with roistats R (written by WF01a v3.0).
     The script PAUSES and asks for the growing weeks (1-52) unless GROWING_WEEKS is set.
 
+
+===============
+Versions
+===============
 v3.1 changes (vs v3.0)
   * d limits: frozen D_LIMITS entry keyed by ROI + settings is required (taken from
     WF02a v3.1). Provisional limits and derive_d_limits() are removed.
@@ -84,7 +91,22 @@ Cells are marked with "# %%" so they run individually in Spyder:
   2. Set DATA_DIR (below) to the output folder created by RL_WF01a_v3.1.py
   [for example, DATA_DIR = "/home/bruce-vdb/Desktop/eod_2022-01-06_lat19.190335_lon-100.088829"]
 
-  3. Paste the D_LIMITS entry printed by RL_WF02a_v3.1.py for this ROI.
+  3. Copy/Paste in D_LIMITS from RL_WF02a_v3.1.py 
+ D_LIMITS are printed in the console by RL_WF02a_v3.1.py for this ROI. See 
+ /RL_WF-Series-02/RL_WF-Series-02_Scripts/RL_WF-Series-02a/NewestScript/SampleOutput/IPython_Output.txt
+  
+ **Recommended Run Sequence*
+     (i) Run `RL_WF02a_v3.1.py` for the ROI and the sits.
+     (ii) Copy the `D_LIMITS` entry it prints into all three scripts for the same ROI
+          and the same date(s) within the same sits.
+     (iii) Run `WF01a`, then run `WF01b`.
+
+<<< python in this script
+D_LIMITS = {
+    # "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
+    #     dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
+}
+>>>
 
   4. Run:
       python3 RL_WF01b_v3.1.py   (or cell by cell in Spyder)
@@ -121,7 +143,7 @@ RUN_PPSTATS = True      # PART A
 RUN_MESH_VIBE = True    # PART B + C
 
 # ---- SET THIS!!  ------------------------------------------------------------------
-DATA_DIR = "/home/bruce-vdb/Desktop/eod_2022-01-06_lat19.190335_lon-100.088829"
+DATA_DIR = "/home/bruce-vdb/Desktop/eod_2022-10-13_lat19.190335_lon-100.088829"
 
 # Run tag shared by ALL parts. None = tag of the newest roistats_*.csv in DATA_DIR.
 RUN_TAG = None          # e.g. "2022-01-06_lat19.190335_lon-100.088829"
@@ -268,12 +290,23 @@ D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
     ("High", "High"): 1.3,
 }
 
+
+###################
+# D_LIMITS
+###################
 # d reference limits (P5, P95) of MESH relative (= mesh_area-m2 / total_area-m2) and of
 # Rao's Q (raoq_mean_roi), FROZEN per ROI and run settings. This script reads them only:
 # run RL_WF02a_v3.1.py for the ROI, then paste the entry it prints into D_LIMITS.
-D_LIMITS = {
+#D_LIMITS = {
     # "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
     #     dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
+#}
+
+
+D_LIMITS = {
+    # 16 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
+        dict(mesh=(0.13409030895720356, 0.7087928224837963), raoq=(0.042351176681884706, 0.06385998187952946)),
 }
 
 

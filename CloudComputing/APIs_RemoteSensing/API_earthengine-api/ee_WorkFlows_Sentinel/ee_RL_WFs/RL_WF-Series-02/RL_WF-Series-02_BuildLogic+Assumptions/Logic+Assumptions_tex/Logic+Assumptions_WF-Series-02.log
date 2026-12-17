@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.4)  13 DEC 2026 13:10
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.9.4)  16 DEC 2026 20:28
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -2224,7 +2224,7 @@ Package paralist Warning: Incorrect label; no or multiple counters.
 
 File: graphics/UMA_Logo.png Graphic file (type png)
 <use graphics/UMA_Logo.png>
-Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1441.
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1455.
 (pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
@@ -2234,8 +2234,124 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
 
 [25]
+Underfull \hbox (badness 10000) in paragraph at lines 1474--1474
+[]|\T1/pplx/b/n/10.95 (+20) Allpahuayo-Mishana Na-
+ []
 
-LaTeX Warning: Empty bibliography on input line 1444.
+
+Underfull \hbox (badness 10000) in paragraph at lines 1478--1478
+[]|\T1/pplx/b/n/10.95 (+20) Pacaya-Samiria Na-tional
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1478--1479
+[]|\T1/pplx/m/n/10.95 (+20) Central co-or-di-nates of the
+ []
+
+
+Underfull \hbox (badness 4832) in paragraph at lines 1478--1479
+\OMS/zplm/m/n/10.95 ^^Y \OT1/pplx/m/n/10.95 (+20) 20, 800 [][]$ \T1/pplx/m/n/10
+.95 (+20) flood-plain re-serve
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1492--1492
+\T1/pplx/m/n/10.95 (+20) (Yasuní / Tipu-tini,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1492--1492
+[]|\T1/pplx/m/n/10.95 (+20) Everwet cli-mate with
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1492--1492
+\T1/pplx/m/n/10.95 (+20) An-dean al-lu-vial nu-tri-
+ []
+
+
+Underfull \hbox (badness 5607) in paragraph at lines 1492--1492
+\T1/pplx/m/n/10.95 (+20) ents; $\OMS/zplm/m/n/10.95 ^^Y \OT1/pplx/m/n/10.95 (+2
+0) 17 []$
+ []
+
+
+Underfull \hbox (badness 4205) in paragraph at lines 1492--1493
+[]|\T1/pplx/m/n/10.95 (+20) Global record al-pha di-ver-sity
+ []
+
+
+Underfull \hbox (badness 3503) in paragraph at lines 1494--1494
+[]|\T1/pplx/b/n/10.95 (+20) Chocó--Darién Plu-vial
+ []
+
+
+Underfull \hbox (badness 4713) in paragraph at lines 1494--1494
+\T1/pplx/m/n/10.95 (+20) (Pacurita / Opogodó,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1494--1494
+\T1/pplx/m/n/10.95 (+20) Pa-cific Colom-bia &
+ []
+
+
+Underfull \hbox (badness 1629) in paragraph at lines 1494--1494
+[]|\T1/pplx/m/n/10.95 (+20) Extreme year-round rain-fall
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1494--1494
+\T1/pplx/m/n/10.95 (+20) ($\OML/zplm/m/it/10.95 > \OT1/pplx/m/n/10.95 (+20) 8, 
+000$\T1/pplx/m/n/10.95 (+20) --$\OT1/pplx/m/n/10.95 (+20) 10, 000 []$\T1/pplx/m
+/n/10.95 (+20) );
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1494--1494
+\OMS/zplm/m/n/10.95 ^^Y \OT1/pplx/m/n/10.95 (+20) 24 []$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1496--1496
+\T1/pplx/m/n/10.95 (+20) duc-tiv-ity un-der asea-sonal
+ []
+
+
+Underfull \hbox (badness 1502) in paragraph at lines 1496--1497
+[]|\T1/pplx/m/n/10.95 (+20) Matches west-ern Ama-zo-nia in
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1505.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[26]
+File: graphics/UMA_Logo.png Graphic file (type png)
+<use graphics/UMA_Logo.png>
+Package pdftex.def Info: graphics/UMA_Logo.png  used on input line 1514.
+(pdftex.def)             Requested size: 99.16873pt x 31.71793pt.
+
+
+Package fancyhdr Warning: \headheight is too small (12.0pt): 
+(fancyhdr)                Make it at least 36.06796pt, for example:
+(fancyhdr)                \setlength{\headheight}{36.06796pt}.
+(fancyhdr)                You might also make \topmargin smaller:
+(fancyhdr)                \addtolength{\topmargin}{-24.06796pt}.
+
+[27]
+
+LaTeX Warning: Empty bibliography on input line 1517.
 
 (./Logic+Assumptions_WF-Series-02.aux)
  ***********
@@ -2256,11 +2372,11 @@ l'.
 
  ) 
 Here is how much of TeX's memory you used:
- 42510 strings out of 467099
- 802383 string characters out of 5408266
+ 42568 strings out of 467099
+ 802948 string characters out of 5408266
  2170910 words of memory out of 5000000
- 70375 multiletter control sequences out of 15000+600000
- 733201 words of font info for 548 fonts, out of 8000000 for 9000
+ 70380 multiletter control sequences out of 15000+600000
+ 735844 words of font info for 586 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  107i,17n,108p,1207b,5160s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
@@ -2281,10 +2397,10 @@ t/fonts/type1/urw/palatino/uplb8a.pfb></usr/local/texlive/2026/texmf-dist/fonts
 /type1/urw/palatino/uplbi8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1
 /urw/palatino/uplr8a.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/urw/pa
 latino/uplri8a.pfb>
-Output written on Logic+Assumptions_WF-Series-02.pdf (25 pages, 432575 bytes).
+Output written on Logic+Assumptions_WF-Series-02.pdf (27 pages, 441632 bytes).
 PDF statistics:
- 661 PDF objects out of 1000 (max. 8388607)
- 590 compressed objects within 6 object streams
- 210 named destinations out of 1000 (max. 500000)
+ 672 PDF objects out of 1000 (max. 8388607)
+ 599 compressed objects within 6 object streams
+ 214 named destinations out of 1000 (max. 500000)
  144930 words of extra memory for PDF output out of 154059 (max. 10000000)
 

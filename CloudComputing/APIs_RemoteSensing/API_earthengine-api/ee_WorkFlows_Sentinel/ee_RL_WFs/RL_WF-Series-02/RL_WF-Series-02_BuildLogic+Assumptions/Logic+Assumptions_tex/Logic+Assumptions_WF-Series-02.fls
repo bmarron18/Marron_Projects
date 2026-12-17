@@ -838,6 +838,16 @@ INPUT ./graphics/UMA_Logo.png
 INPUT ./graphics/UMA_Logo.png
 INPUT ./graphics/UMA_Logo.png
 INPUT ./graphics/UMA_Logo.png
+INPUT ./graphics/UMA_Logo.png
+INPUT ./graphics/UMA_Logo.png
+INPUT ./graphics/UMA_Logo.png
+INPUT ./graphics/UMA_Logo.png
+INPUT ./graphics/UMA_Logo.png
+INPUT ./graphics/UMA_Logo.png
+INPUT ./graphics/UMA_Logo.png
+INPUT ./graphics/UMA_Logo.png
+INPUT /usr/local/texlive/2026/texmf-dist/fonts/vf/public/mathpazo/zplmr7y.vf
+INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm
 INPUT Logic+Assumptions_WF-Series-02.aux
 INPUT ./Logic+Assumptions_WF-Series-02.out
 INPUT ./Logic+Assumptions_WF-Series-02.out

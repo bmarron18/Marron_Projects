@@ -241,6 +241,7 @@ roistats available for 39 of 39 approved date(s).
 
 VIBE INDEX
 growing weeks = 45  ->  f = 0.8654
+
 d reference limits (derived from this ROI, P5-P95 of n = 39 dates (not frozen)):
   MESH  0.13409 - 0.70879
   RaoQ  0.04235 - 0.06386
