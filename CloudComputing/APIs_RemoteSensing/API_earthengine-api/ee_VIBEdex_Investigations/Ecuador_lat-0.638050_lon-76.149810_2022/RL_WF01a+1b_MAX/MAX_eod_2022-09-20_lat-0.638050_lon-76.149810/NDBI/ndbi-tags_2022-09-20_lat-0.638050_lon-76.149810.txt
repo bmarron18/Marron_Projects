@@ -1,0 +1,45 @@
+=========================================================
+TIFF FILE: ndbi_2022-09-20_lat-0.638050_lon-76.149810.tif
+Path: /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_Investigations/Ecuador_lat-0.638050_lon-76.149810_2022/RL_WF01a/MAX_eod_2022-09-20_lat-0.638050_lon-76.149810/ndbi_2022-09-20_lat-0.638050_lon-76.149810.tif
+Pages: 1
+=========================================================
+
+--- Page 0 ---
+shape: (649, 650), dtype: float32, compression: LZW
+GDAL_NODATA: -9999.0
+min: -0.41406816244125366, max: -0.22249051928520203, mean: -0.3571  (nodata excluded)
+ImageWidth: 650
+ImageLength: 649
+BitsPerSample: 32
+Compression: 5
+PhotometricInterpretation: 1
+SamplesPerPixel: 1
+PlanarConfiguration: 1
+Predictor: 1
+TileWidth: 256
+TileLength: 256
+TileOffsets: (788, 73461, 197482, 242256, 419489, 605287, 698269, 746415, 835344)
+TileByteCounts: (72673, 124021, 44774, 177233, 185798, 92982, 48146, 88929, 12111)
+SampleFormat: 3
+ModelPixelScaleTag: (10.0, 10.0, 0.0)
+ModelTiepointTag: (0.0, 0.0, 0.0, 3109940.0, -73330.0, 0.0)
+GeoKeyDirectoryTag: (1, 1, 0, 7, 1024, 0, 1, 1, 1025, 0, 1, 1, 1026, 34737, 22, 0, 2049, 34737, 7, 22, 2054, 0, 1, 9102, 3072, 0, 1, 32614, 3076, 0, 1, 9001)
+GeoAsciiParamsTag: WGS 84 / UTM zone 14N|WGS 84|
+GDAL_METADATA: <GDALMetadata>
+  <Item name="DESCRIPTION" sample="0" role="description">ndbi</Item>
+</GDALMetadata>
+GDAL_NODATA: -9999
+
+--- GeoTIFF metadata ---
+KeyDirectoryVersion: 1
+KeyRevision: 1
+KeyRevisionMinor: 0
+GTModelTypeGeoKey: 1
+GTRasterTypeGeoKey: 1
+GTCitationGeoKey: WGS 84 / UTM zone 14N
+GeogCitationGeoKey: WGS 84
+GeogAngularUnitsGeoKey: 9102
+ProjectedCSTypeGeoKey: 32614
+ProjLinearUnitsGeoKey: 9001
+ModelPixelScale: [10.0, 10.0, 0.0]
+ModelTiepoint: [0.0, 0.0, 0.0, 3109940.0, -73330.0, 0.0]

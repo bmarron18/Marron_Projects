@@ -125,6 +125,7 @@ Method notes
           deactivate
    >>>
 
+
   2. Set the environment variable, GOOGLE_APPLICATION_CREDENTIALS, in local computer that points to the
   downloaded .json file
   <<< bash
@@ -133,10 +134,10 @@ Method notes
       source ~/.bashrc
   >>>
 
-  3. Copy/Paste in D_LIMITS from RL_WF02a_v3.1.py 
- D_LIMITS are printed in the console by RL_WF02a_v3.1.py for this ROI. See 
- /RL_WF-Series-02/RL_WF-Series-02_Scripts/RL_WF-Series-02a/NewestScript/SampleOutput/IPython_Output.txt
-  
+
+  3. D_LIMITS from RL_WF02a_v3.1.py 
+ D_LIMITS are saved in the IPython output .txt file  
+ 
  **Recommended Run Sequence*
      (i) Run `RL_WF02a_v3.1.py` for the ROI and the sits.
      (ii) Copy the `D_LIMITS` entry it prints into all three scripts for the same ROI
@@ -149,17 +150,27 @@ D_LIMITS = {
     #     dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
 }
 >>>
+
+
+  4. Based on output from RL_WF02a_v3.1.py, enter data for this run:
+      * D_LIMITS
+      * LON, LAT
+      * Date of Interest (MAX or MIN of VIBEdex)
+      
+      SEE BELOW
+       
+      
   
-  4.  NB
+  5.  NB
      * Raise TILE_SCALE if exports fail with "User memory limit exceeded".
      
      * To redraw the PNG / redo the grid check / recompute VIBEdex from existing files:
        set SELECTED_DATE, RUN_EXPORT = False and RUN_DOWNLOAD = False.
   
 
-  5. Run:  python3 RL_WF01a_v3.1.py   (or cell by cell in Spyder)
+  6. Run:  python3 RL_WF01a_v3.1.py   (or cell by cell in Spyder)
 
-  6. Clean the bucket (WF01a writes into gs://<bucket>/WF01a/...):
+  7. Clean the bucket (WF01a writes into gs://<bucket>/WF01a/...):
  <<< bash
      gcloud storage ls -l --recursive gs://ag-remote-bucket01/
 
@@ -167,18 +178,30 @@ D_LIMITS = {
 >>>
 
 
-
----------------------------------------
+-------------------
+DATA FOR THIS RUN
+---------------------
 Based on output from RL_WF02a_v3.1.py, 
-enter data for this run:
-    LON, LAT
-    Date of Interest (MAX or MIN of VIBEdex)
-------------------------------------
+    * D_LIMITS
+    * LON, LAT
+    * Date of Interest (MAX or MIN of VIBEdex)
+    
+D_LIMITS = {
+# 17 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
+        dict(mesh=(0.225868989880824, 0.47812681754520436), raoq=(0.014639127443133917, 0.026517673152938417)),
+}
 
-ROI_LON_LAT = [-100.088829, 19.190335]
-VIBEdex
-    MAX     2022-03-12
-    MIN     2022-10-13
+
+# ---- Region of interest and search window ----------------------------------
+# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
+# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
+ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+
+
+VIBEdex dates
+    MAX     2022-09-20
+    MIN     2022-12-19
 
 
 
@@ -207,7 +230,10 @@ from google.cloud import storage
 # CONFIGURATION
 # =============================================================================
 # ---- Region of interest and search window ----------------------------------
-ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude (UMA, VdB Mexico)
+# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
+# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
+
+ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
 BUFFER_M = 3000                          # circular ROI radius, metres
 
 START_DATE = "2022-01-01"
@@ -284,9 +310,9 @@ D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
 
 
 D_LIMITS = {
-    # 16 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
-        dict(mesh=(0.13409030895720356, 0.7087928224837963), raoq=(0.042351176681884706, 0.06385998187952946)),
+# 17 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
+        dict(mesh=(0.225868989880824, 0.47812681754520436), raoq=(0.014639127443133917, 0.026517673152938417)),
 }
 
 

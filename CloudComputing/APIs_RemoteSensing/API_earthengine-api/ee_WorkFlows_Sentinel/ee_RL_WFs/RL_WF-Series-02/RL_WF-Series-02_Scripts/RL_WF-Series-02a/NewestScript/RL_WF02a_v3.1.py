@@ -145,7 +145,7 @@ Method notes
       source ~/.bashrc
   >>>
 
-  3. Set D_LIMITS_MODE switch
+  3. Set D_LIMITS_MODE switch (default =="auto")
 d reference limits (P5, P95) of MESH relative (= mesh_area-m2 / total_area-m2) and of
 Rao's Q (raoq_mean_roi). They rescale both variables 0-1 before d is interpolated.
 d limits: D_LIMITS_MODE = "auto" derives them from this ROI; paste the printed
@@ -216,7 +216,11 @@ from google.cloud import storage
 # CONFIGURATION
 # =============================================================================
 # ---- Region of interest and search window ----------------------------------
-ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude (UMA, VdB Mexico)
+# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
+# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
+
+
+ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
 BUFFER_M = 3000                          # circular ROI radius, metres
 
 START_DATE = "2022-01-01"

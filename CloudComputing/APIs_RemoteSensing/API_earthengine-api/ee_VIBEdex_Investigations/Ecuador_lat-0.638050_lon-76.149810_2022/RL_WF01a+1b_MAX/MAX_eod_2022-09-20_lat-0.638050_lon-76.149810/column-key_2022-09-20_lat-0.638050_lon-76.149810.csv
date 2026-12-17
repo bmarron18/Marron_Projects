@@ -1,0 +1,40 @@
+file,letter,column,description
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,A,row,row number
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,B,date,acquisition date (YYYY-MM-DD)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,C,total_area-m2,"A_total = valid (unmasked) ROI area, m2"
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,D,total_px_ct,valid ROI pixels (ndvi not masked)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,E,ndvi_threshold,NDVI threshold T
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,F,ndvi-px-ct_to_total-px-ct,pixels with ndvi > T / total_px_ct  (VIBEdex m)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,G,ndvi_unbsed-mean_roi,unbiased ROI NDVI = (mean B8 - mean B4)/(mean B8 + mean B4) over ndvi > T (VIBEdex A)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,H,ndbi_threshold,NDBI threshold T_ndbi
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,I,ndbi_unbsed-mean_roi,unbiased ROI NDBI = (mean B11 - mean B8A)/(mean B11 + mean B8A) over ndbi > T_ndbi
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,J,raoq_spectral-input,spectral input of Rao's Q (ndvi: d_ij = |ndvi_i - ndvi_j|)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,K,raoq_px-ct-window,Rao's Q moving-window radius in pixels (1 = 3x3 window)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,L,raoq_px-ct,pixels with a valid Rao's Q
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,M,raoq_mean_roi,ROI mean of the moving-window Rao's Q of NDVI
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,N,mesh_neighbors,MESH patch connectivity (8 or 4 neighbours)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,O,mesh_habitat-threshold,MESH habitat threshold T_mesh (patches = ndvi > T_mesh)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,P,mesh_area-m2,"effective mesh size sum(a_i^2)/A_total, m2 (MESH relative = P / C)"
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,Q,mesh_patches_ct,number of MESH patches (ndvi > T_mesh)
+roistats_2022-09-20_lat-0.638050_lon-76.149810.csv,R,VIBEdex,VIBE Index = m * f^2 * (1/A)^exponent * d
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,A,x,"easting of the 10 m pixel CENTRE (m, EPSG:32614)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,B,y,"northing of the 10 m pixel CENTRE (m, EPSG:32614)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,C,B2,"B2 surface reflectance 0-1 (blue, native 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,D,B3,"B3 surface reflectance 0-1 (green, native 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,E,B4,"B4 surface reflectance 0-1 (red, native 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,F,B5,"B5 surface reflectance 0-1 (red edge 1, native 20 m, resampled to 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,G,B6,"B6 surface reflectance 0-1 (red edge 2, native 20 m, resampled to 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,H,B7,"B7 surface reflectance 0-1 (red edge 3, native 20 m, resampled to 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,I,B8,"B8 surface reflectance 0-1 (NIR, native 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,J,B8A,"B8A surface reflectance 0-1 (narrow NIR, native 20 m, resampled to 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,K,B11,"B11 surface reflectance 0-1 (SWIR-1, native 20 m, resampled to 10 m)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,L,ndvi,(B8 - B4)/(B8 + B4)
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,M,raoq,"moving-window Rao's Q of NDVI, 3x3 (empty = window not complete)"
+ppbands+ppstats_2022-09-20_lat-0.638050_lon-76.149810.csv,N,ndbi,(B11 - B8A)/(B11 + B8A)
+sits-all_2022_lat-0.638050_lon-76.149810.csv,A,row,row number
+sits-all_2022_lat-0.638050_lon-76.149810.csv,B,date,acquisition date
+sits-all_2022_lat-0.638050_lon-76.149810.csv,C,tiles_ct,number of Sentinel-2 (MGRS) tiles of the date
+sits-all_2022_lat-0.638050_lon-76.149810.csv,D,scene_cloud_pct,mean scene CLOUDY_PIXEL_PERCENTAGE of the tiles
+sits-all_2022_lat-0.638050_lon-76.149810.csv,E,roi_cover_pct,% of the ROI with data
+sits-all_2022_lat-0.638050_lon-76.149810.csv,F,roi_clear_pct,% of the ROI clear (active cloud mask)
+sits-all_2022_lat-0.638050_lon-76.149810.csv,G,cloud_mask,"cloud mask applied to the roistats (csplus:..., scl, none)"
