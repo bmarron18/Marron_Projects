@@ -138,8 +138,13 @@ Even under the cap you'd hit a second wall: 32 MB of text is roughly 8 million t
 context window (hundreds of thousands to about a million tokens). So the fix is to stop sending everything in 
 one request.
 
+Also, 128000 is the maximum allowed number of output tokens for claude-opus-5-5
+
 See
     A_tmplt_SLIM+SHRINK_csv-png-tif_API-prompt_v1.0.py
+    
+    
+
 
 -----------
 REVISIONS
@@ -199,12 +204,9 @@ INPUT_FILES = [
 
     # ---- Plain text / source code -----------------------------------
 
-"RL_WF02a_v1.0.py",
-"RequestedChanges_WF02a_v1.0.txt",  
-"RL_WF01a_v2.3.py",
-"RequestedChanges_WF01a_v2.3.txt",
-"RL_WF01b_v2.4.py",
-"RequestedChanges_WF01b_v2.4.txt",
+"RL_WF02a_v3.1.py",
+"RL_WF01a_v3.1.py",
+"RL_WF01b_v3.1.py",
 
 #    "ScriptChangeSuggestions.tex",
 #    "Concentric.png",
@@ -260,10 +262,17 @@ INPUT_FILES = [
 
     # User-level message
 usr_msg = (
-    "You will be revising three related Python scripts that are used to access the GEE API. The detailed "
-    "modifications for each script are contained in RequestedChanges_<script-name>.txt files that "
-    "accompany each script. To the greatest extent possible the three scripts should share similar, if "
-    "not identical, configurations. Thank you!"
+    "Please analyze the three attached .py scripts (a) RL_WF02a_v3.1.py, (b) RL_WF01a_v3.1.py, and (c) "
+    "RL_WF01b_v3.1.py. For each script write an extensive and detailed description of the Python code's "
+    "functionality in .tex format. In general, organize the description per Spyder cell. Although you "
+    "have reviewed these scripts in prior prompts, do not reference older versions of the scripts in "
+    "these new .tex documents. Start fresh, as if this is the first review. When you are explaining the "
+    "functionality of MESH, Rao's Q, NDVI, NDBI, and VIBEdex please do not assume a high level of "
+    "mathematical accumen in the reader but strive for clear, step-by-step explanations and provide "
+    "example calculations. Make sure to provide verbal translations of all symbols and formulas. Note "
+    "that .tex output may often be able to be duplicated between the scripts; only changing the physical "
+    "location between the scripts. This is because the scripts are designed to run in sequence (a), (b), "
+    "(c) as listed above and some of the structure and calculations are duplicated. Thank you!"
 )
 
     # System-level message, Optional (None = no system prompt)
@@ -288,7 +297,7 @@ UNKNOWN_TYPE_POLICY = "container"
 # ---- Model / output size -----------------------------------------------
 MODEL = "claude-opus-5-5"   # or another current model id
 #MODEL = "claude-fable-5-1" 
-MAX_TOKENS = 256000          # lower this if the API rejects it for your model
+MAX_TOKENS = 128000          # lower this if the API rejects it for your model
 MAX_CONTINUATIONS = 2       # extra passes if the reply is cut off / paused
 
 

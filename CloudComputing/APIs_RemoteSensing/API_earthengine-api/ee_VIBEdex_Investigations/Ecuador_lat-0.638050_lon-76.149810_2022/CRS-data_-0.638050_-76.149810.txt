@@ -1,0 +1,46 @@
+
+Location: -0.638050, -76.149810
+Source  : coordinates, verified against place name
+Place   : Tiputini Biodiversity Station, El Edén, Francisco de Orellana, Orellana, Ecuador
+Match   : coordinates are 0.1 km from the place centre (inside tolerance or bounding box)
+
+------------------------------------------------------------------------
+COORDINATE REFERENCE SYSTEMS
+------------------------------------------------------------------------
+Geographic (input)
+  CRS               : WGS 84 geographic, EPSG:4326 (datum EPSG:6326, ellipsoid EPSG:7030)
+  Decimal degrees   : -0.638050, -76.149810
+  Deg-min-sec       : 0°38'16.980"S  76°08'59.316"W
+
+UTM (projected)
+  UTM zone          : 18M  (18S, Southern Hemisphere, latitude band M)
+  EPSG code         : EPSG:32718
+  CRS name          : WGS 84 / UTM zone 18S
+  Easting           : 372,054.17 m E
+  Northing          : 9,929,461.98 m N
+  Central meridian  : -75°
+  Projection params : Transverse Mercator, scale factor 0.9996 on the central meridian,
+                      false easting 500,000 m, false northing 10,000,000 m
+  Grid convergence  : +0.0128°
+  Point scale factor: 0.999803
+  MGRS 100 km square: 18MUE  (Sentinel-2 tile prefix)
+
+pyproj cross-check
+  Official name     : WGS 84 / UTM zone 18S
+  Area of use       : Between 78°W and 72°W, southern hemisphere between 80°S and equator, onshore and offshore. Argentina. Brazil. Chile. Colombia. Ecuador. Peru.
+                      lon -78 to -72, lat -80 to 0
+  Difference        : dE = +0.00 mm, dN = +0.00 mm
+
+Web Mercator (used by Google Maps / OpenStreetMap tiles)
+  CRS               : WGS 84 / Pseudo-Mercator, EPSG:3857
+  X, Y              : -8,476,958.07, -71,028.87 m
+
+Use in code
+  Geographic        : crs='EPSG:4326'
+  Projected (metres): crs='EPSG:32718'
+------------------------------------------------------------------------
+
+Map links
+  Google Maps: https://www.google.com/maps/search/?api=1&query=-0.63805,-76.14981
+  Google Street View: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-0.63805,-76.14981
+  OpenStreetMap: https://www.openstreetmap.org/?mlat=-0.63805&mlon=-76.14981#map=17/-0.63805/-76.14981

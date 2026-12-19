@@ -164,7 +164,7 @@ entry into D_LIMITS to freeze them.
           and the same date(s) within the same sits.
      (iii) Run `WF01a`, then run `WF01b`.
 
-<<< python in this script
+<<< python
 D_LIMITS_MODE = "auto"
 
 # To FREEZE: run once, then paste the entry the script prints into D_LIMITS below.
@@ -174,22 +174,53 @@ D_LIMITS = {
 }
 >>>
 
-  4.  NB
+  4. Before running RL_WF02a_v3.1.py, check/change:
+      A. D_LIMITS switch
+      B. LON, LAT
+      C. EPSG desiganation (see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
+      D.  Date of Interest (MAX or MIN of VIBEdex)
+      
+      SEE BELOW
+
+  5.  NB
      * Raise TILE_SCALE if exports fail with "User memory limit exceeded".
      
      * To rebuild CSVs / PNGs / TXT from existing per-date roistats without any new
        GEE computation: keep SKIP_EXISTING = True (all dates are found locally).
 
 
-  5. Run:  python3 RL_WF02a_v3.1.py   (or cell by cell in Spyder)
+  6. Run:  python3 RL_WF02a_v3.1.py   (or cell by cell in Spyder)
 
-  5. Clean the bucket (WF02a writes into gs://<bucket>/WF02a/...):
+  7. Clean the bucket (WF02a writes into gs://<bucket>/WF02a/...):
       
  <<< bash
      gcloud storage ls -l --recursive gs://ag-remote-bucket01/
 
      gcloud storage rm --recursive gs://ag-remote-bucket01/WF02a/
 >>>
+
+
+-------------------
+DATA FOR THIS RUN
+---------------------
+    
+A. Set D_LIMITS_MODE switch (default =="auto") to generqate D_LIMITS table
+D_LIMITS = {
+# 17 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
+        dict(mesh=(0.225868989880824, 0.47812681754520436), raoq=(0.014639127443133917, 0.026517673152938417)),
+}
+
+    
+B.  check/change LON, LAT
+# ---- Region of interest and search window ----------------------------------
+# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
+# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
+ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+
+
+C.  check/change EPSG desiganation
+EXPORT_CRS = "EPSG:32718"  
 
 """
 # %%

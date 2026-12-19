@@ -1,0 +1,75 @@
+Title:          WorkFlow: Define Area of Interest and/or Pinpoint a Latitude and Longitude
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        19 Nov 2026
+Revised:        28 Dec 2026
+
+
+############################
+Pinpoint Lat/Lon and get EPSG of any place!!
+############################
+
+Go to SpatialReference.org
+https://spatialreference.org/
+
+AND/OR
+Use Claude Chat to help
+
+
+IF CAN EASILY FIND LOCATION ON THE MAP
+---------------------------------------
+Use the intractive map to pinpoint the location on the map (uses Geographic CRS (GCS) ==> EPSG:4326)
+and select a Projected CRS (PCS)
+
+	Example 1
+	--------
+	* UMA per EPSG:4326
+
+	* Center of grassy area in front of bldgs
+			==> LAT 19.190319, LON -100.088689
+
+	* UMA is in UTM zone 14N 
+			==> EPSG:32614 (UTM zone 14N)
+
+	* UTM position above as easting and northing w/in UTM zone 14N
+			==> Easting: 	385526.4 	<== (m)
+			==> Northing: 	2122245.4 	<== (m)
+
+	* Converted to decimal degrees (DD) gives
+			==> LAT 19.190335, LON -100.088829
+
+
+
+IF CANNOT EASILY FIND THE LOCATION ON THE MAP
+----------------------------------------------
+
+	Example 2
+	--------
+	*  Tiputini Biodiversity Station, Ecuador. 
+
+	* The exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i)
+	  given by world map Geographic CRS (GCS) ==> EPSG:4326
+			==> ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+
+	* Tiputini Biodiversity Station is in UTM zone 14N 
+			==> EPSG:32614 (UTM zone 14N)
+
+	* UTM position above as easting and northing w/in UTM zone 14N
+			==> Easting: 	385526.4 	<== (m)
+			==> Northing: 	2122245.4 	<== (m)
+
+	* Converted to decimal degrees (DD) gives
+			==> LAT 19.190335, LON -100.088829
+
+
+
+############################
+Find Area of Interest (AOI)
+###############################
+1. Go to geojson.io (https://geojson.io/)
+  2. Zoom to your farm using satellite imagery, select the Polygon tool, and draw each field boundary.
+  3. Click the polygon or use the table tab on the right to add properties (field_id, crop, sowing_date, harvest_date, treatment).
+  4. Click Save → GeoJSON (NOT Shapefile).
+
+# Convert local GeoJSON directly into an Earth Engine FeatureCollection with geemap
+fields_fc = geemap.geojson_to_ee("path/to/your_fields.geojson")

@@ -1,4 +1,11 @@
-You will be revising three related Python scripts that are used to access the GEE API. The detailed \
-modifications for each script are contained in RequestedChanges_<script-name>.txt files that accompany \
-each script. To the greatest extent possible the three scripts should share similar, if not identical, \
-configurations. Thank you!
+Please analyze the three attached .py scripts (a) RL_WF02a_v3.1.py, (b) RL_WF01a_v3.1.py, and \
+(c) RL_WF01b_v3.1.py. For each script write an extensive and detailed description of the Python \
+code's functionality in .tex format. In general, organize the description per Spyder cell. Although \
+you have reviewed these scripts in prior prompts, do not reference older versions of the scripts in \
+these new .tex documents. Start fresh, as if this is the first review. When you are explaining the \
+functionality of MESH, Rao's Q, NDVI, NDBI, and VIBEdex please do not assume a high level of mathematical \
+accumen in the reader but strive for clear, step-by-step explanations and provide example calculations. \
+Make sure to provide verbal translations of all symbols and formulas. Note that .tex output may often\
+be able to be duplicated between the scripts; only changing the physical location between the scripts. This \
+is because the scripts are designed to run in sequence (a), (b), (c) as listed above and some of the structure \
+and calculations are duplicated. Thank you!

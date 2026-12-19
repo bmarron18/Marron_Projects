@@ -1,0 +1,51 @@
+======================================================================
+ Run        : 2026-12-18 17:37:16
+ Runtime    : 12m 23s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011CiA54BHVazcafyBgz9pnt  (pass 1)
+ Input      : RL_WF02a_v3.1.py [document]
+              RL_WF01a_v3.1.py [document]
+              RL_WF01b_v3.1.py [document]
+ Output     : RL_WF02a_v3.1_description.tex  (1133 lines)
+              RL_WF01a_v3.1_description.tex  (986 lines)
+              RL_WF01b_v3.1_description.tex  (879 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+I wrote three standalone LaTeX documents, one for each script, each organised cell by cell (Cell 0 is the header docstring).
+
+**Structure of each document**
+1. Purpose and place in the WF02a → WF01a → WF01b sequence.
+2. A cell map (cell number, banner title, what it does).
+3. A background primer that explains, step by step and with worked numbers:
+   - pixels and reflectance;
+   - a glossary that translates every symbol into words;
+   - NDVI and the unbiased ROI NDVI;
+   - NDBI;
+   - Rao's Q, using a 3x3 window example;
+   - MESH, comparing three patches with one patch;
+   - VIBEdex, built up component by component, with a full worked example that uses your frozen Tiputini 2022 `D_LIMITS`.
+4. A detailed cell-by-cell description.
+5. An output-file summary.
+6. Practical notes.
+
+**Shared text.** As you suggested, the primer is the same in all three documents. Only the opening paragraph changes, to say where each quantity is computed: every approved date in WF02a, one date in WF01a, and read, plotted and recomputed in WF01b. The descriptions of the shared code block and the shared GEE graph are also largely repeated in WF02a and WF01a.
+
+**Observations I placed in the "practical notes" sections**
+1. **Map projection.** `EXPORT_CRS = "EPSG:32614"` is UTM zone 14N, centred on 99 degrees W. Tiputini lies at about 76.15 degrees W, roughly 23 degrees of longitude from that centre. There, one projected "10 m" grid cell is only about 9.2 m on the ground (scale factor about 1.085). The same distortion affects the map rings and scale bars. The usual zone for this ROI is EPSG:32718 (UTM 18S).
+   - Pixel areas, `total_area-m2`, `mesh_area-m2` and MESH relative are not affected, because they use true ground areas.
+   - Rao's Q, `D_LIMITS` and the settings key are tied to this grid. If you change the CRS, re-run WF02a so the limits are derived on the new grid.
+2. **Site name.** WF01a has `SITE_NAME = "UMA"`, so its PNG titles say "UMA" for the Ecuador site.
+3. **Cloud-mask reuse.** In WF02a, `SKIP_EXISTING` cannot detect a change of cloud-mask settings. Delete `roistats_per-date/` after changing them.
+
+**Compiling**
+- The documents need only standard packages, all in TeX Live and MiKTeX: `lmodern`, `amsmath`, `booktabs`, `longtable`, `tabularx`, `listings`, `tcolorbox` with its `breakable` library, `enumitem` and `hyperref`.
+- Compile with `pdflatex` twice so the table of contents and cross-references resolve.
+- Some long monospaced file and column names may produce harmless "overfull hbox" warnings.
+
+[File saved: RL_WF02a_v3.1_description.tex (1133 lines)]
+
+[File saved: RL_WF01a_v3.1_description.tex (986 lines)]
+
+[File saved: RL_WF01b_v3.1_description.tex (879 lines)]

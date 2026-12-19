@@ -91,32 +91,17 @@ Cells are marked with "# %%" so they run individually in Spyder:
   2. Set DATA_DIR to the output folder created by RL_WF01a_v3.1.py
   
 
-  3. D_LIMITS from RL_WF02a_v3.1.py 
- D_LIMITS are saved in the IPython output .txt file  
- 
- **Recommended Run Sequence*
-     (i) Run `RL_WF02a_v3.1.py` for the ROI and the sits.
-     (ii) Copy the `D_LIMITS` entry it prints into all three scripts for the same ROI
-          and the same date(s) within the same sits.
-     (iii) Run `WF01a`, then run `WF01b`.
-
-<<< python in this script
-D_LIMITS = {
-    # "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
-    #     dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
-}
->>>
-
-
-  4. Based on output from RL_WF02a_v3.1.py, 
-      * D_LIMITS
-      * LON, LAT
-      * DATA_DIR (Output folder from RL_WF01a_v3.1.py)
+  3. Based on RL_WF02a_v3.1.py and the output from RL_WF01a_v3.1.py, 
+  need to check/change
+      A.  D_LIMITS    
+      B.  LON, LAT
+      C.  EPSG (see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
+      D.  DATA_DIR (Output folder from RL_WF01a_v3.1.py)
       
       SEE BELOW
 
 
-  5. Run:
+  4. Run:
       python3 RL_WF01b_v3.1.py   (or cell by cell in Spyder)
       
       
@@ -124,12 +109,8 @@ D_LIMITS = {
 -------------------
 DATA FOR THIS RUN
 ---------------------
-Based on output from RL_WF02a_v3.1.py, 
-    * D_LIMITS
-    * LON, LAT
-    * DATA_DIR (Output folder from RL_WF01a_v3.1.py)
 
-* D_LIMITS
+A.  check/change D_LIMITS
 D_LIMITS = {
 # 17 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
     "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
@@ -137,14 +118,17 @@ D_LIMITS = {
 }
 
 
-* LON, LAT
+B.  check/change LON, LAT
 # ---- Region of interest and search window ----------------------------------
 # Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
 # Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
 ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
 
+C.  check/change EPSG desiganation
+FALLBACK_EPSG = 32718
 
-* DATA_DIR (Output folder from RL_WF01a_v3.1.py)
+
+D.  check/change DATA_DIR (location of Output folder from RL_WF01a_v3.1.py)
 DATA_DIR ="/home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_Investigations/Ecuador_lat-0.638050_lon-76.149810_2022/RL_WF01a/MAX_eod_2022-09-20_lat-0.638050_lon-76.149810"
 
 """
@@ -199,7 +183,7 @@ ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
 BUFFER_M = 3000          # ROI radius, m (same as WF01a / WF02a; part of the D_LIMITS key)
 CENTER_X, CENTER_Y = None, None  # only used if no lon/lat is known (UTM easting / northing)
 
-FALLBACK_EPSG = 32614
+FALLBACK_EPSG = 32718
 MAX_LEN = 500
 
 RING_RADII = [100, 500, 1000, 2000]

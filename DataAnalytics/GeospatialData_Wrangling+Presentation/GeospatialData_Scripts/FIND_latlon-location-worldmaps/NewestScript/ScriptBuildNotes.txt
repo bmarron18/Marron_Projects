@@ -1,0 +1,52 @@
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        18 Dec 2026
+
+
+
+------------------------------------------------------------------------
+
+Got it. The script now saves the report to /home/bruce-vdb/Desktop by default, and I'm running a last test of that before sending the file.
+
+Auto mode blocked that test because it would have created and then deleted `/home/bruce-vdb` in my sandbox. I'll skip it and test the save to another folder and the fallback instead.
+
+I've updated the script, saved as `FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py`. It now saves the report to `CRS-data_<LAT>_<LON>.txt` as well as printing it. I did not test the Desktop save itself, because auto mode blocked my attempt to create that folder in my sandbox. I tested the save with a different folder instead, and the default is set to `/home/bruce-vdb/Desktop`.
+
+- **File name:** the coordinates are written with 6 decimals, so your Tiputini point gives `CRS-data_-0.638050_-76.149810.txt`. If you give only a place name, the coordinates in the name are the geocoded ones.
+- **What's in it:** the location line, the full CRS report and the map links. The file is identical to what the console shows. I left the "Open which map?" menu out, since it's just a prompt, and a "Report saved to: …" line prints on the console after the report.
+- **Folder:** you can change it with `OUTPUT_DIR` in the input block, or per run with `--outdir DIR`. If the folder can't be created or written, the script warns you and saves in the current folder instead.
+- **Off switch:** `--no-save` skips the file, or set `SAVE_TXT = False`.
+- **No file on errors:** if the location is invalid or the place and coordinates don't match, no file is written.
+
+I also updated the docstring examples to the new file name.
+
+
+-------------------------------------------------------------------------
+I'll rewrite the script as v2.0 with place-name geocoding, a consistency check, and UTM/CRS reporting, then test everything that can run offline.
+
+I've rewritten the script as `FIND_latlon-location-worldmaps_v2.0.py`. The place-name lookup is untested against the real service, because my sandbox blocks Nominatim (the OpenStreetMap geocoder). I tested the match and mismatch logic with a mocked geocoder, and everything else ran for real.
+
+**Defining the location**
+- You can give coordinates only, a place name only, or both. Set `LAT`, `LON` and `PLACE` in the input block, or use the command line (`script.py -0.2 -78.5 --place "Quito"`). Anything given on the command line replaces the input block.
+- A place name is geocoded with OpenStreetMap Nominatim, using the standard library only.
+- If you give both, the script stops with an error unless the point lies inside the place's bounding box or within `TOLERANCE_KM` (default 10 km) of its centre. The error shows both locations and the distance between them.
+- It also errors on a missing LAT or LON, non-numeric or out-of-range values, an unknown place, or a failed lookup.
+
+**Report for a valid location**
+- **UTM zone and EPSG:** for Tiputini, zone 18M (18S) and EPSG:32718, with the Norway and Svalbard zone exceptions handled. Polar points get UPS, EPSG:32661 or 32761.
+- **Other CRS information:**
+  - WGS 84 (EPSG:4326) in decimal degrees and degrees-minutes-seconds
+  - UTM easting and northing, central meridian, false easting and northing, grid convergence and point scale factor
+  - The MGRS 100 km square, which is the Sentinel-2 tile prefix (18MUE for Tiputini)
+  - Web Mercator (EPSG:3857) coordinates
+  - A warning when you're close to a zone edge, with the neighbouring EPSG code
+- **Map options:** the same three links as v1.1, plus "all" and "none" in the menu. `--open N` skips the prompt.
+
+**What I tested**
+- The UTM numbers match pyproj to within 0.0000002 m over about 3,000 random points worldwide.
+- The zone exceptions, the polar case and the input error paths behave as intended.
+
+pyproj is optional. If it's installed, the script adds official CRS names and areas of use and cross-checks the UTM numbers. Without it, the script still runs.
+
+**One thing to check:** I left `PLACE = None` in the input block, so the default run uses your Tiputini coordinates and makes no network call.
