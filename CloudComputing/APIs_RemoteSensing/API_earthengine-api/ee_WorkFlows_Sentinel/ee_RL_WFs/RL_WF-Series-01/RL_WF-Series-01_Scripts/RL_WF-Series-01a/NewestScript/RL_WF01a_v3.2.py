@@ -123,9 +123,10 @@ Method notes
    <<< bash
           cd ~/spyder-6/envs && source ./ai-apis/bin/activate
           python3 -m pip install --upgrade pip &&
-          pip install --upgrade earthengine-api geemap google-cloud-storage numpy pandas matplotlib tifffile imagecodecs pyproj &&
+          pip install --upgrade spyder-kernels earthengine-api geemap google-cloud-storage numpy pandas matplotlib tifffile imagecodecs pyproj &&
           deactivate
    >>>
+      Re-start kernel!!
 
 
   2. Set the environment variable, GOOGLE_APPLICATION_CREDENTIALS, in local computer that points to the
@@ -160,9 +161,9 @@ Method notes
 
   7. Clean the bucket (WF01a writes into gs://<bucket>/WF01a/...):
  <<< bash
-     gcloud storage ls -l --recursive gs://ag-remote-bucket01/
-
-     gcloud storage rm --recursive gs://ag-remote-bucket01/WF01a/
+     gcloud storage ls -l --recursive gs://ag-remote-bucket01/ &&
+     gcloud storage rm --recursive gs://ag-remote-bucket01/WF01a/ &&
+     gcloud storage rm --recursive gs://ag-remote-bucket01/WF02a/
 >>>
 
 
@@ -172,36 +173,44 @@ DATA FOR THIS RUN
     
 A.  check/change D_LIMITS
 D_LIMITS = {
-# 17 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
-        dict(mesh=(0.225868989880824, 0.47812681754520436), raoq=(0.014639127443133917, 0.026517673152938417)),
+    # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-4-0p6":
+        dict(mesh=(0.4021929605453757, 0.4780517262276176), raoq=(0.019615399078908802, 0.029774404512138315)),
 }
 
     
 B.  check/change LON, LAT
-# ---- Region of interest and search window ----------------------------------
-# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
-# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
-ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+    # ---- Region of interest and search window ----------------------------------
+    # Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
+    # Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
+    ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
 
 
 C.  check/change EPSG desiganation
-(see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
-EXPORT_CRS = "EPSG:32718"  
+    (see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
+    EXPORT_CRS = "EPSG:32718"    # WGS 84 / UTM zone 18S 
 
 
 D. Select Site Name abbreviation
-SITE_NAME = "Ecuador_01"
+    SITE_NAME = "Ecuador_01"
 
 
 E. Select MESH neighborhood 
-MESH_EIGHT_CONNECTED = False  # True = 8-neighbour patches, False = 4-neighbour
+    MESH_EIGHT_CONNECTED = False  # True = 8-neighbour patches, False = 4-neighbour
 
 
 F. Select VIBEdex dates from RL_WF02a_v3.1.py output
-    MAX         2022-09-20
-    MIN         2022-12-19
+    MAX         2022-07-07
+    MIN         2022-08-16
     OTHER?
+    
+    
+G. prep an "IPythonOutput_WF01a.txt" file on Desktop
+    Title:          IPython Output
+    Project:        Remote Sensing for Ag
+    Investigation:  Ecuador_lat-0.638050_lon-76.149810_2022
+    Author:         bmarron
+    Created:        20 Dec 2026
     
     
 """
@@ -260,7 +269,7 @@ CSPLUS_SCENE_CLOUD_MAX = 100 # 100 = NO scene-level filter (every tile of the da
 
 RESAMPLE_20M = None          # None (nearest) | "bilinear" | "bicubic"
 
-EXPORT_CRS = "EPSG:32614"    # WGS 84 / UTM zone 14N (metres)
+EXPORT_CRS = "EPSG:32718"    # WGS 84 / UTM zone 18S
 EXPORT_SCALE = 10            # metres
 GEOTIFF_NODATA = -9999       # written for masked pixels in every exported GeoTIFF
 TILE_SCALE = 8               # memory head-room for sample/reduceRegion/reduceToVectors
@@ -309,9 +318,9 @@ D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
 
 
 D_LIMITS = {
-# 17 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
-        dict(mesh=(0.225868989880824, 0.47812681754520436), raoq=(0.014639127443133917, 0.026517673152938417)),
+    # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-4-0p6":
+        dict(mesh=(0.4021929605453757, 0.4780517262276176), raoq=(0.019615399078908802, 0.029774404512138315)),
 }
 
 

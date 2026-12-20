@@ -90,6 +90,7 @@ Cells are marked with "# %%" so they run individually in Spyder:
    >>>
      (this script needs numpy, pandas, matplotlib, tifffile, imagecodecs, pyproj)
 
+
   2. Set DATA_DIR to the output folder created by RL_WF01a_v3.1.py
   
 
@@ -115,28 +116,39 @@ DATA FOR THIS RUN
 
 A.  check/change D_LIMITS
 D_LIMITS = {
-# 17 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
-        dict(mesh=(0.225868989880824, 0.47812681754520436), raoq=(0.014639127443133917, 0.026517673152938417)),
+    # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-4-0p6":
+        dict(mesh=(0.4021929605453757, 0.4780517262276176), raoq=(0.019615399078908802, 0.029774404512138315)),
 }
 
 
 B.  check/change LON, LAT
-# ---- Region of interest and search window ----------------------------------
-# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
-# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
-ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+    # ---- Region of interest and search window ----------------------------------
+    # Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
+    # Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
+    ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+
 
 C.  check/change EPSG desiganation
-(see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
-FALLBACK_EPSG = 32718
+    (see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
+    FALLBACK_EPSG = 32718       # WGS 84 / UTM zone 18S 
 
 
 D.  check/change DATA_DIR (location of Output folder from RL_WF01a_v3.1.py)
-DATA_DIR ="/home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_Investigations/Ecuador_lat-0.638050_lon-76.149810_2022/RL_WF01a/MAX_eod_2022-09-20_lat-0.638050_lon-76.149810"
+    DATA_DIR ="/home/bruce-vdb/Desktop/eod_2022-07-07_lat-0.638050_lon-76.149810"
+
 
 E. change labels on graphics, if desired
-SITE_NAME = "LatLon"    # "LatLon" = ROI centre coordinates; or any text, e.g. "UMA"
+    SITE_NAME = "LatLon"    # "LatLon" = ROI centre coordinates; or any text, e.g. "UMA"
+
+
+F. prep an "IPythonOutput_WF01a.txt" file on Desktop
+    Title:          IPython Output
+    Project:        Remote Sensing for Ag
+    Investigation:  Ecuador_lat-0.638050_lon-76.149810_2022
+    Author:         bmarron
+    Created:        20 Dec 2026
+
 
 """
 
@@ -174,7 +186,7 @@ RUN_PPSTATS = True      # PART A
 RUN_MESH_VIBE = True    # PART B + C
 
 # ---- SET THIS!!  ------------------------------------------------------------------
-DATA_DIR ="/home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_Investigations/Ecuador_lat-0.638050_lon-76.149810_2022/RL_WF01a/MAX_eod_2022-09-20_lat-0.638050_lon-76.149810"
+DATA_DIR ="/home/bruce-vdb/Desktop/eod_2022-07-07_lat-0.638050_lon-76.149810"
 
 # Run tag shared by ALL parts. None = tag of the newest roistats_*.csv in DATA_DIR.
 RUN_TAG = None          # e.g. "2022-01-06_lat19.190335_lon-100.088829"
@@ -337,9 +349,9 @@ D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
 
 
 D_LIMITS = {
-# 17 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
-        dict(mesh=(0.225868989880824, 0.47812681754520436), raoq=(0.014639127443133917, 0.026517673152938417)),
+    # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-4-0p6":
+        dict(mesh=(0.4021929605453757, 0.4780517262276176), raoq=(0.019615399078908802, 0.029774404512138315)),
 }
 
 

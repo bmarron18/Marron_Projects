@@ -52,7 +52,7 @@ import matplotlib.pyplot as plt
 # =========================================================================== #
 
 # 1. Sequence of values  (spaces and/or commas)
-VALUES = "0.2, 0.3, 0.4, 0.5, 0.6,. 0.7, 0.8, 0.9, 1.0"
+VALUES = "5, 3.33, 2.5, 2, 1.66, 1.42, 1.25, 1.11, 1.0"
 
 # 2. Sets of values, delimited by POSITION in the sequence above
 #    (1-based, inclusive; separate sets with commas; a single position is OK, e.g. "1-4, 6, 8-12")

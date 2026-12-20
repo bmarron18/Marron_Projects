@@ -1,0 +1,3133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Map</title>
+</head>
+<body>
+
+
+<!-- Load require.js. Delete this if your page already loads require.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js" crossorigin="anonymous"></script>
+
+<script type="application/vnd.jupyter.widget-state+json">
+{
+  "version_major": 2,
+  "version_minor": 0,
+  "state": {
+    "3d9ad47846cc4e4e8d080eba6529c120": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {
+        "width": "500px"
+      }
+    },
+    "39162cafc20947e6ab5c4af37ef10ca7": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {
+        "height": "880px",
+        "width": "100%"
+      }
+    },
+    "1f110b45e9404454ac4fcea75397fafc": {
+      "model_name": "LeafletMapStyleModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {}
+    },
+    "8e8f76487fcb49b28881c94de4e6d242": {
+      "model_name": "LeafletMapStyleModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "cursor": "move"
+      }
+    },
+    "f9f381a5608140bda9920c69b4475144": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a> contributors, Tiles style by <a href=\"https://www.hotosm.org/\" target=\"_blank\">Humanitarian OpenStreetMap Team</a> hosted by <a href=\"https://openstreetmap.fr/\" target=\"_blank\">OpenStreetMap France</a>",
+        "base": true,
+        "max_zoom": 30,
+        "min_zoom": 1,
+        "name": "OpenStreetMap.HOT",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png"
+      }
+    },
+    "0b833ca4a9be47d28a5abf7a78dbae09": {
+      "model_name": "LeafletMapStyleModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {}
+    },
+    "f7a5acd1eada4b549e6769022134b19d": {
+      "model_name": "LeafletMapModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "_dom_classes": [],
+        "center": [
+          -0.63805,
+          -76.14981
+        ],
+        "controls": [
+          "IPY_MODEL_e4a8dcbafd984b25903bad7359001f47",
+          "IPY_MODEL_1f006ed4acef4a1bb3af986cc80eec27",
+          "IPY_MODEL_602ebb8004864844a2abbb32e7e86f1d",
+          "IPY_MODEL_f815e5cc181e41c8b5395091e2cf41f9",
+          "IPY_MODEL_29e0e492b3c84f8791845e58f6e382c0",
+          "IPY_MODEL_0cb053b0d0284dc4aeced6b8b0da083f",
+          "IPY_MODEL_cb6fc430714e43e6a1bde72896c748a5",
+          "IPY_MODEL_85dfb4c79d76411e8a689838cc1ff48d",
+          "IPY_MODEL_f101d9037c584ab894f530e1936ba8f1"
+        ],
+        "crs": {
+          "name": "EPSG3857",
+          "custom": false
+        },
+        "default_style": "IPY_MODEL_1f110b45e9404454ac4fcea75397fafc",
+        "dragging_style": "IPY_MODEL_8e8f76487fcb49b28881c94de4e6d242",
+        "layers": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "IPY_MODEL_64b7b969da0349d795ee011b5782aa26",
+          "IPY_MODEL_d79a1b5754384384b98839527789cfea",
+          "IPY_MODEL_225398615d5e43a5851c5805b232dde6"
+        ],
+        "layout": "IPY_MODEL_39162cafc20947e6ab5c4af37ef10ca7",
+        "max_zoom": 24.0,
+        "options": [
+          "bounce_at_zoom_limits",
+          "box_zoom",
+          "center",
+          "close_popup_on_click",
+          "double_click_zoom",
+          "dragging",
+          "fullscreen",
+          "inertia",
+          "inertia_deceleration",
+          "inertia_max_speed",
+          "interpolation",
+          "keyboard",
+          "keyboard_pan_offset",
+          "keyboard_zoom_offset",
+          "max_zoom",
+          "min_zoom",
+          "prefer_canvas",
+          "scroll_wheel_zoom",
+          "tap",
+          "tap_tolerance",
+          "touch_zoom",
+          "world_copy_jump",
+          "zoom",
+          "zoom_animation_threshold",
+          "zoom_delta",
+          "zoom_snap"
+        ],
+        "panes": {},
+        "scroll_wheel_zoom": true,
+        "style": "IPY_MODEL_0b833ca4a9be47d28a5abf7a78dbae09",
+        "zoom": 13.0
+      }
+    },
+    "79aea51e64ab4bc5b5157c3569593c76": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {
+        "grid_gap": "0px 10px",
+        "grid_template_columns": "auto auto",
+        "overflow": "visible"
+      }
+    },
+    "c1f02327a0f347fb8fb263abc8b346c0": {
+      "model_name": "GridBoxModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "_dom_classes": [],
+        "children": [
+          "IPY_MODEL_79ef51dc5a7448d3a3dc85c9e1a2b39e",
+          "IPY_MODEL_cdb59943d0cb4056bf467a9d6474df5a"
+        ],
+        "layout": "IPY_MODEL_79aea51e64ab4bc5b5157c3569593c76"
+      }
+    },
+    "e4a8dcbafd984b25903bad7359001f47": {
+      "model_name": "LeafletWidgetControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "options": [
+          "position",
+          "transparent_bg"
+        ],
+        "position": "topright",
+        "transparent_bg": true,
+        "widget": "IPY_MODEL_c1f02327a0f347fb8fb263abc8b346c0"
+      }
+    },
+    "075a0218a8e04851b00cea46d65ae3c6": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "a0659eab3e194d709de5ed66d14df8db": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_075a0218a8e04851b00cea46d65ae3c6"
+      }
+    },
+    "1f006ed4acef4a1bb3af986cc80eec27": {
+      "model_name": "LeafletWidgetControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "options": [
+          "position",
+          "transparent_bg"
+        ],
+        "transparent_bg": true,
+        "widget": "IPY_MODEL_a0659eab3e194d709de5ed66d14df8db"
+      }
+    },
+    "602ebb8004864844a2abbb32e7e86f1d": {
+      "model_name": "LeafletZoomControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "options": [
+          "position",
+          "zoom_in_text",
+          "zoom_in_title",
+          "zoom_out_text",
+          "zoom_out_title"
+        ]
+      }
+    },
+    "f815e5cc181e41c8b5395091e2cf41f9": {
+      "model_name": "LeafletFullScreenControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "options": [
+          "position"
+        ]
+      }
+    },
+    "29e0e492b3c84f8791845e58f6e382c0": {
+      "model_name": "LeafletDrawControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "circle": {},
+        "circlemarker": {},
+        "data": [],
+        "marker": {
+          "shapeOptions": {
+            "color": "#3388ff"
+          }
+        },
+        "options": [
+          "position"
+        ],
+        "polygon": {
+          "shapeOptions": {}
+        },
+        "polyline": {
+          "shapeOptions": {}
+        },
+        "rectangle": {
+          "shapeOptions": {
+            "color": "#3388ff"
+          }
+        }
+      }
+    },
+    "0cb053b0d0284dc4aeced6b8b0da083f": {
+      "model_name": "LeafletScaleControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "options": [
+          "imperial",
+          "max_width",
+          "metric",
+          "position",
+          "update_when_idle"
+        ],
+        "position": "bottomleft"
+      }
+    },
+    "cb6fc430714e43e6a1bde72896c748a5": {
+      "model_name": "LeafletMeasureControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "_custom_units": {},
+        "active_color": "orange",
+        "options": [
+          "active_color",
+          "capture_z_index",
+          "completed_color",
+          "popup_options",
+          "position",
+          "primary_area_unit",
+          "primary_length_unit",
+          "secondary_area_unit",
+          "secondary_length_unit"
+        ],
+        "popup_options": {
+          "className": "leaflet-measure-resultpopup",
+          "autoPanPadding": [
+            10,
+            10
+          ]
+        },
+        "position": "bottomleft",
+        "primary_length_unit": "kilometers"
+      }
+    },
+    "defda4f2857845eaad6d21d8a0225a82": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "79ef51dc5a7448d3a3dc85c9e1a2b39e": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [],
+        "children": [
+          "IPY_MODEL_8218738226e8494f906c54b782dffa9d",
+          "IPY_MODEL_afb43f6222324204bdfa9476066fc3e1",
+          "IPY_MODEL_ce2a8c32271b4968b6c85a234cf6d0ec",
+          "IPY_MODEL_2850e31f7d0a4b9daf4370e942994b20",
+          "IPY_MODEL_568077c7fcdf4401b3a689071ac548c5",
+          "IPY_MODEL_99de35e836f24819a046a7f4e23be39f",
+          "IPY_MODEL_fe750020ad0b4c7f80cfb07f032433c1",
+          "IPY_MODEL_fd014123467a48389c18eb83b6ad2fca",
+          "IPY_MODEL_51961e655c064210adabb8a215de76b1"
+        ],
+        "layout": "IPY_MODEL_defda4f2857845eaad6d21d8a0225a82"
+      }
+    },
+    "a0023b84261948e6b9c7afc9e95de016": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "df46e09307814ab19c1aaeae130214da": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_a0023b84261948e6b9c7afc9e95de016",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "397e2f621915428e9ed0f9184bbcc422": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_df46e09307814ab19c1aaeae130214da",
+          "opacity"
+        ]
+      }
+    },
+    "efab2ba687884864a00e72a7a1892150": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_df46e09307814ab19c1aaeae130214da",
+          "visible"
+        ]
+      }
+    },
+    "2de67a89b5a3445a81a4794866a4df9e": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "0e9aa4c9431347c29b190a50282a89c4": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "point_scan",
+        "layout": "IPY_MODEL_2de67a89b5a3445a81a4794866a4df9e",
+        "tooltip_text": "Inspector"
+      }
+    },
+    "9ea730ec0271439dbe986cbfdbcc1320": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "bc7b41ee222e4c8794b2050e07695281": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "bar_chart",
+        "layout": "IPY_MODEL_9ea730ec0271439dbe986cbfdbcc1320",
+        "tooltip_text": "Plotting"
+      }
+    },
+    "7a2ae4174a7b405c94e5944f72a8f316": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "1a4b63ddeb0f47f9a0ed31f2d3c3c112": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "history",
+        "layout": "IPY_MODEL_7a2ae4174a7b405c94e5944f72a8f316",
+        "tooltip_text": "Create timelapse"
+      }
+    },
+    "041ce7e7b00f47bbad4bc65e816a436a": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "8e88f2a1823c4d1fb6c28c9f391b28a9": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "map",
+        "layout": "IPY_MODEL_041ce7e7b00f47bbad4bc65e816a436a",
+        "tooltip_text": "Change basemap"
+      }
+    },
+    "f40c7fe95ec14700bc6fc955997831eb": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "fe1e8c623c7e44bd8a4eb19c1622fb81": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "code",
+        "layout": "IPY_MODEL_f40c7fe95ec14700bc6fc955997831eb",
+        "tooltip_text": "Convert Earth Engine JavaScript to Python"
+      }
+    },
+    "b973751d6e42412d8fdfe7a7734fc071": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "b8885b6be310495ba01acc859dc83f45": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "ink_eraser",
+        "layout": "IPY_MODEL_b973751d6e42412d8fdfe7a7734fc071",
+        "tooltip_text": "Remove all drawn features"
+      }
+    },
+    "14c59b4e70c6444289fc0dd2172bd1fa": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "9029f11dda2340418eb02d4c638ce0b8": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "upload",
+        "layout": "IPY_MODEL_14c59b4e70c6444289fc0dd2172bd1fa",
+        "tooltip_text": "Open local vector/raster data"
+      }
+    },
+    "1aaa7cdc15dc4d838ebfe21ea2c9e666": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "779079ca49804780bf156fa457a52266": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "manufacturing",
+        "layout": "IPY_MODEL_1aaa7cdc15dc4d838ebfe21ea2c9e666",
+        "tooltip_text": "WhiteboxTools for local geoprocessing"
+      }
+    },
+    "0b2fec7999bd485abdfa14cf6ab641f1": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "47dfeef562734873a7268623ae519648": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "dns",
+        "layout": "IPY_MODEL_0b2fec7999bd485abdfa14cf6ab641f1",
+        "tooltip_text": "GEE Toolbox for cloud computing"
+      }
+    },
+    "83777174419f4fb5a2ac79069e0752ad": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "1c9c267edb2249508f35f9429c999380": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "fast_forward",
+        "layout": "IPY_MODEL_83777174419f4fb5a2ac79069e0752ad",
+        "tooltip_text": "Activate timeslider"
+      }
+    },
+    "5124075e71fe40f482f891aa446ed4fe": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "7dcc91e255674c4da35d7f4d1a0e7600": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "pan_tool_alt",
+        "layout": "IPY_MODEL_5124075e71fe40f482f891aa446ed4fe",
+        "tooltip_text": "Collect training samples"
+      }
+    },
+    "fa7e8b824c43459b858da08e352013e7": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "833839e9fd394cc1a5b25ad45fe8a142": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "show_chart",
+        "layout": "IPY_MODEL_fa7e8b824c43459b858da08e352013e7",
+        "tooltip_text": "Creating and plotting transects"
+      }
+    },
+    "f7a4a04aa91a43968b7b57e2843cf501": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "6a98c261550e4f3299c5b6e46a838f02": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "shuffle",
+        "layout": "IPY_MODEL_f7a4a04aa91a43968b7b57e2843cf501",
+        "tooltip_text": "Sankey plots"
+      }
+    },
+    "d59d0ec622e94b4e840d12b584b63521": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "9a3d16e94a1641e0a7dd571ad6f33add": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "image",
+        "layout": "IPY_MODEL_d59d0ec622e94b4e840d12b584b63521",
+        "tooltip_text": "Planet imagery"
+      }
+    },
+    "e9b0477d35b54c2a8699091ef74110d7": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "0704b411dd75446f9a8574c7ef53a378": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "target",
+        "layout": "IPY_MODEL_e9b0477d35b54c2a8699091ef74110d7",
+        "tooltip_text": "Get COG/STAC pixel value"
+      }
+    },
+    "659b735e7a764709a26b316528738c0e": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "9edf1cc0190240e19419c704cdd96b2e": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "question_mark",
+        "layout": "IPY_MODEL_659b735e7a764709a26b316528738c0e",
+        "tooltip_text": "Get help"
+      }
+    },
+    "27f2b5ba17cb455f931a2d1bb254bed2": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "cdb59943d0cb4056bf467a9d6474df5a": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [],
+        "extra_tools": [
+          "IPY_MODEL_b8885b6be310495ba01acc859dc83f45",
+          "IPY_MODEL_9029f11dda2340418eb02d4c638ce0b8",
+          "IPY_MODEL_779079ca49804780bf156fa457a52266",
+          "IPY_MODEL_47dfeef562734873a7268623ae519648",
+          "IPY_MODEL_1c9c267edb2249508f35f9429c999380",
+          "IPY_MODEL_7dcc91e255674c4da35d7f4d1a0e7600",
+          "IPY_MODEL_833839e9fd394cc1a5b25ad45fe8a142",
+          "IPY_MODEL_6a98c261550e4f3299c5b6e46a838f02",
+          "IPY_MODEL_9a3d16e94a1641e0a7dd571ad6f33add",
+          "IPY_MODEL_0704b411dd75446f9a8574c7ef53a378",
+          "IPY_MODEL_9edf1cc0190240e19419c704cdd96b2e"
+        ],
+        "layout": "IPY_MODEL_27f2b5ba17cb455f931a2d1bb254bed2",
+        "main_tools": [
+          "IPY_MODEL_0e9aa4c9431347c29b190a50282a89c4",
+          "IPY_MODEL_bc7b41ee222e4c8794b2050e07695281",
+          "IPY_MODEL_1a4b63ddeb0f47f9a0ed31f2d3c3c112",
+          "IPY_MODEL_8e88f2a1823c4d1fb6c28c9f391b28a9",
+          "IPY_MODEL_fe1e8c623c7e44bd8a4eb19c1622fb81",
+          "IPY_MODEL_d87c45e5e474454b98270b799578e469"
+        ]
+      }
+    },
+    "f508f3f5495342b986d0b4875125c802": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "d87c45e5e474454b98270b799578e469": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "icon": "add",
+        "layout": "IPY_MODEL_f508f3f5495342b986d0b4875125c802",
+        "tooltip_text": "Expand toolbar"
+      }
+    },
+    "85dfb4c79d76411e8a689838cc1ff48d": {
+      "model_name": "LeafletAttributionControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "options": [
+          "position",
+          "prefix"
+        ],
+        "position": "bottomright"
+      }
+    },
+    "f83f0d9ef29b4a089b130734a530202b": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "Google Earth Engine",
+        "max_zoom": 24,
+        "name": "RGB 2022-07-07",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://earthengine.googleapis.com/v1/projects/agremotesensing/maps/2ee8757a82114791d0c9bfee30f02694-3f902ac195f61292e4376f78228f2e7a/tiles/{z}/{x}/{y}"
+      }
+    },
+    "4beb639ce49342be9b771cfed8c54c35": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "3d5c210bd6e54bb5ac595839e81efe06": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_4beb639ce49342be9b771cfed8c54c35",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "24739ca200764bf083549d1c2960256b": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_3d5c210bd6e54bb5ac595839e81efe06",
+          "opacity"
+        ]
+      }
+    },
+    "696f523e97594bdf9faa57a2f28e6d6d": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_3d5c210bd6e54bb5ac595839e81efe06",
+          "visible"
+        ]
+      }
+    },
+    "a4c23f01320044aab89c865060890957": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "a70b4dc2bdf54e419d92e7c4564c94b4": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_a4c23f01320044aab89c865060890957",
+        "name": "RGB 2022-07-07"
+      }
+    },
+    "0faf2c1d43e6441b83d072b6a6c77165": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_a70b4dc2bdf54e419d92e7c4564c94b4",
+          "opacity"
+        ]
+      }
+    },
+    "e3b777187232428cae6cccbe2c014fa7": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_a70b4dc2bdf54e419d92e7c4564c94b4",
+          "visible"
+        ]
+      }
+    },
+    "ee2b0fe10bcf4ab29063d087c901b12d": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "Google Earth Engine",
+        "max_zoom": 24,
+        "name": "NDVI (continuous)",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://earthengine.googleapis.com/v1/projects/agremotesensing/maps/45a3c485f72c07da745cfbed2c7ed425-87c70bfff89f70e8c11c95b4b84aee8a/tiles/{z}/{x}/{y}",
+        "visible": false
+      }
+    },
+    "1618306de6a64072a5ec4b26cd235eea": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "5c396ec9c59545f8a177ef4580eccfa9": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_1618306de6a64072a5ec4b26cd235eea",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "960b904a208a4ac490c70677b7741b6d": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_5c396ec9c59545f8a177ef4580eccfa9",
+          "opacity"
+        ]
+      }
+    },
+    "0b0d2f0033514a7fb7f032609795d2c2": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_5c396ec9c59545f8a177ef4580eccfa9",
+          "visible"
+        ]
+      }
+    },
+    "47548f64609244148b7f9e7bdfb66f57": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "c2183b4acf5843a5ab3b57f619242ed6": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_47548f64609244148b7f9e7bdfb66f57",
+        "name": "RGB 2022-07-07"
+      }
+    },
+    "d26b00a1b4434c23b84e20fd8e783260": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_c2183b4acf5843a5ab3b57f619242ed6",
+          "opacity"
+        ]
+      }
+    },
+    "a2c6ae52b0254b899deec4eab3e05deb": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_c2183b4acf5843a5ab3b57f619242ed6",
+          "visible"
+        ]
+      }
+    },
+    "1280a8f21be64355a25737ed9910938a": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "2d381bb23e344b0e99fbe5043515a463": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_1280a8f21be64355a25737ed9910938a",
+        "name": "NDVI (continuous)",
+        "visible": false
+      }
+    },
+    "18aa91a33d2f4c04bf5ee759bf2e46fa": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_2d381bb23e344b0e99fbe5043515a463",
+          "opacity"
+        ]
+      }
+    },
+    "792e86d80c40482d8e939f3be2a6ecc2": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_2d381bb23e344b0e99fbe5043515a463",
+          "visible"
+        ]
+      }
+    },
+    "64225b34fc154b2fa23a55b34d9bec22": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "Google Earth Engine",
+        "max_zoom": 24,
+        "name": "NDVI classes",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://earthengine.googleapis.com/v1/projects/agremotesensing/maps/31fc4e42686c2acad4a1e475e047c951-d240a147d98cefa90d01c36b4dd53cbe/tiles/{z}/{x}/{y}"
+      }
+    },
+    "871005e02d3a4bf3898c0c4a22b827ca": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "e493a1c988934b3e9789446ff1f6f95b": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_871005e02d3a4bf3898c0c4a22b827ca",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "714e07b5bf25411682244c4251c0698c": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_e493a1c988934b3e9789446ff1f6f95b",
+          "opacity"
+        ]
+      }
+    },
+    "e276dfe35c36423394b47fe5908294d7": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_e493a1c988934b3e9789446ff1f6f95b",
+          "visible"
+        ]
+      }
+    },
+    "315486e3d2b94e6daf3319c0a64b9329": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "eb0ed6cd252f4d96a244d0bf2fe9880c": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_315486e3d2b94e6daf3319c0a64b9329",
+        "name": "RGB 2022-07-07"
+      }
+    },
+    "4d4eef376a004e1dae1ff3dff04ab2ec": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_eb0ed6cd252f4d96a244d0bf2fe9880c",
+          "opacity"
+        ]
+      }
+    },
+    "4929ed4dabb542b795f5f05f7683acbd": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_eb0ed6cd252f4d96a244d0bf2fe9880c",
+          "visible"
+        ]
+      }
+    },
+    "314f79b706c64c3c882de22f553487e6": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "9dc8505b099e43e2a914b2efcce55c2e": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_314f79b706c64c3c882de22f553487e6",
+        "name": "NDVI (continuous)",
+        "visible": false
+      }
+    },
+    "27a7ab64a621409d91d35dc87719ab7b": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_9dc8505b099e43e2a914b2efcce55c2e",
+          "opacity"
+        ]
+      }
+    },
+    "c40b85af08824a1b94acd24f4235130c": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_9dc8505b099e43e2a914b2efcce55c2e",
+          "visible"
+        ]
+      }
+    },
+    "110989c4dec7406f84e1cc247e1a92e1": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "0df68e521bab4934ae5aec149aedc3d3": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_110989c4dec7406f84e1cc247e1a92e1",
+        "name": "NDVI classes"
+      }
+    },
+    "3512b8dd3abe418787f38c503040d623": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_0df68e521bab4934ae5aec149aedc3d3",
+          "opacity"
+        ]
+      }
+    },
+    "b515666c82d544c4a737fafe272212e8": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_0df68e521bab4934ae5aec149aedc3d3",
+          "visible"
+        ]
+      }
+    },
+    "7e7a44d61f1b426e8f3b0000e7042c68": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "Google Earth Engine",
+        "max_zoom": 24,
+        "name": "NDBI (continuous)",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://earthengine.googleapis.com/v1/projects/agremotesensing/maps/2aaa05222987fd88a9e30c368700d00f-4103d3a1a7571cb39f322d5b7d532b53/tiles/{z}/{x}/{y}",
+        "visible": false
+      }
+    },
+    "355db7922c2c4f41b7abe584ded77359": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "cd32da3deeae48bfab709af1c573c627": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_355db7922c2c4f41b7abe584ded77359",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "72d7988953f6450eb8c5e1ddfbba7a0f": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_cd32da3deeae48bfab709af1c573c627",
+          "opacity"
+        ]
+      }
+    },
+    "50708c34ea634c9eb2d75b34b40ca71c": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_cd32da3deeae48bfab709af1c573c627",
+          "visible"
+        ]
+      }
+    },
+    "541019c7a5bf41a8b7a192316d9ce0f5": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "d129c50c6f444b73ac308d25d29e0936": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_541019c7a5bf41a8b7a192316d9ce0f5",
+        "name": "RGB 2022-07-07"
+      }
+    },
+    "9894f9bd59a54987a42d90798f0a0435": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_d129c50c6f444b73ac308d25d29e0936",
+          "opacity"
+        ]
+      }
+    },
+    "9d8486d617324fb6b6093dbfd49c8906": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_d129c50c6f444b73ac308d25d29e0936",
+          "visible"
+        ]
+      }
+    },
+    "e499bc024aa64052b073e5fa29af91e5": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "9b0a533761b34efc90ba95c366aa9d73": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_e499bc024aa64052b073e5fa29af91e5",
+        "name": "NDVI (continuous)",
+        "visible": false
+      }
+    },
+    "efdc63b8207044b2b0477932749e52e8": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_9b0a533761b34efc90ba95c366aa9d73",
+          "opacity"
+        ]
+      }
+    },
+    "394837444eb24435a293cec5513ae54d": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_9b0a533761b34efc90ba95c366aa9d73",
+          "visible"
+        ]
+      }
+    },
+    "d02566a8fa7f4d0fadedd08c4e78ae32": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "d8b13c09c2b046ae9c30c1950aeff34b": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_d02566a8fa7f4d0fadedd08c4e78ae32",
+        "name": "NDVI classes"
+      }
+    },
+    "388e5cc4e4294209ac41e43fbc40bfd0": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_d8b13c09c2b046ae9c30c1950aeff34b",
+          "opacity"
+        ]
+      }
+    },
+    "c4f22b0732a64e2f88dd0093e3922781": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_d8b13c09c2b046ae9c30c1950aeff34b",
+          "visible"
+        ]
+      }
+    },
+    "9d7287a5fece42f7872c93d86ebc8452": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "be65a7f3d46a4b4a8e2250bb30c3998b": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_9d7287a5fece42f7872c93d86ebc8452",
+        "name": "NDBI (continuous)",
+        "visible": false
+      }
+    },
+    "930ab76909dd431b98c7e010873fd008": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_be65a7f3d46a4b4a8e2250bb30c3998b",
+          "opacity"
+        ]
+      }
+    },
+    "10736d41e3674875b50398f17c228255": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_be65a7f3d46a4b4a8e2250bb30c3998b",
+          "visible"
+        ]
+      }
+    },
+    "b274bd4500df4dd4b2c971c78b993a89": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "Google Earth Engine",
+        "max_zoom": 24,
+        "name": "NDBI > 0 (built-up / bare)",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://earthengine.googleapis.com/v1/projects/agremotesensing/maps/6f52f50e9148a76a1c8e98a64daf18c3-f1a2b96da45416270d9e2f3a0a21e477/tiles/{z}/{x}/{y}",
+        "visible": false
+      }
+    },
+    "4cf794c8657a4b039035b24a106f80a5": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "809ae3f66e424b169d45415ef67db890": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_4cf794c8657a4b039035b24a106f80a5",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "2b9a8df4980a4bd1909957406a10d3ad": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_809ae3f66e424b169d45415ef67db890",
+          "opacity"
+        ]
+      }
+    },
+    "ae4de3602cf64d86b2ced4d1263e6b4f": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_809ae3f66e424b169d45415ef67db890",
+          "visible"
+        ]
+      }
+    },
+    "6ec6bb5630cb418d96bf2c24d41dd489": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "7e0c0e31069041809cd6ebd8145c64f4": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_6ec6bb5630cb418d96bf2c24d41dd489",
+        "name": "RGB 2022-07-07"
+      }
+    },
+    "4aa152cf43f94fe6bda50cfdf92cd84a": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_7e0c0e31069041809cd6ebd8145c64f4",
+          "opacity"
+        ]
+      }
+    },
+    "a38b16bccc774d6c9ac3704d15ff7d81": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_7e0c0e31069041809cd6ebd8145c64f4",
+          "visible"
+        ]
+      }
+    },
+    "e024d0f103994d61ae66b873f0159bdf": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "9140d9100ffe48588dac1ba20ecf9869": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_e024d0f103994d61ae66b873f0159bdf",
+        "name": "NDVI (continuous)",
+        "visible": false
+      }
+    },
+    "753f4be657a14aa18855942b2792c6b4": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_9140d9100ffe48588dac1ba20ecf9869",
+          "opacity"
+        ]
+      }
+    },
+    "37a98e9696d44217b74834ca1ffb7b24": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_9140d9100ffe48588dac1ba20ecf9869",
+          "visible"
+        ]
+      }
+    },
+    "9c0ecc0df27f4e41b0243d30b5385fd1": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "101e5c7a4d1e454faa338be736b06f13": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_9c0ecc0df27f4e41b0243d30b5385fd1",
+        "name": "NDVI classes"
+      }
+    },
+    "f45597b7e2594555bb042316be0174c8": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_101e5c7a4d1e454faa338be736b06f13",
+          "opacity"
+        ]
+      }
+    },
+    "dbfb4f3d946c4c9992e66ae185a7f614": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_101e5c7a4d1e454faa338be736b06f13",
+          "visible"
+        ]
+      }
+    },
+    "72e2e8cb9781433584521bdc9f42a531": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "06701551f06544119c73fbf77873df57": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_72e2e8cb9781433584521bdc9f42a531",
+        "name": "NDBI (continuous)",
+        "visible": false
+      }
+    },
+    "eadd93b4716043fcbaf86a3f136a673f": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_06701551f06544119c73fbf77873df57",
+          "opacity"
+        ]
+      }
+    },
+    "289d7e09e34c477aa8fdf1174b914041": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_06701551f06544119c73fbf77873df57",
+          "visible"
+        ]
+      }
+    },
+    "afe4732fb696446f8e410fe8dc7354ca": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "91f2dfe4e6a64bbca1fb7f6a121f5b08": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_afe4732fb696446f8e410fe8dc7354ca",
+        "name": "NDBI > 0 (built-up / bare)",
+        "visible": false
+      }
+    },
+    "ddf25754e2d44d029004ee7cd1dc147f": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_91f2dfe4e6a64bbca1fb7f6a121f5b08",
+          "opacity"
+        ]
+      }
+    },
+    "e56cf5d5ddb74a1fbbc929cb69255dc9": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_91f2dfe4e6a64bbca1fb7f6a121f5b08",
+          "visible"
+        ]
+      }
+    },
+    "64b7b969da0349d795ee011b5782aa26": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "Google Earth Engine",
+        "max_zoom": 24,
+        "name": "MESH habitat (NDVI > 0.6)",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://earthengine.googleapis.com/v1/projects/agremotesensing/maps/d509d9ce46cfce0015f60dfbf2f6318e-c1eeb9c46e366870d7138cc3d30c52b7/tiles/{z}/{x}/{y}",
+        "visible": false
+      }
+    },
+    "f15fceaaeacf4e2db732c5adedbaee78": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "69d1fc5d4e964707a8ce2b70c461bd95": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_f15fceaaeacf4e2db732c5adedbaee78",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "614d4643bebd455ab1a2953c1abdd3ff": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_69d1fc5d4e964707a8ce2b70c461bd95",
+          "opacity"
+        ]
+      }
+    },
+    "c4e51637797f43df8dd8b3d0b1bfde2e": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_69d1fc5d4e964707a8ce2b70c461bd95",
+          "visible"
+        ]
+      }
+    },
+    "66bc27c9832e4dc1952574273db10c9f": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "6df37edccc8d4ec7bdee06af265d728b": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_66bc27c9832e4dc1952574273db10c9f",
+        "name": "RGB 2022-07-07"
+      }
+    },
+    "c398381b82c24a34ac7f212cbff7eaf9": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_6df37edccc8d4ec7bdee06af265d728b",
+          "opacity"
+        ]
+      }
+    },
+    "d7742781c2b5403592b54567c8156c01": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_6df37edccc8d4ec7bdee06af265d728b",
+          "visible"
+        ]
+      }
+    },
+    "4ddb01aa8c9f460b873719db2540d806": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "4cd2016abc594d31b0c6649cf95ddd60": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_4ddb01aa8c9f460b873719db2540d806",
+        "name": "NDVI (continuous)",
+        "visible": false
+      }
+    },
+    "bf11f4baf68f453eb43607f75ce14692": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_4cd2016abc594d31b0c6649cf95ddd60",
+          "opacity"
+        ]
+      }
+    },
+    "8f6926d738944948b632af614654a85d": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_4cd2016abc594d31b0c6649cf95ddd60",
+          "visible"
+        ]
+      }
+    },
+    "fc75123092ac48e4b574edc8efcfa564": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "3859f431220c4fb2ae21ee691e2a456d": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_fc75123092ac48e4b574edc8efcfa564",
+        "name": "NDVI classes"
+      }
+    },
+    "280e5fb1cd114466b4b88a70ccd814f6": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_3859f431220c4fb2ae21ee691e2a456d",
+          "opacity"
+        ]
+      }
+    },
+    "2039a79da1d94fbd84d5ba47ea1fb48a": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_3859f431220c4fb2ae21ee691e2a456d",
+          "visible"
+        ]
+      }
+    },
+    "f32159d30ea94f79bd2793463391154d": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "5258ae36fb0e4b32ba17f552b3a10236": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_f32159d30ea94f79bd2793463391154d",
+        "name": "NDBI (continuous)",
+        "visible": false
+      }
+    },
+    "c6c0f28e323b40a8b4e281a0a648061e": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_5258ae36fb0e4b32ba17f552b3a10236",
+          "opacity"
+        ]
+      }
+    },
+    "dff542e691dc4cfd94b5e0f07c2c2da5": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_5258ae36fb0e4b32ba17f552b3a10236",
+          "visible"
+        ]
+      }
+    },
+    "9f84f6b96c904b8e9dbe19cb5a682455": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "b9d074b134f042a58abb5520abc5b179": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_9f84f6b96c904b8e9dbe19cb5a682455",
+        "name": "NDBI > 0 (built-up / bare)",
+        "visible": false
+      }
+    },
+    "e222e08409e9414281e892e7aa01aa94": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_b9d074b134f042a58abb5520abc5b179",
+          "opacity"
+        ]
+      }
+    },
+    "4eb2f98bd1df4bc8b271c008c013d519": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_b9d074b134f042a58abb5520abc5b179",
+          "visible"
+        ]
+      }
+    },
+    "dcf1e6b852f14e29824ce45331a38184": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "9734aade3a47461d94dedb0b5c740b2d": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_dcf1e6b852f14e29824ce45331a38184",
+        "name": "MESH habitat (NDVI > 0.6)",
+        "visible": false
+      }
+    },
+    "c0fabcac5f424f5087351269e918420d": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64b7b969da0349d795ee011b5782aa26",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_9734aade3a47461d94dedb0b5c740b2d",
+          "opacity"
+        ]
+      }
+    },
+    "2440017d40054f10a0021e337db36b94": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64b7b969da0349d795ee011b5782aa26",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_9734aade3a47461d94dedb0b5c740b2d",
+          "visible"
+        ]
+      }
+    },
+    "d79a1b5754384384b98839527789cfea": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "Google Earth Engine",
+        "max_zoom": 24,
+        "name": "Rao's Q of NDVI (3x3)",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://earthengine.googleapis.com/v1/projects/agremotesensing/maps/54e4e88305e181305288715c3ea0e750-e211653f78495dc3e051027e7cc52d1d/tiles/{z}/{x}/{y}",
+        "visible": false
+      }
+    },
+    "382c9a2e33aa4bd6abc7f81bb7c65a5e": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "8d8a1730d9bb402d8e4b918559178e8a": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_382c9a2e33aa4bd6abc7f81bb7c65a5e",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "fea19a6f7e9b43b1b7cbe6695aba2c2b": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_8d8a1730d9bb402d8e4b918559178e8a",
+          "opacity"
+        ]
+      }
+    },
+    "263149dbc5eb4fc09ed589b8b7a05a25": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_8d8a1730d9bb402d8e4b918559178e8a",
+          "visible"
+        ]
+      }
+    },
+    "ce169765aa2c47f6ae76c62846d08edc": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "e7fbdab435a4424bbcc58e4f47b45564": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_ce169765aa2c47f6ae76c62846d08edc",
+        "name": "RGB 2022-07-07"
+      }
+    },
+    "c2ed28571b03452fa201ae6a29485c42": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_e7fbdab435a4424bbcc58e4f47b45564",
+          "opacity"
+        ]
+      }
+    },
+    "234c994ad257443586677868d4de13a4": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_e7fbdab435a4424bbcc58e4f47b45564",
+          "visible"
+        ]
+      }
+    },
+    "b3be2f7ac8424c7bb157853469578bb3": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "b1f2b9154c62491690442da85975659b": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_b3be2f7ac8424c7bb157853469578bb3",
+        "name": "NDVI (continuous)",
+        "visible": false
+      }
+    },
+    "b9a75af958754c77a0456e117db2c951": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_b1f2b9154c62491690442da85975659b",
+          "opacity"
+        ]
+      }
+    },
+    "675a48ebaee8441985b5135047aca24b": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_b1f2b9154c62491690442da85975659b",
+          "visible"
+        ]
+      }
+    },
+    "ae61ed97e712431a874b4df29bdce4ba": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "cf52021dc43147e886c41cc788486e25": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_ae61ed97e712431a874b4df29bdce4ba",
+        "name": "NDVI classes"
+      }
+    },
+    "c560c31f39dd42f382e3ce4c64f1fdc8": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_cf52021dc43147e886c41cc788486e25",
+          "opacity"
+        ]
+      }
+    },
+    "271c87347b064859a2ad11a8e21d4c16": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_cf52021dc43147e886c41cc788486e25",
+          "visible"
+        ]
+      }
+    },
+    "a94f8e2270ca4cfb801074d5b9bf1738": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "3a78066e4840430091a3dae184e28164": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_a94f8e2270ca4cfb801074d5b9bf1738",
+        "name": "NDBI (continuous)",
+        "visible": false
+      }
+    },
+    "1c9662f567b449e5af59180ff048573b": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_3a78066e4840430091a3dae184e28164",
+          "opacity"
+        ]
+      }
+    },
+    "11eefcc94f134f49af7d6a5ce5493e05": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_3a78066e4840430091a3dae184e28164",
+          "visible"
+        ]
+      }
+    },
+    "db0b5d8e01334c35bb768a96bb6c9bca": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "561532145ee44877951db34edc7abb39": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_db0b5d8e01334c35bb768a96bb6c9bca",
+        "name": "NDBI > 0 (built-up / bare)",
+        "visible": false
+      }
+    },
+    "a01faed451e34e7abf32760d49355f4c": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_561532145ee44877951db34edc7abb39",
+          "opacity"
+        ]
+      }
+    },
+    "2bc9f7580cbb48f389763dc03cdbf66a": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_561532145ee44877951db34edc7abb39",
+          "visible"
+        ]
+      }
+    },
+    "53e544e9fbf546d69be6db1069087746": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "2754c2dac8044aeb8ea87c111ae0d07b": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_53e544e9fbf546d69be6db1069087746",
+        "name": "MESH habitat (NDVI > 0.6)",
+        "visible": false
+      }
+    },
+    "e06461e2c85646b786836fdb16fab3d8": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64b7b969da0349d795ee011b5782aa26",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_2754c2dac8044aeb8ea87c111ae0d07b",
+          "opacity"
+        ]
+      }
+    },
+    "ef6a90c5822d4caeb36516b8dfc8203c": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64b7b969da0349d795ee011b5782aa26",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_2754c2dac8044aeb8ea87c111ae0d07b",
+          "visible"
+        ]
+      }
+    },
+    "f1c3b76810474c5ba297983d56cb373f": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "081691b6568a4a22b5789a50d2f4ed97": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_f1c3b76810474c5ba297983d56cb373f",
+        "name": "Rao's Q of NDVI (3x3)",
+        "visible": false
+      }
+    },
+    "c045a3ea4d3a409eb56d59366f5ba30b": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_d79a1b5754384384b98839527789cfea",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_081691b6568a4a22b5789a50d2f4ed97",
+          "opacity"
+        ]
+      }
+    },
+    "cd0271696a8248adbe42520c97635b08": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_d79a1b5754384384b98839527789cfea",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_081691b6568a4a22b5789a50d2f4ed97",
+          "visible"
+        ]
+      }
+    },
+    "225398615d5e43a5851c5805b232dde6": {
+      "model_name": "LeafletTileLayerModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "attribution": "Google Earth Engine",
+        "max_zoom": 24,
+        "name": "ROI",
+        "options": [
+          "attribution",
+          "bounds",
+          "detect_retina",
+          "max_native_zoom",
+          "max_zoom",
+          "min_native_zoom",
+          "min_zoom",
+          "no_wrap",
+          "pm_ignore",
+          "tile_size",
+          "tms",
+          "zoom_offset"
+        ],
+        "subitems": [],
+        "url": "https://earthengine.googleapis.com/v1/projects/agremotesensing/maps/4712dad4231a1b5ea423b2617ca44151-d855ecfb0c4d37b88dea42a914a8d746/tiles/{z}/{x}/{y}"
+      }
+    },
+    "a9507d4afa7b47638fe84903fd3274fd": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "8218738226e8494f906c54b782dffa9d": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_a9507d4afa7b47638fe84903fd3274fd",
+        "name": "OpenStreetMap.HOT"
+      }
+    },
+    "58f0eefef348467a8ca63d955543b8ed": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_8218738226e8494f906c54b782dffa9d",
+          "opacity"
+        ]
+      }
+    },
+    "c0d44f49ed194b0580ade542e7b004e9": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f9f381a5608140bda9920c69b4475144",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_8218738226e8494f906c54b782dffa9d",
+          "visible"
+        ]
+      }
+    },
+    "450690f377ce45e8b26fcf556e7cac97": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "afb43f6222324204bdfa9476066fc3e1": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_450690f377ce45e8b26fcf556e7cac97",
+        "name": "RGB 2022-07-07"
+      }
+    },
+    "1166fc8dd6c44786ad4b4ef0b5d53a43": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_afb43f6222324204bdfa9476066fc3e1",
+          "opacity"
+        ]
+      }
+    },
+    "1d9b2fe453ec415ca5f4f93c31f0422e": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_f83f0d9ef29b4a089b130734a530202b",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_afb43f6222324204bdfa9476066fc3e1",
+          "visible"
+        ]
+      }
+    },
+    "f14aa6219e2742d5b75ab5f35ca3abec": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "ce2a8c32271b4968b6c85a234cf6d0ec": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_f14aa6219e2742d5b75ab5f35ca3abec",
+        "name": "NDVI (continuous)",
+        "visible": false
+      }
+    },
+    "b69cef96a79a4705be46bec9e24823da": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_ce2a8c32271b4968b6c85a234cf6d0ec",
+          "opacity"
+        ]
+      }
+    },
+    "1a8701b775164fd1834061327c98378e": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_ee2b0fe10bcf4ab29063d087c901b12d",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_ce2a8c32271b4968b6c85a234cf6d0ec",
+          "visible"
+        ]
+      }
+    },
+    "40647281f90847d1bcbd17a0284d9be2": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "2850e31f7d0a4b9daf4370e942994b20": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_40647281f90847d1bcbd17a0284d9be2",
+        "name": "NDVI classes"
+      }
+    },
+    "3bf6b4f601e9496590145a21f67f6508": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_2850e31f7d0a4b9daf4370e942994b20",
+          "opacity"
+        ]
+      }
+    },
+    "1a1b565db0f047f0a8b460c8fe5131fc": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64225b34fc154b2fa23a55b34d9bec22",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_2850e31f7d0a4b9daf4370e942994b20",
+          "visible"
+        ]
+      }
+    },
+    "67c3b2cab01a4685802c765ee106dde3": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "568077c7fcdf4401b3a689071ac548c5": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_67c3b2cab01a4685802c765ee106dde3",
+        "name": "NDBI (continuous)",
+        "visible": false
+      }
+    },
+    "d63bb50442f44a248a6efe99d1b2874f": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_568077c7fcdf4401b3a689071ac548c5",
+          "opacity"
+        ]
+      }
+    },
+    "6205d67a274842c3bcec4c4a1a469509": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_7e7a44d61f1b426e8f3b0000e7042c68",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_568077c7fcdf4401b3a689071ac548c5",
+          "visible"
+        ]
+      }
+    },
+    "cc5fcdd3e8cc4e59bd21ab0ccd8e3a6d": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "99de35e836f24819a046a7f4e23be39f": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_cc5fcdd3e8cc4e59bd21ab0ccd8e3a6d",
+        "name": "NDBI > 0 (built-up / bare)",
+        "visible": false
+      }
+    },
+    "9e66c38de23741afb84a9c79cd9a4205": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_99de35e836f24819a046a7f4e23be39f",
+          "opacity"
+        ]
+      }
+    },
+    "298124cbfbaf4846a0b3732777f5a90c": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_b274bd4500df4dd4b2c971c78b993a89",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_99de35e836f24819a046a7f4e23be39f",
+          "visible"
+        ]
+      }
+    },
+    "928bb3f06fd3493eaa6b9f54fd651d92": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "fe750020ad0b4c7f80cfb07f032433c1": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_928bb3f06fd3493eaa6b9f54fd651d92",
+        "name": "MESH habitat (NDVI > 0.6)",
+        "visible": false
+      }
+    },
+    "a3bcaa704b0e44d4a0c4e6e61b45fa22": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64b7b969da0349d795ee011b5782aa26",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_fe750020ad0b4c7f80cfb07f032433c1",
+          "opacity"
+        ]
+      }
+    },
+    "f8fd50ebf4664c15a34968655760936b": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_64b7b969da0349d795ee011b5782aa26",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_fe750020ad0b4c7f80cfb07f032433c1",
+          "visible"
+        ]
+      }
+    },
+    "ac1f687532db4db795f3c0facc62fe2f": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "fd014123467a48389c18eb83b6ad2fca": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_ac1f687532db4db795f3c0facc62fe2f",
+        "name": "Rao's Q of NDVI (3x3)",
+        "visible": false
+      }
+    },
+    "c3aaf4f30c654be4bc6aacb81ed1ae6d": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_d79a1b5754384384b98839527789cfea",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_fd014123467a48389c18eb83b6ad2fca",
+          "opacity"
+        ]
+      }
+    },
+    "ac0bcaed6b8b4fe4a51e2054e381008c": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_d79a1b5754384384b98839527789cfea",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_fd014123467a48389c18eb83b6ad2fca",
+          "visible"
+        ]
+      }
+    },
+    "b24194d6147040d0b0a416179e106ad9": {
+      "model_name": "LayoutModel",
+      "model_module": "@jupyter-widgets/base",
+      "model_module_version": "2.0.0",
+      "state": {}
+    },
+    "51961e655c064210adabb8a215de76b1": {
+      "model_name": "AnyModel",
+      "model_module": "anywidget",
+      "model_module_version": "~0.11.*",
+      "state": {
+        "_dom_classes": [
+          "geemap-light"
+        ],
+        "layout": "IPY_MODEL_b24194d6147040d0b0a416179e106ad9",
+        "name": "ROI"
+      }
+    },
+    "486194f9e9ba405293ecb309a727240b": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_225398615d5e43a5851c5805b232dde6",
+          "opacity"
+        ],
+        "target": [
+          "IPY_MODEL_51961e655c064210adabb8a215de76b1",
+          "opacity"
+        ]
+      }
+    },
+    "17e299900661410db42b89368cf44be4": {
+      "model_name": "LinkModel",
+      "model_module": "@jupyter-widgets/controls",
+      "model_module_version": "2.0.0",
+      "state": {
+        "source": [
+          "IPY_MODEL_225398615d5e43a5851c5805b232dde6",
+          "visible"
+        ],
+        "target": [
+          "IPY_MODEL_51961e655c064210adabb8a215de76b1",
+          "visible"
+        ]
+      }
+    },
+    "f101d9037c584ab894f530e1936ba8f1": {
+      "model_name": "LeafletLayersControlModel",
+      "model_module": "jupyter-leaflet",
+      "model_module_version": "^0.20",
+      "state": {
+        "options": [
+          "collapsed",
+          "position"
+        ],
+        "position": "topright"
+      }
+    }
+  }
+}
+</script>
+<script type="application/vnd.jupyter.widget-view+json">
+{"version_major": 2, "version_minor": 0, "model_id": "f7a5acd1eada4b549e6769022134b19d"}
+</script>
+
+</body>
+</html>

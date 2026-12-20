@@ -2,12 +2,12 @@
 # -*- coding: utf-8 -*-
 """
 Created : 11 Dec 2026
-Modified: 15 Dec 2026
+Modified: 19 Dec 2026
 Authors : bruce-vdb, claude
 
 -----------------------------------------------------------------------------
-RL_WF02a_v3.1.py  <== short name
-RL_WF02a_PULL-sentinel2_SELECT-sits_CALC-roistats+VIBEdex_BUILD-csvs+pngs+txt_v3.1.py
+RL_WF02a_v3.2.py  <== short name
+RL_WF02a_PULL-sentinel2_SELECT-sits_CALC-roistats+VIBEdex_BUILD-csvs+pngs+txt_v3.2.py
 -----------------------------------------------------------------------------
   "sits" = Satellite Image Time Series. One year (START_DATE .. END_DATE) of
   Sentinel-2 data for ONE circular ROI is searched, a set of dates is selected
@@ -87,6 +87,9 @@ Functionality
 ===============
 Versions
 ===============
+V3.2 changes (vs V3.1)
+    * revamped VIBEdex calc
+
 V3.1 changes (vs V3.0)
   * d limits are derived from the ROI's own approved dates, or taken from a frozen
     D_LIMITS entry keyed by ROI + settings (D_LIMITS_MODE). The provisional limits
@@ -135,9 +138,11 @@ Method notes
    <<< bash
           cd ~/spyder-6/envs && source ./ai-apis/bin/activate
           python3 -m pip install --upgrade pip &&
-          pip install --upgrade earthengine-api geemap google-cloud-storage numpy pandas matplotlib tifffile imagecodecs pyproj &&
+          pip install --upgrade spyder-kernels earthengine-api geemap google-cloud-storage numpy pandas matplotlib tifffile imagecodecs pyproj &&
           deactivate
    >>>
+       Re-start kernel!!
+
 
   2. Set the environment variable, GOOGLE_APPLICATION_CREDENTIALS, in local computer that points to the
   downloaded .json file
@@ -167,7 +172,7 @@ entry into D_LIMITS to freeze them.
      (iii) Run `WF01a`, then run `WF01b`.
 
 <<< python
-D_LIMITS_MODE = "auto"
+
 
 # To FREEZE: run once, then paste the entry the script prints into D_LIMITS below.
 D_LIMITS = {
@@ -198,6 +203,7 @@ D_LIMITS = {
  <<< bash
      gcloud storage ls -l --recursive gs://ag-remote-bucket01/
 
+     gcloud storage rm --recursive gs://ag-remote-bucket01/WF01a/ &&
      gcloud storage rm --recursive gs://ag-remote-bucket01/WF02a/
 >>>
 
@@ -206,23 +212,32 @@ D_LIMITS = {
 DATA FOR THIS RUN
 ---------------------
     
-A. Set D_LIMITS_MODE switch to generate D_LIMITS table
-(default == "auto")
+A. Set D_LIMITS_MODE switch to generate D_LIMITS table (default == "auto")
+    D_LIMITS_MODE = "auto"
 
-    
+
 B.  check/change LON, LAT
-# ---- Region of interest and search window ----------------------------------
-# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
-# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
-ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+    # ---- Region of interest and search window ----------------------------------
+    # Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
+    # Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
+    ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
 
 
 C.  check/change EPSG desiganation
-(see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
-EXPORT_CRS = "EPSG:32718" 
+    (run "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
+    EXPORT_CRS = "EPSG:32718"  # WGS 84 / UTM zone 18S
+
 
 D. set MESH neighborhood
-MESH_EIGHT_CONNECTED = False  # True = 8-neighbour patches, False = 4-neighbour
+    MESH_EIGHT_CONNECTED = False  # True = 8-neighbour patches, False = 4-neighbour
+
+
+E. prep an "IPythonOutput_WF02a.txt" file on Desktop
+    Title:          IPython Output
+    Project:        Remote Sensing for Ag
+    Investigation:  Ecuador_lat-0.638050_lon-76.149810_2022
+    Author:         bmarron
+    Created:        20 Dec 2026
 
 """
 # %%
@@ -246,7 +261,7 @@ import ee
 from google.cloud import storage
 
 # =============================================================================
-# CONFIGURATION
+# CONFIGURATION FOR THIS RUN
 # =============================================================================
 # ---- Region of interest and search window ----------------------------------
 # Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
@@ -283,7 +298,7 @@ CSPLUS_SCENE_CLOUD_MAX = 100 # 100 = NO scene-level filter (every tile of the da
 
 RESAMPLE_20M = None          # None (nearest) | "bilinear" | "bicubic"
 
-EXPORT_CRS = "EPSG:32614"    # WGS 84 / UTM zone 14N (metres)
+EXPORT_CRS = "EPSG:32718"    # Ecuador-01
 EXPORT_SCALE = 10            # metres
 TILE_SCALE = 8               # memory head-room for reduceRegion/reduceToVectors
 

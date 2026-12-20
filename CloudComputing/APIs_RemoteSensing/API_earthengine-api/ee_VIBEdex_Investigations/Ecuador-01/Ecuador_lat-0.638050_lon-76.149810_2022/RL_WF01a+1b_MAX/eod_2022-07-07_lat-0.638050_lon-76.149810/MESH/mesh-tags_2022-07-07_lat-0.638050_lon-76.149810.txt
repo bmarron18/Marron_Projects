@@ -1,0 +1,47 @@
+=========================================================
+TIFF FILE: mesh_2022-07-07_lat-0.638050_lon-76.149810.tif
+Path: /home/bruce-vdb/Desktop/eod_2022-07-07_lat-0.638050_lon-76.149810/mesh_2022-07-07_lat-0.638050_lon-76.149810.tif
+Pages: 1
+=========================================================
+
+--- Page 0 ---
+shape: (598, 598, 2), dtype: float32, compression: LZW
+GDAL_NODATA: -9999.0
+min: 0.0, max: 11061858.0, mean: 5079318.0167  (nodata excluded)
+ImageWidth: 598
+ImageLength: 598
+BitsPerSample: (32, 32)
+Compression: 5
+PhotometricInterpretation: 1
+SamplesPerPixel: 2
+PlanarConfiguration: 1
+Predictor: 1
+TileWidth: 256
+TileLength: 256
+TileOffsets: (890, 10826, 18917, 24191, 33069, 43443, 49810, 53708, 57831)
+TileByteCounts: (9936, 8091, 5274, 8878, 10374, 6367, 3898, 4123, 2305)
+ExtraSamples: (<EXTRASAMPLE.UNSPECIFIED: 0>,)
+SampleFormat: (<SAMPLEFORMAT.IEEEFP: 3>, <SAMPLEFORMAT.IEEEFP: 3>)
+ModelPixelScaleTag: (10.0, 10.0, 0.0)
+ModelTiepointTag: (0.0, 0.0, 0.0, 369070.0, 9932450.0, 0.0)
+GeoKeyDirectoryTag: (1, 1, 0, 7, 1024, 0, 1, 1, 1025, 0, 1, 1, 1026, 34737, 22, 0, 2049, 34737, 7, 22, 2054, 0, 1, 9102, 3072, 0, 1, 32718, 3076, 0, 1, 9001)
+GeoAsciiParamsTag: WGS 84 / UTM zone 18S|WGS 84|
+GDAL_METADATA: <GDALMetadata>
+  <Item name="DESCRIPTION" sample="0" role="description">patch_id</Item>
+  <Item name="DESCRIPTION" sample="1" role="description">patch_area_m2</Item>
+</GDALMetadata>
+GDAL_NODATA: -9999
+
+--- GeoTIFF metadata ---
+KeyDirectoryVersion: 1
+KeyRevision: 1
+KeyRevisionMinor: 0
+GTModelTypeGeoKey: 1
+GTRasterTypeGeoKey: 1
+GTCitationGeoKey: WGS 84 / UTM zone 18S
+GeogCitationGeoKey: WGS 84
+GeogAngularUnitsGeoKey: 9102
+ProjectedCSTypeGeoKey: 32718
+ProjLinearUnitsGeoKey: 9001
+ModelPixelScale: [10.0, 10.0, 0.0]
+ModelTiepoint: [0.0, 0.0, 0.0, 369070.0, 9932450.0, 0.0]

@@ -1,0 +1,65 @@
+
+
+
+
+
+Here is a short list. NPP and biodiversity don't peak in exactly the same spots (NPP is highest in wet, warm lowlands, while species richness also depends on topography and long-term stability), so these are the three regions where both are consistently near the top. The coordinates are representative points, not exact maxima.
+
+| Rank | Region | Representative point (DD) | Approx. extent (lat / lon) |
+|---|---|---|---|
+| 1 | **Western Amazon** (Yasuní / Ecuador-Peru-Colombia border) | **-1.00, -76.00** | -4 to 2 / -78 to -70 |
+| 2 | **Borneo / Sundaland** (Indonesia-Malaysia) | **0.50, 114.00** | -4 to 7 / 109 to 119 |
+| 3 | **Congo Basin** (Ituri-Kisangani, DR Congo) | **0.52, 25.19** | -3 to 3 / 12 to 30 |
+
+**Notes**
+- **Western Amazon:** This is the global peak for plant, amphibian, bird, and mammal richness, with very high NPP year-round. It benefits from the Andean foothills, high rainfall, and no pronounced dry season.
+- **Borneo:** This has some of the highest tree diversity per hectare and very high, stable NPP. Borneo's equatorial lowland dipterocarp forests rival the Amazon locally.
+- **Congo Basin:** It has high NPP and diversity, though somewhat lower than the other two, and it is the largest contiguous tropical forest after the Amazon.
+
+**Honorable mention:** the Chocó biogeographic region, Colombia (5.50, -76.80), one of the wettest places on Earth, with extreme endemism and very high NPP.
+
+Since you work with Earth Engine, you can verify these with MODIS MOD17A3HGF (annual NPP) and a species-richness layer such as the IUCN or BirdLife richness rasters. Sampling them at these points would let you rank the regions with data. If you want, I can write a short GEE Python script that does that.
+
+
+
+A species-richness raster is a map where each pixel's value is the number of species expected to occur there. The pixel size is usually 0.1° to 1° or an equal-area grid.
+
+## How they're made
+
+1. Experts draw a range map (a polygon) for each species showing where it is believed to live.
+2. All those polygons are overlaid on a grid.
+3. Each cell counts how many species polygons cover it.
+
+You can do this for all species or for a subset: birds only, amphibians only, threatened species only, and so on.
+
+## The two main sources
+
+| | **IUCN Red List** | **BirdLife International** |
+|---|---|---|
+| Taxa | Amphibians, mammals, reptiles (most), plus some fish, corals, and plants | Birds only (about 11,000 species) |
+| Data | Range polygons, with some pre-made richness rasters on the IUCN spatial data page | Polygons from the "Birds of the World" dataset |
+| Access | Free for non-commercial use after registration | Requires a data request and license |
+| Extras | Threatened-species richness and data-deficient richness | Attributes for resident, breeding, and non-breeding ranges |
+
+Check each site for current terms and resolution, since I can't guarantee the details are unchanged.
+
+## Caveats
+
+- **Range maps overestimate.** They show the extent of occurrence, so a species is counted in cells where it may not actually live (for example, in unsuitable habitat inside its range).
+- **Resolution matters.** Richness is scale-dependent: a 1° cell holds more species than a 10 km cell.
+- **Taxonomic bias.** Birds and mammals are mapped well, while reptiles, insects, and plants are patchy. Richness of one group does not equal total biodiversity.
+- **Seasonality (birds).** Filter by presence and season codes, or migratory species will be double-counted.
+- **Richness is not endemism.** Richness counts all species. To find irreplaceable places, use range-size rarity (weighted endemism) or threatened-species richness instead.
+- **Use an equal-area projection** when rasterizing, or cell counts will be biased by latitude.
+
+## Related products
+
+- **Biodiversity Mapping** (biodiversitymapping.org): ready-made global richness, rarity, and threat rasters for several taxa.
+- **Map of Life:** richness layers and species-level range data.
+- **GBIF occurrence data:** observation points rather than ranges. These are good for validation, but biased toward well-surveyed areas.
+
+## For your workflow
+
+As far as I know, these layers are not in the Earth Engine public catalog. You would download the polygons or rasters, rasterize them yourself (geopandas and rasterio, or GDAL), and upload the result as a GEE asset. Then you can sample it alongside MODIS NPP (MOD17A3HGF) at the coordinates from my previous answer.
+
+If you'd like, I can write a Python script that rasterizes IUCN or BirdLife polygons into a richness GeoTIFF, or the GEE script that samples both layers at those points.
