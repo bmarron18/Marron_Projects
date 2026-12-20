@@ -43,9 +43,9 @@ Functionality
     -9999 in the MESH file = outside the ROI OR cloud / no data.
 
   PART C  VIBEdex (from roistats_<tag>.csv)   Output folder <DATA_DIR>/VIBEdex:
-        VIBEdex = m * f^2 * (1/A)^exponent * d
+        VIBEdex = m * f^2 * A^exponent * d
           m = F (ndvi-px-ct_to_total-px-ct), f = growing weeks / 52,
-          A = G (ndvi_unbsed-mean_roi); exponent [0.2,0.4) 2.0 | [0.4,0.6) 2.5 | [0.6,1.0] 3.0
+          A = G (ndvi_unbsed-mean_roi); exponent [0.2,0.4) 3.0 | [0.4,0.6) 2.5 | [0.6,1.0] 2.0
           d = bilinear between D_CORNERS of MESH relative (P / C) and Rao's Q (M),
               both rescaled 0-1 between the frozen D_LIMITS limits
       VIBEdex_<tag>.csv (date, Lat, Lon, VIBEdex), VIBEdex-components_<tag>.csv
@@ -60,6 +60,8 @@ Versions
 v3.1 changes (vs v3.0)
   * d limits: frozen D_LIMITS entry keyed by ROI + settings is required (taken from
     WF02a v3.1). Provisional limits and derive_d_limits() are removed.
+  * VIBEdex: the A factor is A^exponent (no inverse of A); new A_EXPONENT_BINS.
+    VIBEdex = m * f^2 * A^exponent * d.
 
 v3.0 changes (vs v2.4)
   * GRAPHICS *-hstgrm figures in the style of the WF01a ndvi-hstgrm figure.
@@ -95,8 +97,9 @@ Cells are marked with "# %%" so they run individually in Spyder:
   need to check/change
       A.  D_LIMITS    
       B.  LON, LAT
-      C.  EPSG (see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
+      C.  EPSG 
       D.  DATA_DIR (Output folder from RL_WF01a_v3.1.py)
+      E.  change labels on graphics, if desired
       
       SEE BELOW
 
@@ -125,11 +128,15 @@ B.  check/change LON, LAT
 ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
 
 C.  check/change EPSG desiganation
+(see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
 FALLBACK_EPSG = 32718
 
 
 D.  check/change DATA_DIR (location of Output folder from RL_WF01a_v3.1.py)
 DATA_DIR ="/home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_Investigations/Ecuador_lat-0.638050_lon-76.149810_2022/RL_WF01a/MAX_eod_2022-09-20_lat-0.638050_lon-76.149810"
+
+E. change labels on graphics, if desired
+SITE_NAME = "LatLon"    # "LatLon" = ROI centre coordinates; or any text, e.g. "UMA"
 
 """
 
@@ -304,9 +311,9 @@ VIBE_DIR_NAME = "VIBEdex"           # <DATA_DIR>/VIBEdex
 
 # ---- VIBE Index (VIBEdex) -- SHARED v3.0 configuration (WF01a, WF01b, WF02a) ----
 A_EXPONENT_BINS = [          # (lo, hi, exponent): lo <= A < hi; the last bin includes hi
-    (0.2, 0.4, 2.0),
+    (0.2, 0.4, 3.0),
     (0.4, 0.6, 2.5),
-    (0.6, 1.0, 3.0),
+    (0.6, 1.0, 2.0),
 ]
 
 D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
@@ -372,7 +379,7 @@ ROISTATS_V3_SCHEMA = [   # (v3.0 column, internal name, description); letter = p
     ("mesh_area-m2", "mesh_raw_m2",
      "effective mesh size sum(a_i^2)/A_total, m2 (MESH relative = P / C)"),         # P
     ("mesh_patches_ct", "n_patches", "number of MESH patches (ndvi > T_mesh)"),     # Q
-    ("VIBEdex", "VIBEdex", "VIBE Index = m * f^2 * (1/A)^exponent * d"),            # R
+    ("VIBEdex", "VIBEdex", "VIBE Index = m * f^2 * A^exponent * d"),                # R
 ]
 VIBEDEX_FLAG_SPEC = ("VIBEdex_flag", "VIBEdex_flag",
                      "MAX / MIN VIBEdex of the selected dates (WF02a)")             # S
@@ -551,8 +558,7 @@ VIBE_COMPONENT_SCHEMA = [   # (column, description) -> letter from position
     ("f", "growing_weeks / WEEKS_PER_YEAR"),
     ("A", "ndvi_unbsed-mean_roi (roistats G)"),
     ("exponent", "A exponent from A_EXPONENT_BINS"),
-    ("inv_A", "1 / A"),
-    ("inv_A_pow", "(1 / A) ^ exponent"),
+    ("A_pow", "A ^ exponent"),
     ("mesh_relative", "MESH relative = mesh_area-m2 / total_area-m2 (roistats P / C)"),
     ("raoq_roi", "raoq_mean_roi (roistats M)"),
     ("mesh_lo", "MESH reference lower limit (P5)"),
@@ -563,19 +569,19 @@ VIBE_COMPONENT_SCHEMA = [   # (column, description) -> letter from position
     ("raoq_scaled", "Rao's Q rescaled 0-1 between the limits"),
     ("d", "continuous d (bilinear between D_CORNERS, monotonic)"),
     ("d_limits_source", "where the reference limits came from"),
-    ("VIBEdex", "m * f^2 * (1/A)^exponent * d"),
+    ("VIBEdex", "m * f^2 * A^exponent * d"),
     ("d_ref_settings", "run-settings tag (key of D_LIMITS)"),
 ]
 VIBE_COMPONENT_COLUMNS = [c for c, _ in VIBE_COMPONENT_SCHEMA]
 
 
 def vibe_components(r, weeks, lims, lat, lon):
-    """VIBEdex = m * f^2 * (1/A)^exponent * d for ONE internal roistats row -> dict."""
+    """VIBEdex = m * f^2 * A^exponent * d for ONE internal roistats row -> dict."""
     f_val = weeks / WEEKS_PER_YEAR
     mm, A, mesh, rao = (_num(r.get(c)) for c in
                         ("ndvi_ratio", "ndvi_unbiased", "mesh_relative", "raoq_roi"))
     ex = a_exponent(A) if np.isfinite(A) else np.nan
-    d = mesh_s = rao_s = inv_A_pow = vibe = np.nan
+    d = mesh_s = rao_s = A_pow = vibe = np.nan
     missing = [n for n, v in (("m", mm), ("A", A), ("MESH", mesh), ("RaoQ", rao))
                if not np.isfinite(v)]
     if missing:
@@ -586,12 +592,12 @@ def vibe_components(r, weeks, lims, lat, lon):
             print(f"WARNING {r.get('date')}: A = {A:.4f} is outside every A bin "
                   "(0.2-1.0); VIBEdex set to NaN.")
         else:
-            inv_A_pow = (1.0 / A) ** ex
-            vibe = mm * f_val ** 2 * inv_A_pow * d
+            A_pow = A ** ex
+            vibe = mm * f_val ** 2 * A_pow * d
     return {
         "date": str(r.get("date")), "Lat": float(lat), "Lon": float(lon), "m": mm,
         "growing_weeks": int(weeks), "f": f_val, "A": A, "exponent": ex,
-        "inv_A": (1.0 / A) if np.isfinite(A) and A != 0 else np.nan, "inv_A_pow": inv_A_pow,
+        "A_pow": A_pow,
         "mesh_relative": mesh, "raoq_roi": rao,
         "mesh_lo": lims["mesh"][0], "mesh_hi": lims["mesh"][1],
         "raoq_lo": lims["raoq"][0], "raoq_hi": lims["raoq"][1],
@@ -1716,7 +1722,7 @@ def run_mesh_part(tag, date_txt):
 
 # %%
 #=================================================
-# PART C FUNCTIONS: VIBEdex = m * f^2 * (1/A)^exponent * d   (shared v3.0 block)
+# PART C FUNCTIONS: VIBEdex = m * f^2 * A^exponent * d   (shared v3.0 block)
 #=================================================
 def ask_growing_weeks():
     while True:

@@ -1,0 +1,51 @@
+Title:          IPython Output
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        19 Dec 2026
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/AnalysisQueries/Analysis_RL_WF-Series-01+02_Scripts/Query_10/A_tmplt_AnalysisQuery_anthropic_v4.1.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+RL_WF01a_v3.1.py                         document   text/plain
+RL_WF01a_v3.1_description.tex            document   text/plain
+RL_WF01b_v3.1.py                         document   text/plain
+RL_WF01b_v3.1_description.tex            document   text/plain
+RL_WF02a_v3.1.py                         document   text/plain
+RL_WF02a_v3.1_description.tex            document   text/plain
+
+Uploaded RL_WF01a_v3.1.py [document] -> file_012gGow6LkeeCFgdcZDwPffd
+Uploaded RL_WF01a_v3.1_description.tex [document] -> file_019KcBLysLpokUhDzGZ4FxhG
+Uploaded RL_WF01b_v3.1.py [document] -> file_016wsA99MV5kM9Nzg9YnKZAX
+Uploaded RL_WF01b_v3.1_description.tex [document] -> file_016yNUmaC3u3bTiTgc5yoibz
+Uploaded RL_WF02a_v3.1.py [document] -> file_01KBTRviwv3SUQ4NSC4kF1Qt
+Uploaded RL_WF02a_v3.1_description.tex [document] -> file_01MLPrYndgbB2Xv8pvbDcCyn
+Pass 1: message id = msg_011CiC5bVJproLitcqaXiJP1
+Pass 1: stop_reason = max_tokens, input tokens = 190648, output tokens = 128000
+Reply hit max_tokens -- requesting continuation...
+Pass 2: message id = msg_011CiC6dTDjiGkcDMdFJ5Yxr
+Pass 2: stop_reason = end_turn, input tokens = 318722, output tokens = 67550
+Runtime: 20m 46s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01a_v3.1.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01b_v3.1.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF02a_v3.1.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01a_v3.1_description.tex
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01b_v3.1_description.tex
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF02a_v3.1_description.tex
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> RL_WF01a_v3.1.py
+  file  -> RL_WF01b_v3.1.py
+  file  -> RL_WF02a_v3.1.py
+  file  -> RL_WF01a_v3.1_description.tex
+  file  -> RL_WF01b_v3.1_description.tex
+  file  -> RL_WF02a_v3.1_description.tex
+Deleted RL_WF01a_v3.1.py (file_012gGow6LkeeCFgdcZDwPffd)
+Deleted RL_WF01a_v3.1_description.tex (file_019KcBLysLpokUhDzGZ4FxhG)
+Deleted RL_WF01b_v3.1.py (file_016wsA99MV5kM9Nzg9YnKZAX)
+Deleted RL_WF01b_v3.1_description.tex (file_016yNUmaC3u3bTiTgc5yoibz)
+Deleted RL_WF02a_v3.1.py (file_01KBTRviwv3SUQ4NSC4kF1Qt)
+Deleted RL_WF02a_v3.1_description.tex (file_01MLPrYndgbB2Xv8pvbDcCyn)

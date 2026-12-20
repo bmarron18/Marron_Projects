@@ -1,0 +1,61 @@
+\contentsline {section}{\numberline {1}Purpose and place in the workflow}{3}{section.1}%
+\contentsline {section}{\numberline {2}Organisation of the script into Spyder cells}{3}{section.2}%
+\contentsline {section}{\numberline {3}Background: the quantities, explained step by step}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Pixels, bands and reflectance}{4}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Reading the symbols}{5}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}NDVI: Normalized Difference Vegetation Index}{5}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}NDBI: Normalized Difference Built-up Index}{6}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Rao's Q: local spectral diversity}{7}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}MESH: effective mesh size (fragmentation of dense vegetation)}{8}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}VIBEdex: the VIBE Index}{9}{subsection.3.7}%
+\contentsline {paragraph}{Factor $m$}{9}{section*.2}%
+\contentsline {paragraph}{Factor $f$.}{9}{section*.3}%
+\contentsline {paragraph}{Factor $A^e$.}{9}{section*.4}%
+\contentsline {paragraph}{Factor $d$: two steps.}{9}{section*.5}%
+\contentsline {section}{\numberline {4}Cell-by-cell description}{10}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Cell 0 --- Header (docstring)}{10}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Cell 1 --- Imports and CONFIGURATION}{10}{subsection.4.2}%
+\contentsline {paragraph}{Imports.}{10}{section*.6}%
+\contentsline {paragraph}{Settings.}{10}{section*.7}%
+\contentsline {paragraph}{Sanity checks.}{11}{section*.8}%
+\contentsline {paragraph}{Grid.}{12}{section*.9}%
+\contentsline {paragraph}{\texttt {BAND_INFO}}{12}{section*.10}%
+\contentsline {subsection}{\numberline {4.3}Cell 2 --- SHARED BLOCK, tags and the D\_LIMITS check}{12}{subsection.4.3}%
+\contentsline {paragraph}{NODATA and the roistats schema.}{12}{section*.11}%
+\contentsline {paragraph}{Helpers}{12}{section*.12}%
+\contentsline {paragraph}{Tags and early stop.}{13}{section*.13}%
+\contentsline {subsection}{\numberline {4.4}Cell 3 --- CREDENTIALS \& INITIALISE}{13}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Cell 4 --- REGION OF INTEREST (ROI) + EXPORT GRID}{13}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Cell 5 --- COLLECTION + HELPERS}{13}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Cell 6 --- SHARED GEE ROISTATS GRAPH}{13}{subsection.4.7}%
+\contentsline {subsection}{\numberline {4.8}Cell 7 --- SEARCH: available dates for the ROI}{14}{subsection.4.8}%
+\contentsline {subsection}{\numberline {4.9}Cell 8 --- PAUSE: user selects one date + growing weeks}{14}{subsection.4.9}%
+\contentsline {subsection}{\numberline {4.10}Cell 9 --- OUTPUT FOLDER}{14}{subsection.4.10}%
+\contentsline {subsection}{\numberline {4.11}Cell 10 --- EXTRACT: bands for the selected date}{15}{subsection.4.11}%
+\contentsline {subsection}{\numberline {4.12}Cell 11 --- PPSTATS + ROISTATS GRAPH + MESH patch raster}{15}{subsection.4.12}%
+\contentsline {paragraph}{Per-pixel layers and roistats recipe.}{15}{section*.14}%
+\contentsline {paragraph}{MESH patch raster (\texttt {EXPORT_MESH_TIF}).}{15}{section*.15}%
+\contentsline {subsection}{\numberline {4.13}Cell 12 --- PIXEL TABLE (ppbands + ppstats)}{15}{subsection.4.13}%
+\contentsline {paragraph}{Columns.}{15}{section*.16}%
+\contentsline {paragraph}{Pixel-centre coordinates.}{15}{section*.17}%
+\contentsline {paragraph}{Sampling.}{16}{section*.18}%
+\contentsline {paragraph}{Column key.}{16}{section*.19}%
+\contentsline {subsection}{\numberline {4.14}Cell 13 --- LOCAL PNG OF THE TRUE-COLOUR IMAGE}{16}{subsection.4.14}%
+\contentsline {subsection}{\numberline {4.15}Cell 14 --- EXPORTS to Google Cloud Storage}{16}{subsection.4.15}%
+\contentsline {paragraph}{Two export helpers.}{16}{section*.20}%
+\contentsline {paragraph}{Jobs.}{16}{section*.21}%
+\contentsline {paragraph}{Polling.}{16}{section*.22}%
+\contentsline {subsection}{\numberline {4.16}Cell 15 --- DOWNLOAD FROM BUCKET}{16}{subsection.4.16}%
+\contentsline {subsection}{\numberline {4.17}Cell 16 --- ROISTATS + VIBEdex $\rightarrow $ roistats CSV}{16}{subsection.4.17}%
+\contentsline {subsection}{\numberline {4.18}Cell 17 --- GRID CHECK (value-based pixel alignment)}{17}{subsection.4.18}%
+\contentsline {paragraph}{Why.}{17}{section*.23}%
+\contentsline {paragraph}{\texttt {read_geotiff(path)}}{17}{section*.24}%
+\contentsline {paragraph}{\texttt {grid_value_check(...)}}{17}{section*.25}%
+\contentsline {paragraph}{Checks run.}{17}{section*.26}%
+\contentsline {subsection}{\numberline {4.19}Cell 18 --- REPORT ROISTATS}{18}{subsection.4.19}%
+\contentsline {subsection}{\numberline {4.20}Cell 19 --- GRAPHIC: binned NDVI map + histogram}{18}{subsection.4.20}%
+\contentsline {paragraph}{Preparation.}{18}{section*.27}%
+\contentsline {paragraph}{Classes $(a, b]$.}{18}{section*.28}%
+\contentsline {paragraph}{Figure.}{18}{section*.29}%
+\contentsline {subsection}{\numberline {4.21}Cell 20 --- INTERACTIVE MAP}{18}{subsection.4.21}%
+\contentsline {subsection}{\numberline {4.22}Cell 21 --- DONE}{19}{subsection.4.22}%

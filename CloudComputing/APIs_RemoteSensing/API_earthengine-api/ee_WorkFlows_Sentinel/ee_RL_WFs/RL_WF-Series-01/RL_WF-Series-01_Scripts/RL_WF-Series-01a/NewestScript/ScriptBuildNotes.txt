@@ -5,6 +5,63 @@ Created:        29 Nov 2026
 Revised:        15 Dec 2026
 
 
+
+
+------------------------------------------------------------------------------
+======================================================================
+ Run        : 2026-12-19 19:05:31
+ Runtime    : 20m 46s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011CiC5bVJproLitcqaXiJP1  (pass 1)
+              msg_011CiC6dTDjiGkcDMdFJ5Yxr  (pass 2)
+ Input      : RL_WF01a_v3.1.py [document]
+              RL_WF01a_v3.1_description.tex [document]
+              RL_WF01b_v3.1.py [document]
+              RL_WF01b_v3.1_description.tex [document]
+              RL_WF02a_v3.1.py [document]
+              RL_WF02a_v3.1_description.tex [document]
+ Output     : RL_WF01a_v3.1.py  (1826 lines)
+              RL_WF01b_v3.1.py  (1879 lines)
+              RL_WF02a_v3.1.py  (1604 lines)
+              RL_WF01a_v3.1_description.tex  (987 lines)
+              RL_WF01b_v3.1_description.tex  (880 lines)
+              RL_WF02a_v3.1_description.tex  (1134 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+All three scripts now use VIBEdex = m * f^2 * A^e * d, and the three .tex files are revised to match. The d limits do not change, but the MAX/MIN dates of VIBEdex may, so re-run WF02a before choosing dates for WF01a (details at the end).
+
+**Changes to the scripts (shared block, identical in all three)**
+- `vibe_components()` now computes `A_pow = A ** ex` and `vibe = mm * f_val ** 2 * A_pow * d`.
+- The audit table (`VIBE_COMPONENT_SCHEMA`) had the columns `inv_A` (1/A) and `inv_A_pow` ((1/A)^exponent). These are replaced by one column, `A_pow` (A^exponent). The VIBEdex components files therefore have 21 columns instead of 22.
+- Every description of the formula now reads `m * f^2 * A^exponent * d`. This covers the column R description, the components description, the docstrings and the WF01b Part C banner.
+- The WF01b and WF02a docstrings still listed the old exponent table; they now show [0.2,0.4) 3.0 | [0.4,0.6) 2.5 | [0.6,1.0] 2.0, matching `A_EXPONENT_BINS` in the code.
+- I added one line to each "V3.1 changes" list in the docstrings recording the new formula.
+- Nothing else in the code changed.
+
+**Changes to the .tex files (content only, no format changes)**
+- **Symbols table:** e is now the exponent applied to A (3.0, 2.5 or 2.0).
+- **Formula and wording:** the formula and its "in words" sentence now describe A^e.
+- **"Factor A^e" paragraph:** the exponent table is updated and the example is reworked. A = 0.78 now gives e = 2 and A^e = 0.6084.
+- **Worked example:** step 2 is now 0.78^2 = 0.6084, and the final VIBEdex is now about 0.301 (it was about 1.041).
+- **Audit-column counts and lists:** "22 components" is now 21, and the lists name A^e instead of 1/A and (1/A)^e.
+- **WF02a `vibe_line` example:** now shows "(exp 2.0)".
+
+**Things you should know before running**
+1. **D_LIMITS stay valid.** They depend only on MESH relative and Rao's Q, so no re-freezing is needed.
+2. **MAX/MIN dates may change.** The VIBEdex values of the WF02a run change (and become much smaller), so the MAX and MIN dates may no longer be 2022-09-20 and 2022-12-19.
+   - Re-run WF02a before choosing dates for WF01a.
+   - With `SKIP_EXISTING = True` this needs no new GEE work. The per-date roistats are reused and VIBEdex, the flags, the plots and the frequency tables are recomputed.
+3. **Old WF01a folders hold the old VIBEdex.** Their column R values use the old formula, so WF01b Part C will print a "differs" NOTE for them. Re-run WF01a with `RUN_EXPORT = False` and `RUN_DOWNLOAD = False` to rewrite column R locally.
+4. **Frequency example left unchanged.** The WF02a .tex frequency-table example still uses its generic numbers (0.80–1.22).
+5. **Pre-existing .tex mismatches, not touched.** Some statements in the .tex files did not match the scripts before this change. I left them as they were because you asked for no other changes:
+   - `MESH_EIGHT_CONNECTED` is True in the .tex but False in the code.
+   - `EXPORT_CRS` is EPSG:32614 in the .tex, while the headers recommend 32718 (the code value is also 32614).
+   - `SITE_NAME` is "UMA" in the .tex but "Ecuador_01" in WF01a.
+   - `FALLBACK_EPSG` is 32614 in the WF01b .tex but 32718 in the code.
+
+
 -----------------------------------------------------------------------------
 
 I'll add this to WF02a: limits derived from this ROI's own approved dates, which you can then freeze by pasting one line into `D_LIMITS`.

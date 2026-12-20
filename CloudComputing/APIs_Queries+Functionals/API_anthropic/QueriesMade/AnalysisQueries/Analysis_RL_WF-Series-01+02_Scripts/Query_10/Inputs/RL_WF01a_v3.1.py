@@ -138,8 +138,10 @@ Method notes
   3. Based on output from RL_WF02a_v3.1.py, check/change:
       A. D_LIMITS
       B. LON, LAT
-      C. EPSG desiganation (see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
-      D.  Date of Interest (MAX or MIN of VIBEdex)
+      C. EPSG desiganation
+      D. Select Site Name abbreviation
+      E. Select MESH neighborhood 
+      F. Set Date of Interest (MAX or MIN of VIBEdex?)
       
       SEE BELOW
        
@@ -182,6 +184,7 @@ ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
 
 
 C.  check/change EPSG desiganation
+(see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
 EXPORT_CRS = "EPSG:32718"  
 
 
@@ -189,7 +192,11 @@ D. Select Site Name abbreviation
 SITE_NAME = "Ecuador_01"
 
 
-D. Select VIBEdex dates from RL_WF02a_v3.1.py output
+E. Select MESH neighborhood 
+MESH_EIGHT_CONNECTED = False  # True = 8-neighbour patches, False = 4-neighbour
+
+
+F. Select VIBEdex dates from RL_WF02a_v3.1.py output
     MAX         2022-09-20
     MIN         2022-12-19
     OTHER?
@@ -270,14 +277,14 @@ NDBI_BANDS = ("B11", "B8A")  # (SWIR-1, narrow NIR): ndbi = (B11 - B8A) / (B11 +
 NDBI_THRESHOLD = 0.0         # ndbi unbiased mean uses ONLY pixels with ndbi > threshold
 RAOQ_INPUT = "ndvi"          # Rao's Q is computed on RAW NDVI only (fixed)
 RAOQ_RADIUS_PX = 1           # 1 -> 3x3 window (keep 1 for comparability)
-MESH_EIGHT_CONNECTED = True  # True = 8-neighbour patches, False = 4-neighbour
+MESH_EIGHT_CONNECTED = False  # True = 8-neighbour patches, False = 4-neighbour
                              # (A_total is ALWAYS the valid, unmasked ROI area)
 
 # ---- VIBE Index (VIBEdex) -- SHARED v3.0 configuration (WF01a, WF01b, WF02a) ----
 A_EXPONENT_BINS = [          # (lo, hi, exponent): lo <= A < hi; the last bin includes hi
-    (0.2, 0.4, 2.0),
+    (0.2, 0.4, 3.0),
     (0.4, 0.6, 2.5),
-    (0.6, 1.0, 3.0),
+    (0.6, 1.0, 2.0),
 ]
 
 D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs

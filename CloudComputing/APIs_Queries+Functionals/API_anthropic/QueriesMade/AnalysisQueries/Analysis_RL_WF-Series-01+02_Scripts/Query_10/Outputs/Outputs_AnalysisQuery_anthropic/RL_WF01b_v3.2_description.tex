@@ -157,7 +157,7 @@ $T_{\text{ndbi}}$ & NDBI threshold (0.0). \\
 $m$ & VIBEdex factor: share of valid pixels with NDVI $> T$ (column F). \\
 $f$ & VIBEdex factor: growing weeks divided by 52. \\
 $A$ & VIBEdex factor: unbiased ROI NDVI (column G). \\
-$e$ & exponent applied to $1/A$ (2.0, 2.5 or 3.0). \\
+$e$ & exponent applied to $A$ (3.0, 2.5 or 2.0). \\
 $d$ & VIBEdex factor from MESH and Rao's Q (between 0.6 and 1.3). \\
 $\tilde{M}$, $\tilde{Q}$ & ``M-tilde, Q-tilde'': MESH relative and Rao's Q rescaled to 0--1. \\
 $\operatorname{clip}(v,0,1)$ & ``clip'': if $v<0$ use 0, if $v>1$ use 1, otherwise keep $v$. \\
@@ -387,10 +387,10 @@ fragmentation. Part B warns when the largest patch exceeds 90\,\% of $A_{\text{t
 \subsection{VIBEdex: the VIBE Index}
 \textbf{Formula.}
 \[
-\text{VIBEdex} = m \cdot f^2 \cdot \left(\frac{1}{A}\right)^{e} \cdot d
+\text{VIBEdex} = m \cdot f^2 \cdot A^{e} \cdot d
 \]
 \emph{In words:} multiply four factors: the vegetated share $m$; the squared growing-season
-fraction $f^2$; one divided by the unbiased NDVI, raised to the power $e$; and the
+fraction $f^2$; the unbiased NDVI raised to the power $e$; and the
 structure-diversity factor $d$.
 
 \paragraph{Factor $m$} = column F (see the NDVI section).
@@ -399,21 +399,22 @@ structure-diversity factor $d$.
 growing weeks (1--52). Example: 40 weeks give $f = 40/52 = 0.7692$ and
 $f^2 = 0.7692 \times 0.7692 = 0.5917$.
 
-\paragraph{Factor $(1/A)^e$.} $A$ is column G. The exponent $e$ depends on the range of $A$:
+\paragraph{Factor $A^e$.} $A$ is column G. The exponent $e$ depends on the range of $A$:
 \begin{center}
 \begin{tabular}{@{}ll@{}}
 \toprule
 $A$ range & exponent $e$ \\
 \midrule
-$0.2 \le A < 0.4$ & 2.0 \\
+$0.2 \le A < 0.4$ & 3.0 \\
 $0.4 \le A < 0.6$ & 2.5 \\
-$0.6 \le A \le 1.0$ & 3.0 \\
+$0.6 \le A \le 1.0$ & 2.0 \\
 \bottomrule
 \end{tabular}
 \end{center}
-Example: $A = 0.78$ lies in the last range, so $e = 3$. $1/A = 1/0.78 = 1.28205$;
-$(1.28205)^3 = 1.28205 \times 1.28205 \times 1.28205 = 2.10725$. A lower $A$ gives a larger
-factor. If $A$ is below 0.2 or above 1.0 no exponent applies and VIBEdex is not computed.
+Example: $A = 0.78$ lies in the last range, so $e = 2$. $A^e = 0.78^2 = 0.78 \times 0.78
+= 0.6084$. Because $A$ lies between 0.2 and 1.0, $A^e$ is never larger than 1; a higher $A$
+gives a larger factor. If $A$ is below 0.2 or above 1.0 no exponent applies and VIBEdex is not
+computed.
 
 \paragraph{Factor $d$: two steps.}
 \textbf{Step 1: rescale MESH relative and Rao's Q to 0--1.} Each variable is placed between a
@@ -460,14 +461,14 @@ Rao's Q $0.014639$--$0.026518$. One date has
 $m = 0.92$, $A = 0.78$, MESH relative $= 0.40$, Rao's Q $= 0.020$, 40 growing weeks.
 \begin{enumerate}[nosep]
 \item $f = 40/52 = 0.7692$, $f^2 = 0.5917$.
-\item $e = 3$; $(1/0.78)^3 = 2.1073$.
+\item $e = 2$; $0.78^2 = 0.6084$.
 \item $\tilde{M} = (0.40-0.225869)/(0.478127-0.225869) = 0.174131/0.252258 = 0.6903$.
 \item $\tilde{Q} = (0.020-0.014639)/(0.026518-0.014639) = 0.005361/0.011879 = 0.4513$.
 \item Weights: $(1-0.6903)(1-0.4513) = 0.1699$; $(1-0.6903)(0.4513) = 0.1398$;
       $0.6903(1-0.4513) = 0.3788$; $0.6903 \times 0.4513 = 0.3115$ (sum 1.0000).
 \item $d = 0.6(0.1699) + 0.7(0.1398) + 0.8(0.3788) + 1.3(0.3115)
        = 0.1020 + 0.0978 + 0.3030 + 0.4050 = 0.9078$.
-\item VIBEdex $= 0.92 \times 0.5917 \times 2.1073 \times 0.9078 \approx 1.041$.
+\item VIBEdex $= 0.92 \times 0.5917 \times 0.6084 \times 0.9078 \approx 0.301$.
 \end{enumerate}
 \end{examplebox}
 
@@ -596,7 +597,7 @@ and the same helper functions as the other scripts: \code{col_letter} and \code{
 NaN), \code{roistats_internal} (file columns $\rightarrow$ internal names, $-9999 \rightarrow$ NaN,
 \code{mesh_relative} = P/C), \code{roistats_v3} (reverse), \code{a_exponent}, \code{rescale},
 \code{d_continuous}, \code{_chk_lim}, \code{d_limits_key} (\code{lat<LAT>_lon<LON>_r3000m|<tag>}),
-\code{get_d_limits} (frozen entry only; error if missing), \code{VIBE_COMPONENT_SCHEMA} (22
+\code{get_d_limits} (frozen entry only; error if missing), \code{VIBE_COMPONENT_SCHEMA} (21
 audit columns), \code{vibe_components}, \code{vibe_line} and the monotonicity assertion of
 \code{D_CORNERS}. The mathematics is explained in Section~\ref{sec:primer}.
 
@@ -711,7 +712,7 @@ determines the projection and ring centre, reads the threshold (e.g.\ E for NDVI
       white), saved as \code{<product>-class-map_<tag>.png}.
 \end{itemize}
 \begin{examplebox}{Example stats box line}
-\code{Valid pixels: 271,904 | min -0.112 | max 0.914 | mean 0.843 | median 0.861 | SD 0.061 | class shares: 0.6 %  0.4 %  1.5 %  20.3 %  77.2 %}
+\texttt{Valid pixels: 271,904 | min -0.112 | max 0.914 | mean 0.843 | median 0.861 | SD 0.061 | class shares: 0.6 \%\ \ 0.4 \%\ \ 1.5 \%\ \ 20.3 \%\ \ 77.2 \%}
 \end{examplebox}
 
 \paragraph{Summary and table.} \code{print_ppstat_summary} prints the same statistics and class
@@ -795,11 +796,11 @@ summary, table.
       $5\times10^{-6}\times\max(1, |R|)$ a note suggests different growing weeks or limits;
       otherwise ``identical'' is printed. A warning is given if Rao's Q was not computed on NDVI;
 \item writes \code{VIBEdex_<tag>.csv} (date, Lat, Lon, VIBEdex rounded to 6 decimals),
-      \code{VIBEdex-components_<tag>.csv} (all 22 components) and
+      \code{VIBEdex-components_<tag>.csv} (all 21 components) and
       \code{VIBEdex-column-key_<tag>.csv} (file, letter, column, description).
 \end{enumerate}
 The worked example of the primer shows exactly the numbers that appear in the components file
-(columns $m$, $f$, $A$, exponent, $1/A$, $(1/A)^e$, MESH relative, Rao's Q, limits, $\tilde{M}$,
+(columns $m$, $f$, $A$, exponent, $A^e$, MESH relative, Rao's Q, limits, $\tilde{M}$,
 $\tilde{Q}$, $d$, source, VIBEdex, key).
 
 %--------------------------------------------------------------------------

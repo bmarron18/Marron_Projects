@@ -1,0 +1,62 @@
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        19 December 2026
+Revised:        
+
+
+
+
+----------------------------------------------------------------------------------
+I've updated the script as `power_regimes_v1.2.py`, and it now saves the plot to `/home/bruce-vdb/Desktop/power_regimes.png` on every run. My test ran in my own workspace, not on your computer, so the file will only appear on your Desktop when you run the script there.
+
+- **Your inputs:** the values, sets and regimes from your v1.1 are unchanged.
+- **Overwriting:** each run overwrites the previous `power_regimes.png`. Change the filename in `SAVE_PLOT` if you want to keep versions, or use `--save other.png` for a single run.
+- **Missing folder:** if the folder doesn't exist, the script creates it.
+- **Plot window:** the plot window still opens as before. Add `--no-show` to skip it.
+
+
+
+
+----------------------------------------------------------------------------------
+I'll put an editable input block at the top of the script, with the same formats you described, and keep the prompts as an optional mode.
+
+I've put a USER INPUT block at the top of the script, so you edit it, save, and run. I tested the block, the interactive mode and an overlapping-sets error, and all behaved correctly.
+
+The block holds your three inputs in the same formats you used:
+
+```python
+VALUES  = "1 2 3 4 5 6 7 8 9 10 11 12"
+SETS    = "1-4, 5-8, 9-12"
+REGIMES = [
+    "1, 1, 1",
+    "2, 1, 0.5",
+    "0.5, 2, 3",
+    "-1, 0.5, 1",
+]
+```
+
+- **Regimes:** add or delete lines freely, one regime per line, with one exponent per set or a single exponent for all sets.
+- **Plot options:** below the three inputs are `XAXIS`, `LOGX`, `LOGY`, `TITLE`, `SAVE_PLOT`, `SAVE_CSV` and `SHOW_PLOT`. The command-line flags still override them.
+- **Interactive mode:** it's still available with `--interactive`.
+- **Input errors:** a mistake in the block gives a short message, such as which `REGIMES` line is wrong or that two sets overlap, rather than a traceback.
+- **Demo mode:** the old `--demo` flag is gone, since the block's defaults now serve as the example.
+- **Header:** I added the Modified date and a v1.1 note to the file header, and kept your Created and Authors lines.
+
+
+--------------------------------------------------------------------------------------
+I'll write the script, run it once in demo mode to check it works, then send it over.
+
+Running the script in demo mode and interactive mode to check both paths.
+
+`power_regimes.py` is ready, and I ran it in both demo and interactive modes without errors. It matches your five steps:
+
+1. **Values:** you enter a sequence separated by spaces or commas, e.g. `1 2 3 4 5 6 7 8 9 10 11 12`.
+2. **Sets:** you delimit them by position (1-based, inclusive), e.g. `1-4, 5-8, 9-12`. Single indices work too, and sets can't overlap. Values not in any set keep exponent 1.
+3. **Exponent regimes:** you enter one line per regime, with one exponent per set (`2, 1, 0.5`) or a single exponent applied to all sets. A blank line ends input.
+4. **Calculation:** it computes `value ** exponent` for every set in every regime and prints a table. Negative bases with non-integer exponents give NaN.
+5. **Plot:** it draws one coloured line per regime, with marker shapes showing which set each point belongs to. You choose whether the x-axis is the original value or the position in the sequence.
+
+To try it, run `python power_regimes.py`, or `python power_regimes.py --demo` for built-in example data. Optional flags are `--logx`, `--logy`, `--xaxis index`, `--save plot.png`, `--csv results.csv` and `--no-show`.
+
+In the demo, the cubic regime (R3) dwarfs the others on a linear y-axis, so `--logy` is worth using when your exponents differ a lot.
