@@ -59,9 +59,9 @@ except ImportError:  # pragma: no cover
 # Use LAT and LON together, and/or PLACE. Set unused items to None.
 # =============================================================================
 
-LAT = -0.638050
-LON = -76.149810
-PLACE = "Tiputini Biodiversity Station, Ecuador"  
+LAT = 19.190335
+LON = -100.088829
+PLACE = "UMA, Valle de Bravo, Mexico"  
 #PLACE = None   # if unknown
 
 # Maximum distance (km) allowed between the given LAT/LON and the geocoded

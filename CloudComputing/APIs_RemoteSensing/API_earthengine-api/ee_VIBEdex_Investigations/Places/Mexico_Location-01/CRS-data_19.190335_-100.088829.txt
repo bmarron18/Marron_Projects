@@ -1,0 +1,46 @@
+
+Location: 19.190335, -100.088829
+Source  : coordinates, verified against place name
+Place   : Universidad del Medio Ambiente (UMA), 4, Calle Del Pino, San Mateo Acatitlán, Valle de Bravo, Estado de México, 51200, México
+Match   : coordinates are 0.0 km from the place centre (inside tolerance or bounding box)
+
+------------------------------------------------------------------------
+COORDINATE REFERENCE SYSTEMS
+------------------------------------------------------------------------
+Geographic (input)
+  CRS               : WGS 84 geographic, EPSG:4326 (datum EPSG:6326, ellipsoid EPSG:7030)
+  Decimal degrees   : 19.190335, -100.088829
+  Deg-min-sec       : 19°11'25.206"N  100°05'19.784"W
+
+UTM (projected)
+  UTM zone          : 14Q  (14N, Northern Hemisphere, latitude band Q)
+  EPSG code         : EPSG:32614
+  CRS name          : WGS 84 / UTM zone 14N
+  Easting           : 385,526.36 m E
+  Northing          : 2,122,245.38 m N
+  Central meridian  : -99°
+  Projection params : Transverse Mercator, scale factor 0.9996 on the central meridian,
+                      false easting 500,000 m, false northing 0 m
+  Grid convergence  : -0.3579°
+  Point scale factor: 0.999762
+  MGRS 100 km square: 14QLG  (Sentinel-2 tile prefix)
+
+pyproj cross-check
+  Official name     : WGS 84 / UTM zone 14N
+  Area of use       : Between 102°W and 96°W, northern hemisphere between equator and 84°N, onshore and offshore. Canada - Manitoba; Nunavut; Saskatchewan. Mexico. United States (USA).
+                      lon -102 to -96, lat 0 to 84
+  Difference        : dE = +0.00 mm, dN = -0.00 mm
+
+Web Mercator (used by Google Maps / OpenStreetMap tiles)
+  CRS               : WGS 84 / Pseudo-Mercator, EPSG:3857
+  X, Y              : -11,141,837.48, 2,177,357.64 m
+
+Use in code
+  Geographic        : crs='EPSG:4326'
+  Projected (metres): crs='EPSG:32614'
+------------------------------------------------------------------------
+
+Map links
+  Google Maps: https://www.google.com/maps/search/?api=1&query=19.190335,-100.088829
+  Google Street View: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=19.190335,-100.088829
+  OpenStreetMap: https://www.openstreetmap.org/?mlat=19.190335&mlon=-100.088829#map=17/19.190335/-100.088829

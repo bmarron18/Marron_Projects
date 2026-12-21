@@ -6,10 +6,10 @@ Modified: 16 Dec 2026
 @author: bruce-vdb, claude
 
 ---------------------------------------------------------------------------
-RL_WF01b_v3.1.py       <== short name
-RL_WF01b_EXTRACT-ppstats_CALC-VIBEdex_BUILD-csvs+hstgrms+maps_v3.1.py
+RL_WF01b_v3.2.py       <== short name
+RL_WF01b_EXTRACT-ppstats_CALC-VIBEdex_BUILD-csvs+hstgrms+maps_v3.2.py
 ---------------------------------------------------------------------------
-  Reads ONE output folder of RL_WF01a_v3.1.py:
+  Reads ONE output folder of RL_WF01a_v3.2.py:
       DATA_DIR = <DESKTOP_DIR>/eod_<date>_lat<LAT>_lon<LON>
       ONE run tag "<date>_lat<LAT>_lon<LON>" (RUN_TAG, or the newest roistats_*.csv in
       DATA_DIR) drives all parts, so Parts A, B and C always use the same date.
@@ -57,6 +57,9 @@ Functionality
 ===============
 Versions
 ===============
+v3.1 changes
+    * re-calculation of VIBEdex
+
 v3.1 changes (vs v3.0)
   * d limits: frozen D_LIMITS entry keyed by ROI + settings is required (taken from
     WF02a v3.1). Provisional limits and derive_d_limits() are removed.
@@ -98,7 +101,7 @@ Cells are marked with "# %%" so they run individually in Spyder:
   need to check/change
       A.  D_LIMITS    
       B.  LON, LAT
-      C.  EPSG 
+      C.  EPSG desiganation (run "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
       D.  DATA_DIR (Output folder from RL_WF01a_v3.1.py)
       E.  change labels on graphics, if desired
       
@@ -116,36 +119,38 @@ DATA FOR THIS RUN
 
 A.  check/change D_LIMITS
 D_LIMITS = {
-    # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-4-0p6":
-        dict(mesh=(0.4021929605453757, 0.4780517262276176), raoq=(0.019615399078908802, 0.029774404512138315)),
-}
+   # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-4-0p6":
+        dict(mesh=(0.13489556139574005, 0.7060133086290428), raoq=(0.042440728875289775, 0.0638308110668878)),
+ }
 
 
 B.  check/change LON, LAT
-    # ---- Region of interest and search window ----------------------------------
-    # Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
-    # Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
-    ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+   # ---- Region of interest and search window ----------------------------------
+   # Universidad del Medio Ambiente (UMA), 4, Calle Del Pino, 
+   # San Mateo Acatitlán, Valle de Bravo, Estado de México, 51200, México
+
+   ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude
 
 
 C.  check/change EPSG desiganation
-    (see "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
-    FALLBACK_EPSG = 32718       # WGS 84 / UTM zone 18S 
+     (see "CRS-data_19.190335_-100.088829.txt")
+      
+    FALLBACK_EPSG = 32614        # WGS 84 / UTM zone 14N
 
 
 D.  check/change DATA_DIR (location of Output folder from RL_WF01a_v3.1.py)
-    DATA_DIR ="/home/bruce-vdb/Desktop/eod_2022-07-07_lat-0.638050_lon-76.149810"
+    DATA_DIR ="/home/bruce-vdb/Desktop/eod_2022-11-22_lat19.190335_lon-100.088829"
 
 
 E. change labels on graphics, if desired
     SITE_NAME = "LatLon"    # "LatLon" = ROI centre coordinates; or any text, e.g. "UMA"
 
 
-F. prep an "IPythonOutput_WF01a.txt" file on Desktop
+F. prep an "IPythonOutput_WF01b.txt" file on Desktop
     Title:          IPython Output
     Project:        Remote Sensing for Ag
-    Investigation:  Ecuador_lat-0.638050_lon-76.149810_2022
+    Investigation:  Mexico_2022-11-22_lat19.190335_lon-100.088829
     Author:         bmarron
     Created:        20 Dec 2026
 
@@ -186,7 +191,7 @@ RUN_PPSTATS = True      # PART A
 RUN_MESH_VIBE = True    # PART B + C
 
 # ---- SET THIS!!  ------------------------------------------------------------------
-DATA_DIR ="/home/bruce-vdb/Desktop/eod_2022-07-07_lat-0.638050_lon-76.149810"
+DATA_DIR ="/home/bruce-vdb/Desktop/eod_2022-11-22_lat19.190335_lon-100.088829"
 
 # Run tag shared by ALL parts. None = tag of the newest roistats_*.csv in DATA_DIR.
 RUN_TAG = None          # e.g. "2022-01-06_lat19.190335_lon-100.088829"
@@ -195,14 +200,15 @@ SITE_NAME = "LatLon"    # "LatLon" = ROI centre coordinates; or any text, e.g. "
 LATLON_DECIMALS = 6     # 6 decimals keeps the exact ROI point (-100.088829, 19.190335)
 
 #-------- Exact ROI centre [lon, lat] (same as ROI_LON_LAT in WF01a / WF02a) for rings,
-# ---- Region of interest and search window ----------------------------------
-# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
-# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
-ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+   # ---- Region of interest and search window ----------------------------------
+   # Universidad del Medio Ambiente (UMA), 4, Calle Del Pino, 
+   # San Mateo Acatitlán, Valle de Bravo, Estado de México, 51200, México
+
+ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude
 BUFFER_M = 3000          # ROI radius, m (same as WF01a / WF02a; part of the D_LIMITS key)
 CENTER_X, CENTER_Y = None, None  # only used if no lon/lat is known (UTM easting / northing)
 
-FALLBACK_EPSG = 32718
+FALLBACK_EPSG = 32614
 MAX_LEN = 500
 
 RING_RADII = [100, 500, 1000, 2000]
@@ -339,20 +345,11 @@ D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
 ###################
 # D_LIMITS
 ###################
-# d reference limits (P5, P95) of MESH relative (= mesh_area-m2 / total_area-m2) and of
-# Rao's Q (raoq_mean_roi), FROZEN per ROI and run settings. This script reads them only:
-# run RL_WF02a_v3.1.py for the ROI, then paste the entry it prints into D_LIMITS.
-#D_LIMITS = {
-    # "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
-    #     dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
-#}
-
-
 D_LIMITS = {
-    # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-4-0p6":
-        dict(mesh=(0.4021929605453757, 0.4780517262276176), raoq=(0.019615399078908802, 0.029774404512138315)),
-}
+   # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-4-0p6":
+        dict(mesh=(0.13489556139574005, 0.7060133086290428), raoq=(0.042440728875289775, 0.0638308110668878)),
+ }
 
 
 # %%

@@ -171,17 +171,9 @@ entry into D_LIMITS to freeze them.
           and the same date(s) within the same sits.
      (iii) Run `WF01a`, then run `WF01b`.
 
-<<< python
 
 
-# To FREEZE: run once, then paste the entry the script prints into D_LIMITS below.
-D_LIMITS = {
-    # "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-8-0p6":
-    #     dict(mesh=(<lo>, <hi>), raoq=(<lo>, <hi>)),
-}
->>>
-
-  4. Before running RL_WF02a_v3.1.py, check/change:
+  4. Before running, check/change:
       A. D_LIMITS switch
       B. LON, LAT
       C. EPSG desiganation 
@@ -191,14 +183,10 @@ D_LIMITS = {
 
   5.  NB
      * Raise TILE_SCALE if exports fail with "User memory limit exceeded".
-     
      * To rebuild CSVs / PNGs / TXT from existing per-date roistats without any new
        GEE computation: keep SKIP_EXISTING = True (all dates are found locally).
 
-
-  6. Run:  python3 RL_WF02a_v3.1.py   (or cell by cell in Spyder)
-
-  7. Clean the bucket (WF02a writes into gs://<bucket>/WF02a/...):
+  6. Clean the bucket (WF02a writes into gs://<bucket>/WF02a/...):
       
  <<< bash
      gcloud storage ls -l --recursive gs://ag-remote-bucket01/
@@ -216,26 +204,30 @@ A. Set D_LIMITS_MODE switch to generate D_LIMITS table (default == "auto")
     D_LIMITS_MODE = "auto"
 
 
-B.  check/change LON, LAT
+B.   run "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py"
+    * LAT LON
+    * EPSG CRS
+
+C. check/change LON, LAT
     # ---- Region of interest and search window ----------------------------------
-    # Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
-    # Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
-    ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+    # Universidad del Medio Ambiente (UMA), 4, Calle Del Pino, 
+    # San Mateo Acatitlán, Valle de Bravo, Estado de México, 51200, México
+
+    ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude
 
 
-C.  check/change EPSG desiganation
-    (run "FIND_EPSG_UTMzone_location-on-worldmaps_v2.1.py")
-    EXPORT_CRS = "EPSG:32718"  # WGS 84 / UTM zone 18S
+D.  check/change EPSG desiganation
+    EXPORT_CRS = 'EPSG:32614'  # WGS 84 / UTM zone 14N
 
 
-D. set MESH neighborhood
+E. set MESH neighborhood
     MESH_EIGHT_CONNECTED = False  # True = 8-neighbour patches, False = 4-neighbour
 
 
-E. prep an "IPythonOutput_WF02a.txt" file on Desktop
+F. prep an "IPythonOutput_WF02a.txt" file on Desktop
     Title:          IPython Output
     Project:        Remote Sensing for Ag
-    Investigation:  Ecuador_lat-0.638050_lon-76.149810_2022
+    Investigation:  Mexico_lat19.190335_lon-100.088829_2022
     Author:         bmarron
     Created:        20 Dec 2026
 
@@ -264,11 +256,10 @@ from google.cloud import storage
 # CONFIGURATION FOR THIS RUN
 # =============================================================================
 # ---- Region of interest and search window ----------------------------------
-# Tiputini Biodiversity Station, Ecuador) & $-0.638050$ & $-76.149810$ & 
-# Exact field station anchor on the north bank of the Tiputini River (eastern edge of Yasun\'i).
+# Universidad del Medio Ambiente (UMA), 4, Calle Del Pino, 
+# San Mateo Acatitlán, Valle de Bravo, Estado de México, 51200, México
 
-
-ROI_LON_LAT = [-76.149810, -0.638050]   # Longitude, Latitude
+ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude
 BUFFER_M = 3000                          # circular ROI radius, metres
 
 START_DATE = "2022-01-01"
@@ -298,7 +289,7 @@ CSPLUS_SCENE_CLOUD_MAX = 100 # 100 = NO scene-level filter (every tile of the da
 
 RESAMPLE_20M = None          # None (nearest) | "bilinear" | "bicubic"
 
-EXPORT_CRS = "EPSG:32718"    # Ecuador-01
+EXPORT_CRS = 'EPSG:32614'    # WGS 84 / UTM zone 14N
 EXPORT_SCALE = 10            # metres
 TILE_SCALE = 8               # memory head-room for reduceRegion/reduceToVectors
 
