@@ -1,0 +1,49 @@
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        21 Dec 2026
+
+
+
+----------------------------------------------------------------------
+In `RL_WF03b_v1.1.py`, the summary `.csv` and the plot `.png` now go to:
+
+```
+/home/bruce-vdb/Desktop/Kendal+permutation-p_VBdx-medians_2019-2025/
+```
+
+The script creates the folder if needed and takes the start and end years from the data in the input file. `--outdir` still overrides it. I tested it with your CSV, using a temporary folder in place of your Desktop, and both files landed there with the same results as before.
+
+- **Spelling:** I used "Kendal" exactly as you typed it, though the test is usually spelled "Kendall". To change it, edit `OUTPUT_FOLDER` near the top of the script.
+- **Input location:** I kept your `INPUT_CSV`, which looks for the file directly on the Desktop. `RL_WF03a_v1.1.py` writes it into `Desktop/VBdx-medians_2019-2025/`, so if you haven't moved or copied it, pass that path on the command line or update `INPUT_CSV`.
+
+
+--------------------------------------------------------------------------
+claude:
+I'll first run the two methods on your seven-year table, so my recommendation rests on your numbers. Then I'll write the script and the `.tex` explanation.
+
+**Yes, I still recommend it.** Your record is better suited to it than the version quoted: with four seasons over seven years there are 5,040 year orderings instead of 120, so the p-value is much less coarse.
+
+| Series | Sen slope (VIBEdex/yr) | Permutation p |
+|---|---|---|
+| Jan–Mar | +0.0098 | 0.030 |
+| Apr–Jun | +0.0012 | 0.773 |
+| Jul–Sept | +0.0060 | 0.562 |
+| Oct–Dec | +0.0057 | 0.136 |
+| **All seasons combined** | **+0.0058** | **0.040** |
+
+**What it says:** there is modest evidence that VIBEdex rose from 2019 to 2025, by about 2.3% of its average level per year. All four seasons slope upward.
+
+**How far to trust it:**
+- **It's borderline.** Leaving out one year at a time keeps the slope positive (+0.0046 to +0.0060), but p ranges from 0.022 to 0.183.
+- **No single season stands on its own.** Jan–Mar's p rises to 0.12 after correcting for testing four seasons.
+- **Use the permutation p-value.** The textbook formula gives 0.013, but it assumes the seasons within a year are independent.
+- **Rule out processing effects.** Sentinel-2 processing changed in early 2022, so check that your Earth Engine scripts use the harmonized collection (`COPERNICUS/S2_SR_HARMONIZED` for surface reflectance).
+
+To run the script:
+
+```
+python3 RL_WF03b_v1.0.py /home/bruce-vdb/Desktop/VBdx-medians_2019-2025/VBdx-medians_lat19.190335_lon-100.088829_2019-2025.csv
+```
+
+It writes a summary `.csv` and a plot to the same folder as the input. The `.tex` document explains both methods, with a worked example from your Jan–Mar values; I've included the compiled PDF too. I checked the main results with a separate SciPy/NumPy calculation, and they match.

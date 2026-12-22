@@ -1,0 +1,179 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\title{The Seasonal Kendall Test and the Year-Block Permutation $p$-value\\
+\large Trend analysis of seasonal VIBEdex medians}
+\author{bruce-vdb, claude-sonnet-5-6}
+\date{21 December 2026}
+\newcommand{\sgn}{\operatorname{sgn}}
+\begin{document}
+\emergencystretch=1.5em
+\maketitle
+
+\section{The question and the data}
+Is there a monotonic (steadily rising or falling) tendency in VIBEdex at the
+ROI (lat 19.190335, lon $-100.088829$) from 2019 to 2025? The data are seasonal
+medians $x_{ig}$ for year $i=1,\dots,n$ ($n=7$) and season $g=1,\dots,m$
+($m=4$), 28 values in all.
+
+A single trend test on the 28 values in date order would be misleading: the
+differences between seasons (Apr--Jun is far lower than the others) are much
+larger than the change from year to year.
+
+\section{Seasonal Kendall test}
+\subsection{Mann--Kendall statistic for one season}
+Take one season $g$ and compare every pair of years $i<j$:
+\begin{equation}
+S_g=\sum_{i<j}\sgn(x_{jg}-x_{ig}),\qquad
+\sgn(d)=\begin{cases}+1 & d>0\\ \phantom{+}0 & d=0\\ -1 & d<0.\end{cases}
+\end{equation}
+Each later-year increase scores $+1$ and each decrease $-1$. There are
+$n(n-1)/2=21$ pairs, so $-21\le S_g\le 21$. Kendall's
+$\tau_g=S_g/21$ rescales this to $[-1,1]$. Only the order of the values is used,
+so no normal distribution or straight-line relation is assumed, and a single
+extreme value has limited influence.
+
+\subsection{Worked example: Jan--Mar}
+\begin{center}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccccc}
+\toprule
+Year & 2019 & 2020 & 2021 & 2022 & 2023 & 2024 & 2025\\
+Median & 0.238892 & 0.222987 & 0.204663 & 0.242633 & 0.247159 & 0.278062 & 0.281390\\
+\midrule
+Signs vs.\ later years & $+2$ & $+3$ & $+4$ & $+3$ & $+2$ & $+1$ & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hence $S_1=15$ (18 increases, 3 decreases) and $\tau_1=15/21=0.714$.
+
+\subsection{Combining the seasons}
+\begin{equation}
+S=\sum_{g=1}^{m}S_g = 15+3+5+11 = 34,\qquad -84\le S\le 84.
+\end{equation}
+A season is never compared with a different season, so the seasonal cycle
+cannot create or hide a trend. The combined $\tau$ is $34/84=0.405$.
+
+\subsection{Normal approximation (reference only)}
+Under the null hypothesis of no trend, $E[S]=0$. For season $g$, with tie
+groups of size $t$,
+\begin{equation}
+\operatorname{Var}(S_g)=\frac{n(n-1)(2n+5)-\sum_t t(t-1)(2t+5)}{18}.
+\end{equation}
+With $n=7$ and no ties, $\operatorname{Var}(S_g)=44.33$. \emph{If the seasons
+were independent}, $\operatorname{Var}(S)=\sum_g\operatorname{Var}(S_g)=177.33$ and
+\begin{equation}
+Z=\frac{S-\sgn(S)}{\sqrt{\operatorname{Var}(S)}}=\frac{33}{13.32}=2.48,\qquad p=0.013.
+\end{equation}
+The $-\sgn(S)$ term is a continuity correction. Seasons of the same year often
+move together, which this variance ignores; positive correlation makes $p$
+too small. Hirsch and Slack (1984) add covariance terms, but those are poorly
+estimated from seven years. The permutation test below avoids the problem.
+
+\subsection{Effect size: the seasonal Sen slope}
+For every within-season pair form
+\begin{equation}
+Q_{ijg}=\frac{x_{jg}-x_{ig}}{t_j-t_i},\qquad i<j,
+\end{equation}
+where $t$ is the calendar year, and take
+\begin{equation}
+\hat\beta=\operatorname{median}\{Q_{ijg}\}.
+\end{equation}
+Here there are $4\times21=84$ slopes and $\hat\beta=+0.0058$ VIBEdex units per
+year: about $0.035$ over the six years from 2019 to 2025, or roughly 2.3\% per
+year of the mean level (0.258). The $p$-value says how surprising the ordering
+is; $\hat\beta$ says how large the change is. Report both.
+
+An approximate 95\% interval takes, from the $N=84$ sorted slopes, those at
+ranks $(N-C)/2$ and $(N+C)/2+1$, with $C=1.96\sqrt{\operatorname{Var}(S)}$
+(Gilbert, 1987). It gives $+0.0015$ to $+0.0108$ per year. It rests on the same
+independence assumption, so it is probably too narrow.
+
+\section{Permutation $p$-value}
+\subsection{Idea}
+If there is no trend, the year labels carry no information: any ordering of the
+seven years was as likely as the observed one. We can therefore build the null
+distribution of $S$ from the data themselves.
+
+\subsection{Why whole years are shuffled}
+Each year is moved as a block of four values. This keeps each season in its
+season and keeps the correlation between seasons of the same year (a wet or
+drought year stays wet or dry in all four). Shuffling the 28 values freely
+would destroy both.
+
+\subsection{Procedure}
+\begin{enumerate}
+\item Compute $S_{\text{obs}}=34$ with the years in true order.
+\item For each of the $7!=5040$ orderings $\pi$, rearrange the year rows and
+recompute $S_\pi$.
+\item The two-sided $p$-value is
+\begin{equation}
+p=\frac{\#\{\pi:\ |S_\pi|\ge|S_{\text{obs}}|\}}{n!}=\frac{204}{5040}=0.0405.
+\end{equation}
+\end{enumerate}
+All orderings are enumerated, so there is no simulation error and the observed
+order is counted (hence $p>0$). If only $B$ random orderings were drawn (long
+records), one would use $p=(b+1)/(B+1)$, where $b$ counts those at least as
+extreme.
+
+\subsection{Resolution}
+$p$ can only take multiples of $1/5040$. A single season has no ties here and
+its smallest two-sided value is $2/5040\approx0.0004$. With five years there
+would be only 120 orderings.
+
+\subsection{Assumption}
+The test requires years to be \emph{exchangeable} under the null hypothesis.
+Carry-over from one year to the next, or multi-year climate cycles, violate
+this and can make $p$ too optimistic. Seven years are too few to check it.
+
+\section{Results}
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Series & $S$ & $\tau$ & Sen slope (/yr) & $p$ (perm.) & $p$ (Holm)\\
+\midrule
+Jan--Mar  & 15 & 0.714 & $+0.0098$ & 0.030 & 0.121\\
+Apr--Jun  &  3 & 0.143 & $+0.0012$ & 0.773 & 1.000\\
+Jul--Sept &  5 & 0.238 & $+0.0060$ & 0.562 & 1.000\\
+Oct--Dec  & 11 & 0.524 & $+0.0057$ & 0.136 & 0.408\\
+\midrule
+Seasonal  & 34 & 0.405 & $+0.0058$ & 0.040 & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+The \emph{Holm} column adjusts for testing four seasons separately; no single
+season remains significant after adjustment.
+
+\subsection{Sensitivity to individual years}
+Dropping one year at a time (six years, 720 orderings) leaves the slope between
+$+0.0046$ and $+0.0060$ per year, while $p$ ranges from 0.022 to 0.183. The
+direction and size are stable; significance at 0.05 is not.
+
+\section{Interpretation and limits}
+\begin{itemize}
+\item There is modest evidence of an increase in VIBEdex, borderline at this
+record length.
+\item The test detects monotonic change, not its cause.
+\item Opposite seasonal trends could cancel in $S$, so inspect each season.
+Here all four are positive.
+\item Each median counts equally, however many scenes it summarises.
+Cloudy-season medians may be less reliable.
+\item Changes in sensor or processing over the record could appear as a trend.
+\end{itemize}
+
+\section*{References}
+\begin{itemize}
+\item Gilbert, R.\,O. (1987). \emph{Statistical Methods for Environmental
+Pollution Monitoring}. Van Nostrand Reinhold.
+\item Hirsch, R.\,M., Slack, J.\,R. and Smith, R.\,A. (1982). Techniques of trend
+analysis for monthly water quality data. \emph{Water Resources Research} 18,
+107--121.
+\item Hirsch, R.\,M. and Slack, J.\,R. (1984). A nonparametric trend test for
+seasonal data with serial dependence. \emph{Water Resources Research} 20,
+727--732.
+\item Sen, P.\,K. (1968). Estimates of the regression coefficient based on
+Kendall's tau. \emph{Journal of the American Statistical Association} 63,
+1379--1389.
+\end{itemize}
+\end{document}

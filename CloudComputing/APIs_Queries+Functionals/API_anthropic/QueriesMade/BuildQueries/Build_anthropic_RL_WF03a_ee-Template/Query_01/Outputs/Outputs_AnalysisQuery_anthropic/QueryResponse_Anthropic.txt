@@ -1,0 +1,105 @@
+======================================================================
+ Run        : 2026-12-21 19:05:01
+ Runtime    : 2m 49s  (streaming only; uploads not included)
+ Model      : claude-opus-5-5
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011CiFsExPn6dp7QZBCfMzv5  (pass 1)
+ Input      : roistats_sits-selected_2019_lat19.190335_lon-100.088829.csv [document]
+              roistats_sits-selected_2020_lat19.190335_lon-100.088829.csv [document]
+              roistats_sits-selected_2021_lat19.190335_lon-100.088829.csv [document]
+              roistats_sits-selected_2022_lat19.190335_lon-100.088829.csv [document]
+              roistats_sits-selected_2023_lat19.190335_lon-100.088829.csv [document]
+              roistats_sits-selected_2024_lat19.190335_lon-100.088829.csv [document]
+              roistats_sits-selected_2025_lat19.190335_lon-100.088829.csv [document]
+ Output     : vbdx_seasonal_medians.py  (442 lines)
+              VBdx-medians_lat19.190335_lon-100.088829_2019-2025.csv  (8 lines)
+              VBdx-medians_plot_2019-2025.tex  (79 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+# VIBEdex Seasonal Medians: Script, Output CSV and Plot (2019–2025, ROI lat 19.190335 / lon -100.088829)
+
+This reply contains three files:
+
+1. **`vbdx_seasonal_medians.py`**: the new script.
+2. **`VBdx-medians_lat19.190335_lon-100.088829_2019-2025.csv`**: the output table for your seven files.
+3. **`VBdx-medians_plot_2019-2025.tex`**: a standalone LaTeX/pgfplots version of the plot. Compile it with `pdflatex`.
+
+**Important: I could not execute code here, so the script has not been run.**
+- I checked the script's logic by hand against your seven CSV files.
+- I sorted every seasonal bin and computed every median and average by hand, using the same rules the script uses. The output CSV below contains those values.
+- The PNG plot does not exist yet. The script creates `VBdx-medians_lat19.190335_lon-100.088829_2019-2025.png` when you run it. Until then, the `.tex` file draws the same two panels from the same numbers.
+- After you run the script, please compare its CSV with the one below. They should match exactly.
+
+[File saved: vbdx_seasonal_medians.py (442 lines)]
+
+[File saved: VBdx-medians_lat19.190335_lon-100.088829_2019-2025.csv (8 lines)]
+
+[File saved: VBdx-medians_plot_2019-2025.tex (79 lines)]
+
+## How the script works
+
+**Seasonal bins** come from the date in column B:
+- Jan–Mar = months 1–3
+- Apr–Jun = months 4–6
+- Jul–Sept = months 7–9
+- Oct–Dec = months 10–12
+
+The year is also taken from that date.
+
+**VIBEdex values** come from column R. The script finds both columns by header name ("date", "VIBEdex"). If a header name is missing, it falls back to positions B and R.
+
+**Calculations:**
+- Values are read as exact decimals, so there is no floating-point noise.
+- If a bin has an even number of scenes, the median is the mean of the two middle values.
+- The annual average uses the unrounded medians.
+- Values are rounded to 6 decimals (half-up) only when written to the CSV.
+
+## How to enter your settings
+
+There are three ways:
+1. **Edit the configuration block** at the top of the script: `LAT`, `LON`, `START_YEAR`, `END_YEAR`, `INPUT_DIR` (default `/home/bruce-vdb/Desktop`) and `CSV_FILES`.
+   - If `CSV_FILES` is empty, the script finds the files automatically by year, lat and lon.
+2. **Use command-line options**, for example:
+   `python3 vbdx_seasonal_medians.py --lat 19.190335 --lon -100.088829 --start 2019 --end 2025 --dir ~/Desktop`
+   - You can also add `--files a.csv b.csv ...`.
+3. **Answer prompts** by running `python3 vbdx_seasonal_medians.py --interactive`.
+
+Keep LAT and LON as text in the configuration so the output file name keeps every digit exactly.
+
+## Output files
+
+The script writes these to the input folder unless you pass `--outdir`:
+- `VBdx-medians_lat19.190335_lon-100.088829_2019-2025.csv`
+- `VBdx-medians_lat19.190335_lon-100.088829_2019-2025.png`
+
+The script also prints a summary table that includes the number of scenes in each bin.
+
+## Things in your data the script will warn about
+
+- **2022 Jul–Sept has only one scene** (2022-07-30, VIBEdex 0.339468). That value is reported as the "median" for that season.
+- **Scene counts per season vary widely across years**, from 1 to 17. Setting `INCLUDE_SCENE_COUNTS = True` adds columns n Jan-Mar … n Oct-Dec after column F, so readers can judge how reliable each median is. Columns A–F stay exactly as you specified.
+- **Low VIBEdex outliers are included** in the medians as delivered, for example 2019-12-28 = 0.02346 and 2025-03-21 = 0.019811.
+  - Many of these are flagged MIN, and several have empty NDBI values, which suggests cloud or haze contamination.
+  - The median already resists such outliers, which is why it is a good choice here.
+- **Empty NDBI cells are not a problem.** They appear on 2019-12-28 and 2025-09-07, but only columns B and R are used.
+- **The VIBEdex_flag column (MIN/MAX) is ignored.**
+
+## Hand-computed checks
+
+You can verify these against the script's printed output:
+- **2019 Oct–Dec:** 14 scenes. The two middle values are 0.302943 and 0.306062, so the median is 0.3045025, written as 0.304503.
+- **2023 Apr–Jun:** 14 scenes. The middle values are 0.139170 and 0.148329, so the median is 0.1437495, written as 0.143750.
+- **2025 Jul–Sept:** 10 scenes. The middle values are 0.335619 and 0.361117, so the median is 0.348368.
+- **2019 annual average:** (0.238892 + 0.119408 + 0.258845 + 0.3045025) / 4 = 0.230411875, written as 0.230412.
+
+## What the results show
+
+- Apr–Jun (the late dry season) is consistently the lowest season, with medians of about 0.11–0.20.
+- Jul–Sept and Oct–Dec (the rainy and post-rainy seasons) are the highest, at about 0.26–0.36.
+- The annual average rose from 0.230 in 2019 to 0.276 in 2025, with a dip in 2021.
+
+## Requirements
+
+- Python 3.8 or newer.
+- matplotlib, for the PNG only. Without it, the CSV is still produced and the plot is skipped with a warning.

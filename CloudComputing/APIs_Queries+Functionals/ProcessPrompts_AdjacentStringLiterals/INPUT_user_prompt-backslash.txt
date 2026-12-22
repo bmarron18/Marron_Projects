@@ -1,8 +1,57 @@
-There is a small calculation adjustment that needs to be made in the three attached .py scripts. \
-All scripts run perfectly but there needs to be a small change made in the calculation of VIBEdex.  \
-The current calculation of VIBEdex runs with the factor, (1/A)^e. This needs to be changed to, A^e. That is, \
-do not take the inverse of A before raising the quantity to the exponent. The new VIBEdex will be calculated \
-as, VIBEdex = m * f^2 * A^e * d \
-NB. The exponent look-up table has been modified in all three scripts. Once the scripts have been modified please \
-revise the accompanying .tex files to reflect the changes. No other format changes should be made to the .tex \
-files. Thank you!
+You are building a new Python script for processing earth observation data. Earlier scripts pull a selected \
+number of scenes from a year's worth of scenes and process the data to give a VIBEdex value for each selected scene \
+date within the year. These data are stored in a .csv file. The various .csv files are organized per year. Given some \
+number of these .csv files (perhaps as many as 25), for each individual year (ie for each individual .csv), the \
+new script must calculate and report the nedian VIBEdex value for all of the dates that fall within a seasonal \
+window (ie Jan-Mar, Apr-Jun, Jul-Sept, Oct-Dec) and subsequently calculate the average of the medians for the \
+year. This data is to be compiled into a new .csv labeled, VBdx-medians_<latLAT>_<lonLON>_<startyear-endyear>.csv. \
+The column names in the new .csv are to be \
+A   Year \
+B   Jan-Mar (VBdx med)  \      
+C   Apr-Jun (VBdx med) \
+D   Jul-Sept (VBdx med) \
+E   Oct-Dec (VBdx med) \
+F   Av. VBdx Medians \
+The script must provide the user with the ability to easily input i) the LAT and LON of the ROI, \
+ii) the starting year and ending year of the yearly .csv files, iii) the list of .csv files to be processed \
+and where the files will be available, typically on the Desktop (home/bruce-vdb/Desktop). Note that for all of \
+the .csv files to be processed, Column B gives the scene date which will determine its placement into one of the \
+four seasonal bins and from which the year can be extracted. Column R gives the VIBEdex value for that particular \
+scene.  Lastly, create a plot of the seasonal median x VIBEdex for each year. Attached are seven year's worth of \
+data in seven .csv files starting in 2019 and ending in 2025. Please write the Python script, provide a copy of \
+the tested script, a copy of the output .csv produced by the new script, and a copy of the plot produced by the new \
+script. Thank you!
+
+
+"roistats_sits-selected_2019_lat19.190335_lon-100.088829.csv",
+"roistats_sits-selected_2020_lat19.190335_lon-100.088829.csv",
+"roistats_sits-selected_2021_lat19.190335_lon-100.088829.csv",
+"roistats_sits-selected_2022_lat19.190335_lon-100.088829.csv",
+"roistats_sits-selected_2023_lat19.190335_lon-100.088829.csv",
+"roistats_sits-selected_2024_lat19.190335_lon-100.088829.csv",
+"roistats_sits-selected_2025_lat19.190335_lon-100.088829.csv",
+
+
+
+usr_msg = (
+    "You are building a new Python script for processing earth observation data. Earlier scripts pull a "
+    "selected number of scenes from a year's worth of scenes and process the data to give a VIBEdex "
+    "value for each selected scene date within the year. These data are stored in a .csv file. The "
+    "various .csv files are organized per year. Given some number of these .csv files (perhaps as many "
+    "as 25), for each individual year (ie for each individual .csv), the new script must calculate and "
+    "report the nedian VIBEdex value for all of the dates that fall within a seasonal window (ie "
+    "Jan-Mar, Apr-Jun, Jul-Sept, Oct-Dec) and subsequently calculate the average of the medians for the "
+    "year. This data is to be compiled into a new .csv labeled, "
+    "VBdx-medians_<latLAT>_<lonLON>_<startyear-endyear>.csv. The column names in the new .csv are to be "
+    "A Year B Jan-Mar (VBdx med) C Apr-Jun (VBdx med) D Jul-Sept (VBdx med) E Oct-Dec (VBdx med) F Av. "
+    "VBdx Medians The script must provide the user with the ability to easily input i) the LAT and LON "
+    "of the ROI, ii) the starting year and ending year of the yearly .csv files, iii) the list of .csv "
+    "files to be processed and where the files will be available, typically on the Desktop "
+    "(home/bruce-vdb/Desktop). Note that for all of the .csv files to be processed, Column B gives the "
+    "scene date which will determine its placement into one of the four seasonal bins and from which the "
+    "year can be extracted. Column R gives the VIBEdex value for that particular scene. Lastly, create a "
+    "plot of the seasonal median x VIBEdex for each year. Attached are seven year's worth of data in "
+    "seven .csv files starting in 2019 and ending in 2025. Please write the Python script, provide a "
+    "copy of the tested script, a copy of the output .csv produced by the new script, and a copy of the "
+    "plot produced by the new script. Thank you!"
+)

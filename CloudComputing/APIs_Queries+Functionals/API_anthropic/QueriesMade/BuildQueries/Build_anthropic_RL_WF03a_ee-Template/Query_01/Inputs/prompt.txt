@@ -1,0 +1,41 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        21 Dec 2026   
+
+
+You are building a new Python script for processing earth observation data. Earlier scripts pull a selected \
+number of scenes from a year's worth of scenes and process the data to give a VIBEdex value for each scene date \
+within the year. These data are stored in a .csv file. The various .csv files are organized per year. Given some \
+number of these .csv files (perhaps as many as 25), for each individual year (ie for each individual .csv), the \
+new script must calculate and report the nedian VIBEdex value for all of the dates that fall within a seasonal \
+window (ie Jan-Mar, Apr-Jun, Jul-Sept, Oct-Dec) and subsequently calculate the average of the medians for the \
+year. This data is to be compiled into a new .csv labeled, VBdx-medians_<latLAT>_<lonLON>_<startyear-endyear>.csv. \
+The column names in the new .csv are to be \
+A   Year \
+B   Jan-Mar (VBdx med)  \      
+C   Apr-Jun (VBdx med) \
+D   Jul-Sept (VBdx med) \
+E   Oct-Dec (VBdx med) \
+F   Av. VBdx Medians \
+The script must provide the user with the ability to easily input i) the LAT and LON of the ROI, \
+ii) the starting year and ending year of the yearly .csv files, iii) the list of .csv files to be processed \
+and where the files will be available, typically on the Desktop (home/bruce-vdb/Desktop). Note that for all of \
+the .csv files to be processed, Column B gives the scene date which will determine its placement in one of the \
+four seasonal bins and from which the year can be extracted. Column R gives the VIBEdex value for that particular \
+scene. Attached are seven year's worth of data in seven .csv files starting in 2019 and ending in 2025. Lastly, \
+create a plot of the seasonal median x VIBEdex for each year. Please write the Python script, provide a copy of the tested script, a copy of the output .csv produced by the new script, and a copy of the plot produced by the new \
+script. Thank you!
+
+
+    from the "roistats_sits-selected_<year>_lat19.190335_lon-100.088829.csv" 
+
+"WF-Series-02_ScriptBuildNotes.txt",
+"RL_WF01a_v2.3.py",
+"RL_WF01a_v2.3_code_explanation.pdf",
+"RL_WF01b_v2.4.py",
+"RL_WF01b_v2.4_code_explanation.pdf",
+
+
+
+

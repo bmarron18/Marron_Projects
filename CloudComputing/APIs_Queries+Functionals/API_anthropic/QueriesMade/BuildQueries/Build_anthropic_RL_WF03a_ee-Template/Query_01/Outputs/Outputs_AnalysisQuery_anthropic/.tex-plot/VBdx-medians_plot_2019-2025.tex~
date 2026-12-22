@@ -1,0 +1,79 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.17}
+
+% viridis samples, one per year
+\definecolor{y2019}{HTML}{440154}
+\definecolor{y2020}{HTML}{443983}
+\definecolor{y2021}{HTML}{31688E}
+\definecolor{y2022}{HTML}{21918C}
+\definecolor{y2023}{HTML}{35B779}
+\definecolor{y2024}{HTML}{90D743}
+\definecolor{y2025}{HTML}{E0C500}
+% season colours (same as the Python plot)
+\definecolor{sJM}{HTML}{1F77B4}
+\definecolor{sAJ}{HTML}{FF7F0E}
+\definecolor{sJS}{HTML}{2CA02C}
+\definecolor{sOD}{HTML}{D62728}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=2.2cm},
+  width=9cm, height=7cm,
+  ymin=0, ymax=0.42,
+  ylabel={Median VIBEdex},
+  grid=both, grid style={gray!25},
+  legend style={font=\scriptsize, cells={anchor=west}},
+  title style={font=\small},
+]
+
+% ---------------- (a) seasonal profile per year ----------------
+\nextgroupplot[
+  title={(a) Seasonal median VIBEdex, one line per year},
+  xlabel={Season},
+  xtick={1,2,3,4},
+  xticklabels={Jan-Mar, Apr-Jun, Jul-Sept, Oct-Dec},
+  xmin=0.8, xmax=4.2,
+  legend pos=south east,
+  legend columns=2,
+]
+\addplot[thick, mark=*, color=y2019] coordinates {(1,0.238892) (2,0.1194080) (3,0.258845) (4,0.3045025)}; \addlegendentry{2019}
+\addplot[thick, mark=*, color=y2020] coordinates {(1,0.222987) (2,0.199025) (3,0.318594) (4,0.307979)}; \addlegendentry{2020}
+\addplot[thick, mark=*, color=y2021] coordinates {(1,0.204663) (2,0.1123255) (3,0.352061) (4,0.325263)}; \addlegendentry{2021}
+\addplot[thick, mark=*, color=y2022] coordinates {(1,0.242633) (2,0.1258755) (3,0.339468) (4,0.314774)}; \addlegendentry{2022}
+\addplot[thick, mark=*, color=y2023] coordinates {(1,0.247159) (2,0.1437495) (3,0.3365015) (4,0.35584)}; \addlegendentry{2023}
+\addplot[thick, mark=*, color=y2024] coordinates {(1,0.2780615) (2,0.136966) (3,0.3124945) (4,0.31414)}; \addlegendentry{2024}
+\addplot[thick, mark=*, color=y2025] coordinates {(1,0.28139) (2,0.126612) (3,0.348368) (4,0.348209)}; \addlegendentry{2025}
+
+% ---------------- (b) seasonal medians + annual average vs year ----------------
+\nextgroupplot[
+  title={(b) Seasonal medians and annual average by year},
+  xlabel={Year},
+  xtick={2019,...,2025},
+  xticklabel style={/pgf/number format/1000 sep={}},
+  xmin=2018.7, xmax=2025.3,
+  legend pos=south east,
+  legend columns=2,
+]
+\addplot[thick, mark=*, color=sJM] coordinates {
+  (2019,0.238892) (2020,0.222987) (2021,0.204663) (2022,0.242633)
+  (2023,0.247159) (2024,0.2780615) (2025,0.28139)}; \addlegendentry{Jan-Mar}
+\addplot[thick, mark=square*, color=sAJ] coordinates {
+  (2019,0.119408) (2020,0.199025) (2021,0.1123255) (2022,0.1258755)
+  (2023,0.1437495) (2024,0.136966) (2025,0.126612)}; \addlegendentry{Apr-Jun}
+\addplot[thick, mark=triangle*, color=sJS] coordinates {
+  (2019,0.258845) (2020,0.318594) (2021,0.352061) (2022,0.339468)
+  (2023,0.3365015) (2024,0.3124945) (2025,0.348368)}; \addlegendentry{Jul-Sept}
+\addplot[thick, mark=diamond*, color=sOD] coordinates {
+  (2019,0.3045025) (2020,0.307979) (2021,0.325263) (2022,0.314774)
+  (2023,0.35584) (2024,0.31414) (2025,0.348209)}; \addlegendentry{Oct-Dec}
+\addplot[very thick, dashed, mark=star, mark size=3pt, color=black] coordinates {
+  (2019,0.230411875) (2020,0.26214625) (2021,0.248578125) (2022,0.255687625)
+  (2023,0.2708125) (2024,0.2604155) (2025,0.27614475)}; \addlegendentry{Av. VBdx Medians}
+\end{groupplot}
+\node[font=\bfseries] at ($(group c1r1.north)!0.5!(group c2r1.north)+(0,1.0cm)$)
+  {VIBEdex seasonal medians \;|\; ROI lat 19.190335, lon $-$100.088829 \;|\; 2019--2025};
+\end{tikzpicture}
+\end{document}

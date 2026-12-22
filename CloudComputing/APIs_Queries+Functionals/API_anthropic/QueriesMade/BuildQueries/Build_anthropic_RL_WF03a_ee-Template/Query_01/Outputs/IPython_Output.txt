@@ -1,0 +1,42 @@
+
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/BuildQueries/Build_anthropic_RL_WF03a_ee-Template/Query_01/A_tmplt_AnalysisQuery_anthropic_v4.1.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+roistats_sits-selected_2019_lat19.190335 document   text/plain
+roistats_sits-selected_2020_lat19.190335 document   text/plain
+roistats_sits-selected_2021_lat19.190335 document   text/plain
+roistats_sits-selected_2022_lat19.190335 document   text/plain
+roistats_sits-selected_2023_lat19.190335 document   text/plain
+roistats_sits-selected_2024_lat19.190335 document   text/plain
+roistats_sits-selected_2025_lat19.190335 document   text/plain
+
+Uploaded roistats_sits-selected_2019_lat19.190335_lon-100.088829.csv [document] -> file_01GW48mebX8xkRDdes8JsCww
+Uploaded roistats_sits-selected_2020_lat19.190335_lon-100.088829.csv [document] -> file_01HgxCpCXk9yEGJvtDzt3oE9
+Uploaded roistats_sits-selected_2021_lat19.190335_lon-100.088829.csv [document] -> file_015GJpNCtRsg5ngcsJEZKXDV
+Uploaded roistats_sits-selected_2022_lat19.190335_lon-100.088829.csv [document] -> file_01XqXXkZNewj9CtyF1iGVfFp
+Uploaded roistats_sits-selected_2023_lat19.190335_lon-100.088829.csv [document] -> file_01PJy6hjmVR2bucHHnoKxvME
+Uploaded roistats_sits-selected_2024_lat19.190335_lon-100.088829.csv [document] -> file_01ApM2L9RH9h9FeCam2bbMxg
+Uploaded roistats_sits-selected_2025_lat19.190335_lon-100.088829.csv [document] -> file_01RHZ6TxjvdDMtKvZHa1uXpY
+Pass 1: message id = msg_011CiFsExPn6dp7QZBCfMzv5
+Pass 1: stop_reason = end_turn, input tokens = 36961, output tokens = 21994
+Runtime: 2m 49s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/vbdx_seasonal_medians.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/VBdx-medians_lat19.190335_lon-100.088829_2019-2025.csv
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/VBdx-medians_plot_2019-2025.tex
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> vbdx_seasonal_medians.py
+  file  -> VBdx-medians_lat19.190335_lon-100.088829_2019-2025.csv
+  file  -> VBdx-medians_plot_2019-2025.tex
+Deleted roistats_sits-selected_2019_lat19.190335_lon-100.088829.csv (file_01GW48mebX8xkRDdes8JsCww)
+Deleted roistats_sits-selected_2020_lat19.190335_lon-100.088829.csv (file_01HgxCpCXk9yEGJvtDzt3oE9)
+Deleted roistats_sits-selected_2021_lat19.190335_lon-100.088829.csv (file_015GJpNCtRsg5ngcsJEZKXDV)
+Deleted roistats_sits-selected_2022_lat19.190335_lon-100.088829.csv (file_01XqXXkZNewj9CtyF1iGVfFp)
+Deleted roistats_sits-selected_2023_lat19.190335_lon-100.088829.csv (file_01PJy6hjmVR2bucHHnoKxvME)
+Deleted roistats_sits-selected_2024_lat19.190335_lon-100.088829.csv (file_01ApM2L9RH9h9FeCam2bbMxg)
+Deleted roistats_sits-selected_2025_lat19.190335_lon-100.088829.csv (file_01RHZ6TxjvdDMtKvZHa1uXpY)
