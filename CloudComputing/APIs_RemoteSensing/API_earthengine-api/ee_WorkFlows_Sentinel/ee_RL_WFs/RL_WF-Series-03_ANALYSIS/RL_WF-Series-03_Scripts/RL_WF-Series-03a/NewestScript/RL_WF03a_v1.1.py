@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Created : 21 Dec 2026
-Revised: 21 Dec 2026 (v1.1: outputs go to a year-labelled folder on Desktop)
+Revised: 21 Dec 2026 
 Authors : bruce-vdb, claude-opus-5-5
 
 -------------------------------------------------
@@ -39,8 +39,9 @@ Numerical notes
     available bins, and a warning is printed.
   * Rows with an empty or non-numeric VIBEdex value are skipped with a warning.
 
-Usage
------
+--------------------
+Quick Start
+----------------------
   1) Edit the USER CONFIGURATION block below and run:
         
   2) Or override any setting on the command line, e.g.:
@@ -66,8 +67,8 @@ from statistics import median
 # =============================================================================
 
 # i) ROI coordinates. Keep them as TEXT so the file names keep the exact digits.
-LAT = "19.190335"
-LON = "-100.088829"
+LAT = "35.203583"
+LON = "-106.313143"
 
 # ii) First and last year to process (inclusive).
 START_YEAR = 2019

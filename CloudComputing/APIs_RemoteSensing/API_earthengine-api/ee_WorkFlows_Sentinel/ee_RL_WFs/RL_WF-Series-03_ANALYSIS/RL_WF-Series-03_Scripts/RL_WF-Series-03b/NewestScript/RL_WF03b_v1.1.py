@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Created : 21 Dec 2026
-Revised : 21 Dec 2026 (v1.1: outputs go to a year-labelled folder on Desktop)
+Revised : 21 Dec 2026 
 Authors : bruce-vdb, claude-sonnet-5-6
 
 -------------------------------------------------
@@ -45,9 +45,9 @@ from statistics import NormalDist, median
 # =============================================================================
 # USER CONFIGURATION
 # =============================================================================
-INPUT_CSV = ("/home/bruce-vdb/Desktop/VBdx-medians_lat19.190335_lon-100.088829_2019-2025.csv")
+INPUT_CSV = "VBdx-medians_2019-2025/VBdx-medians_lat35.203583_lon-106.313143_2019-2025.csv"
 OUTPUT_BASE = "/home/bruce-vdb/Desktop"
-OUTPUT_FOLDER = "Kendal+permutation-p_VBdx-medians_{start}-{end}"
+OUTPUT_FOLDER = "Kendall+permutation-p_VBdx-medians_{start}-{end}"
 ALPHA = 0.05             # significance level; CI level is 1 - ALPHA
 MAX_EXACT = 3_628_800    # 10!  -> enumerate every ordering up to 10 years
 N_MONTE_CARLO = 100_000  # random orderings if n! > MAX_EXACT

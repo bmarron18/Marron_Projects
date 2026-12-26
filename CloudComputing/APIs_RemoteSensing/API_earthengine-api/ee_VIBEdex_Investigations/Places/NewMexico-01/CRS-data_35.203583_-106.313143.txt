@@ -1,0 +1,46 @@
+
+Location: 35.203583, -106.313143
+Source  : coordinates, verified against place name
+Place   : Sandia Park, Bernalillo County, New Mexico, 87047, United States
+Match   : coordinates are 6.2 km from the place centre (inside tolerance or bounding box)
+
+------------------------------------------------------------------------
+COORDINATE REFERENCE SYSTEMS
+------------------------------------------------------------------------
+Geographic (input)
+  CRS               : WGS 84 geographic, EPSG:4326 (datum EPSG:6326, ellipsoid EPSG:7030)
+  Decimal degrees   : 35.203583, -106.313143
+  Deg-min-sec       : 35°12'12.899"N  106°18'47.315"W
+
+UTM (projected)
+  UTM zone          : 13S  (13N, Northern Hemisphere, latitude band S)
+  EPSG code         : EPSG:32613
+  CRS name          : WGS 84 / UTM zone 13N
+  Easting           : 380,467.53 m E
+  Northing          : 3,896,409.75 m N
+  Central meridian  : -105°
+  Projection params : Transverse Mercator, scale factor 0.9996 on the central meridian,
+                      false easting 500,000 m, false northing 0 m
+  Grid convergence  : -0.7571°
+  Point scale factor: 0.999776
+  MGRS 100 km square: 13SCU  (Sentinel-2 tile prefix)
+
+pyproj cross-check
+  Official name     : WGS 84 / UTM zone 13N
+  Area of use       : Between 108°W and 102°W, northern hemisphere between equator and 84°N, onshore and offshore. Canada - Northwest Territories (NWT); Nunavut; Saskatchewan. Mexico. United States (USA).
+                      lon -108 to -102, lat 0 to 84
+  Difference        : dE = -0.00 mm, dN = -0.00 mm
+
+Web Mercator (used by Google Maps / OpenStreetMap tiles)
+  CRS               : WGS 84 / Pseudo-Mercator, EPSG:3857
+  X, Y              : -11,834,724.94, 4,191,581.79 m
+
+Use in code
+  Geographic        : crs='EPSG:4326'
+  Projected (metres): crs='EPSG:32613'
+------------------------------------------------------------------------
+
+Map links
+  Google Maps: https://www.google.com/maps/search/?api=1&query=35.203583,-106.313143
+  Google Street View: https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=35.203583,-106.313143
+  OpenStreetMap: https://www.openstreetmap.org/?mlat=35.203583&mlon=-106.313143#map=17/35.203583/-106.313143

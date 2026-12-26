@@ -1,0 +1,2 @@
+row,date,total_area-m2,total_px_ct,ndvi_threshold,ndvi-px-ct_to_total-px-ct,ndvi_unbsed-mean_roi,ndbi_threshold,ndbi_unbsed-mean_roi,raoq_spectral-input,raoq_px-ct-window,raoq_px-ct,raoq_mean_roi,mesh_neighbors,mesh_habitat-threshold,mesh_area-m2,mesh_patches_ct,VIBEdex,VIBEdex_flag
+59,2022-08-09,27937008.065475464,279245,0.25,0.8238177944099268,0.40645628195919675,0.0,0.03964694836942637,ndvi,1,279245,0.04633487159206615,4,0.6,3332.2353188302027,631,0.01622,

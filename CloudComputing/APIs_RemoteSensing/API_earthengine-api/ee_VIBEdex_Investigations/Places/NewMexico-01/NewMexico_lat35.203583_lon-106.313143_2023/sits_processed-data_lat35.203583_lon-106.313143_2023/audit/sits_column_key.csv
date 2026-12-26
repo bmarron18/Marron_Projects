@@ -1,0 +1,67 @@
+file,letter,column,description
+sits-all_2023_lat35.203583_lon-106.313143.csv,A,row,row number
+sits-all_2023_lat35.203583_lon-106.313143.csv,B,date,acquisition date
+sits-all_2023_lat35.203583_lon-106.313143.csv,C,tiles_ct,number of Sentinel-2 (MGRS) tiles of the date
+sits-all_2023_lat35.203583_lon-106.313143.csv,D,scene_cloud_pct,mean scene CLOUDY_PIXEL_PERCENTAGE of the tiles
+sits-all_2023_lat35.203583_lon-106.313143.csv,E,roi_cover_pct,% of the ROI with data
+sits-all_2023_lat35.203583_lon-106.313143.csv,F,roi_clear_pct,% of the ROI clear (active cloud mask)
+sits-all_2023_lat35.203583_lon-106.313143.csv,G,cloud_mask,"cloud mask applied to the roistats (csplus:..., scl, none)"
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,A,row,row number
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,B,date,acquisition date (YYYY-MM-DD)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,C,total_area-m2,"A_total = valid (unmasked) ROI area, m2"
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,D,total_px_ct,valid ROI pixels (ndvi not masked)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,E,ndvi_threshold,NDVI threshold T
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,F,ndvi-px-ct_to_total-px-ct,pixels with ndvi > T / total_px_ct  (VIBEdex m)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,G,ndvi_unbsed-mean_roi,unbiased ROI NDVI = (mean B8 - mean B4)/(mean B8 + mean B4) over ndvi > T (VIBEdex A)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,H,ndbi_threshold,NDBI threshold T_ndbi
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,I,ndbi_unbsed-mean_roi,unbiased ROI NDBI = (mean B11 - mean B8A)/(mean B11 + mean B8A) over ndbi > T_ndbi
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,J,raoq_spectral-input,spectral input of Rao's Q (ndvi: d_ij = |ndvi_i - ndvi_j|)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,K,raoq_px-ct-window,Rao's Q moving-window radius in pixels (1 = 3x3 window)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,L,raoq_px-ct,pixels with a valid Rao's Q
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,M,raoq_mean_roi,ROI mean of the moving-window Rao's Q of NDVI
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,N,mesh_neighbors,MESH patch connectivity (8 or 4 neighbours)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,O,mesh_habitat-threshold,MESH habitat threshold T_mesh (patches = ndvi > T_mesh)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,P,mesh_area-m2,"effective mesh size sum(a_i^2)/A_total, m2 (MESH relative = P / C)"
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,Q,mesh_patches_ct,number of MESH patches (ndvi > T_mesh)
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,R,VIBEdex,VIBE Index = m * f^2 * A^exponent * d
+roistats_sits-selected_2023_lat35.203583_lon-106.313143.csv,S,VIBEdex_flag,MAX / MIN VIBEdex of the selected dates (WF02a)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,A,row,row number
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,B,date,acquisition date (YYYY-MM-DD)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,C,total_area-m2,"A_total = valid (unmasked) ROI area, m2"
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,D,total_px_ct,valid ROI pixels (ndvi not masked)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,E,ndvi_threshold,NDVI threshold T
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,F,ndvi-px-ct_to_total-px-ct,pixels with ndvi > T / total_px_ct  (VIBEdex m)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,G,ndvi_unbsed-mean_roi,unbiased ROI NDVI = (mean B8 - mean B4)/(mean B8 + mean B4) over ndvi > T (VIBEdex A)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,H,ndbi_threshold,NDBI threshold T_ndbi
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,I,ndbi_unbsed-mean_roi,unbiased ROI NDBI = (mean B11 - mean B8A)/(mean B11 + mean B8A) over ndbi > T_ndbi
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,J,raoq_spectral-input,spectral input of Rao's Q (ndvi: d_ij = |ndvi_i - ndvi_j|)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,K,raoq_px-ct-window,Rao's Q moving-window radius in pixels (1 = 3x3 window)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,L,raoq_px-ct,pixels with a valid Rao's Q
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,M,raoq_mean_roi,ROI mean of the moving-window Rao's Q of NDVI
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,N,mesh_neighbors,MESH patch connectivity (8 or 4 neighbours)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,O,mesh_habitat-threshold,MESH habitat threshold T_mesh (patches = ndvi > T_mesh)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,P,mesh_area-m2,"effective mesh size sum(a_i^2)/A_total, m2 (MESH relative = P / C)"
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,Q,mesh_patches_ct,number of MESH patches (ndvi > T_mesh)
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,R,VIBEdex,VIBE Index = m * f^2 * A^exponent * d
+roistats_per-date/roistats_<YYYY-MM-DD>_lat35.203583_lon-106.313143.csv,S,VIBEdex_flag,MAX / MIN VIBEdex of the selected dates (WF02a)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,A,date,acquisition date (roistats B)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,B,Lat,ROI centre latitude (ROI_LON_LAT)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,C,Lon,ROI centre longitude (ROI_LON_LAT)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,D,m,ndvi-px-ct_to_total-px-ct (roistats F)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,E,growing_weeks,active growing weeks
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,F,f,growing_weeks / WEEKS_PER_YEAR
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,G,A,ndvi_unbsed-mean_roi (roistats G)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,H,exponent,A exponent from A_EXPONENT_BINS
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,I,A_pow,A ^ exponent
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,J,mesh_relative,MESH relative = mesh_area-m2 / total_area-m2 (roistats P / C)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,K,raoq_roi,raoq_mean_roi (roistats M)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,L,mesh_lo,MESH reference lower limit (P5)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,M,mesh_hi,MESH reference upper limit (P95)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,N,raoq_lo,Rao's Q reference lower limit (P5)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,O,raoq_hi,Rao's Q reference upper limit (P95)
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,P,mesh_scaled,MESH rescaled 0-1 between the limits
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,Q,raoq_scaled,Rao's Q rescaled 0-1 between the limits
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,R,d,"continuous d (bilinear between D_CORNERS, monotonic)"
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,S,d_limits_source,where the reference limits came from
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,T,VIBEdex,m * f^2 * A^exponent * d
+sits-vibe-components_2023_lat35.203583_lon-106.313143.csv,U,d_ref_settings,run-settings tag (key of D_LIMITS)

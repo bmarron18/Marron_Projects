@@ -191,7 +191,7 @@ entry into D_LIMITS to freeze them.
  <<< bash
      gcloud storage ls -l --recursive gs://ag-remote-bucket01/
 
-     gcloud storage rm --recursive gs://ag-remote-bucket01/WF01a/ &&
+     gcloud storage rm --recursive gs://ag-remote-bucket01/WF01a/
      gcloud storage rm --recursive gs://ag-remote-bucket01/WF02a/
 >>>
 
@@ -256,10 +256,10 @@ from google.cloud import storage
 # CONFIGURATION FOR THIS RUN
 # =============================================================================
 # ---- Region of interest and search window ----------------------------------
-# Universidad del Medio Ambiente (UMA), 4, Calle Del Pino, 
-# San Mateo Acatitlán, Valle de Bravo, Estado de México, 51200, México
+# 15 Bandelier Ct, Sandia Park, NM 87047
+# Tai's House
 
-ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude
+ROI_LON_LAT = [-106.313143, 35.203583]   # Longitude, Latitude
 BUFFER_M = 3000                          # circular ROI radius, metres
 
 START_DATE = "2022-01-01"

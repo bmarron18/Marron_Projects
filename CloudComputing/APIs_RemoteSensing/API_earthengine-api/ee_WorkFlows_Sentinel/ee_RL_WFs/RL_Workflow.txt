@@ -1,0 +1,32 @@
+Title:          Time Series Analysis Workflow
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        26 Dec 2026
+
+
+1.
+	Obtain location LAT/LON and use RL_WF04a_v2.1.py to obtain EPSG, UTM, and other CRS info
+	
+2.
+	Run RL_WF02a_v3.2.py with D_LIMITS_MODE = "auto" for a baseline year (2022?)
+		cloud-free threshold and growing weeks:
+    		t       = 0.80 - 0.90
+    		wks     = 1 - 52
+
+3.
+	Run RL_WF02a_v3.2_FROZEN.py with D_LIMITS_MODE = "frozen" for all subsequent years;
+	add the D_LIMITS entry from the baseline year
+
+FOR EXAMPLE
+------------
+D_LIMITS = {
+# 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+"lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-4-0p6":
+    dict(mesh=(0.13489556139574005, 0.7060133086290428), raoq=(0.042440728875289775, 0.0638308110668878)),
+}
+
+4.	
+	Run RL_WF03a_v1.1.py to see trends in VIBEdex over time
+
+5.
+	Run RL_WF03b_v1.1.py for Seasonal Kendall Test and Permutation p-value analytics
