@@ -173,27 +173,27 @@ DATA FOR THIS RUN
     
 A.  check/change D_LIMITS (from RL_WF02a run)
 D_LIMITS = {
-   # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-4-0p6":
-        dict(mesh=(0.13489556139574005, 0.7060133086290428), raoq=(0.042440728875289775, 0.0638308110668878)),
- }
+    # 25 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat35.203583_lon-106.313143_r3000m|ndvi-1-0p25-valid-4-0p6":
+        dict(mesh=(2.564819131606024e-10, 9.94904393660877e-05), raoq=(0.025848767534827802, 0.0554360711355841)),
+}
 
     
 B.  check/change LON, LAT
    # ---- Region of interest and search window ----------------------------------
-   # Universidad del Medio Ambiente (UMA), 4, Calle Del Pino, 
-   # San Mateo Acatitlán, Valle de Bravo, Estado de México, 51200, México
+    # 15 Bandelier Ct, Sandia Park, NM 87047
+    # Tai's House
 
-   ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude
+    ROI_LON_LAT = [-106.313143, 35.203583]   # Longitude, Latitude
 
 
 C.  check/change EPSG desiganation
-    (see "CRS-data_19.190335_-100.088829.txt")
-    EXPORT_CRS = 'EPSG:32614'    # WGS 84 / UTM zone 14N
+   
+    EXPORT_CRS = 'EPSG:32613'  # WGS 84 / UTM zone 13N
 
 
 D. Select Site Name abbreviation
-    SITE_NAME = "Mexico_Location-01"
+    SITE_NAME = "NewMexico_Location-01"
 
 
 E. Select MESH neighborhood 
@@ -201,8 +201,8 @@ E. Select MESH neighborhood
 
 
 F. Select VIBEdex dates from RL_WF02a_v3.1.py output
-    MAX         2022-11-22 *
-    MIN         2022-04-11
+    MAX         2020-11-29 *
+    MIN         
     MED
     OTHER?
     
@@ -210,9 +210,9 @@ F. Select VIBEdex dates from RL_WF02a_v3.1.py output
 G. prep an "IPythonOutput_WF01a.txt" file on Desktop
     Title:          IPython Output
     Project:        Remote Sensing for Ag
-    Investigation:  Mexico_2022-11-22_lat19.190335_lon-100.088829
+    Investigation:  NewMexico_lat35.203583_lon-106.313143_2019
     Author:         bmarron
-    Created:        20 Dec 2026
+    Created:        25 Dec 2026
     
     
 """
@@ -240,10 +240,11 @@ from google.cloud import storage
 # CONFIGURATION
 # =============================================================================
    # ---- Region of interest and search window ----------------------------------
-   # Universidad del Medio Ambiente (UMA), 4, Calle Del Pino, 
-   # San Mateo Acatitlán, Valle de Bravo, Estado de México, 51200, México
+    # 15 Bandelier Ct, Sandia Park, NM 87047
+    # Tai's House
 
-ROI_LON_LAT = [-100.088829, 19.190335]   # Longitude, Latitude
+ROI_LON_LAT = [-106.313143, 35.203583]   # Longitude, Latitude
+
 BUFFER_M = 3000                          # circular ROI radius, metres
 
 START_DATE = "2022-01-01"
@@ -271,7 +272,7 @@ CSPLUS_SCENE_CLOUD_MAX = 100 # 100 = NO scene-level filter (every tile of the da
 
 RESAMPLE_20M = None          # None (nearest) | "bilinear" | "bicubic"
 
-EXPORT_CRS = 'EPSG:32614'    # WGS 84 / UTM zone 14N
+EXPORT_CRS = 'EPSG:32613'  # WGS 84 / UTM zone 13N
 EXPORT_SCALE = 10            # metres
 GEOTIFF_NODATA = -9999       # written for masked pixels in every exported GeoTIFF
 TILE_SCALE = 8               # memory head-room for sample/reduceRegion/reduceToVectors
@@ -311,10 +312,10 @@ D_CORNERS = {   # (MESH class, RaoQ class): d ; non-decreasing in both inputs
 # D_LIMITS
 ###################
 D_LIMITS = {
-   # 20 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
-    "lat19.190335_lon-100.088829_r3000m|ndvi-1-0p25-valid-4-0p6":
-        dict(mesh=(0.13489556139574005, 0.7060133086290428), raoq=(0.042440728875289775, 0.0638308110668878)),
- }
+    # 25 Dec 2026, 2022-01-01 to 2023-01-01, cloud mask csplus:cs_cdf>=0.6
+    "lat35.203583_lon-106.313143_r3000m|ndvi-1-0p25-valid-4-0p6":
+        dict(mesh=(2.564819131606024e-10, 9.94904393660877e-05), raoq=(0.025848767534827802, 0.0554360711355841)),
+}
 
 
 # ---- Value-based grid check (pixel CSV vs every downloaded .tif) -------------
@@ -323,7 +324,7 @@ GRID_CHECK_TOL = 1e-4        # |tif - csv| <= tol * max(1, |csv|)  (float32 vs C
 GRID_CHECK_MIN_AGREE = 0.999 # share of CSV pixels that must agree at the nominal position
 
 # ---- Graphics -----------------------------------------------------------------
-SITE_NAME = "Mexico_01"
+SITE_NAME = "NewMexico_Location-01"
 LATLON_DECIMALS = 6          # lat<LAT>_lon<LON> in all file names (6 = exact ROI point)
 LATLON_PREFIX = None         # None = lat<LAT>_lon<LON>; or any text
 

@@ -1,0 +1,269 @@
+Title:          IPython Output
+Project:        Remote Sensing for Ag
+Investigation:  NewMexico_lat35.203583_lon-106.313143_2019
+Author:         bmarron
+Created:        26 Dec 2026
+
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_VIBEdex_Investigations/Places/NewMexico_Location-01/RL_WF01a_v3.2.py --wdir
+ROI centre: E 380467.5, N 3896409.8  (EPSG:32613)
+Cloud mask method: csplus:cs_cdf>=0.6  (applied: True); scene-level filter: none
+Rao's Q: input = raw NDVI (no rescale), window 3x3, distance |ndvi_i - ndvi_j|, range 0 .. 0.988 (full NDVI range -1..1)
+Scenes found (2020-01-01 to 2021-01-01): 294
+           date  n_tiles  ...  roi_cover_pct  roi_clear_pct
+1    2020-01-02        2  ...            100            0.0
+2    2020-01-04        2  ...            100          100.0
+3    2020-01-07        2  ...            100          100.0
+4    2020-01-09        2  ...            100            0.0
+5    2020-01-12        2  ...            100          100.0
+6    2020-01-14        2  ...            100          100.0
+7    2020-01-17        2  ...            100           75.9
+8    2020-01-19        2  ...            100          100.0
+9    2020-01-22        2  ...            100          100.0
+10   2020-01-24        2  ...            100          100.0
+11   2020-01-27        2  ...            100            0.0
+12   2020-01-29        2  ...            100          100.0
+13   2020-02-01        2  ...            100          100.0
+14   2020-02-03        2  ...            100            0.0
+15   2020-02-06        2  ...            100          100.0
+16   2020-02-08        2  ...            100          100.0
+17   2020-02-11        2  ...            100            0.0
+18   2020-02-13        2  ...            100          100.0
+19   2020-02-16        2  ...            100           55.0
+20   2020-02-18        2  ...            100           99.0
+21   2020-02-21        2  ...            100            0.0
+22   2020-02-23        2  ...            100           11.3
+23   2020-02-26        2  ...            100          100.0
+24   2020-02-28        2  ...            100           52.6
+25   2020-03-02        2  ...            100           96.2
+26   2020-03-04        2  ...            100          100.0
+27   2020-03-07        2  ...            100           98.4
+28   2020-03-09        2  ...            100          100.0
+29   2020-03-12        2  ...            100           89.4
+30   2020-03-14        2  ...            100           65.2
+31   2020-03-17        2  ...            100            0.0
+32   2020-03-19        2  ...            100            0.0
+33   2020-03-22        2  ...            100          100.0
+34   2020-03-24        2  ...            100          100.0
+35   2020-03-27        2  ...            100            0.0
+36   2020-03-29        2  ...            100          100.0
+37   2020-04-01        2  ...            100           63.7
+38   2020-04-03        2  ...            100          100.0
+39   2020-04-06        2  ...            100          100.0
+40   2020-04-08        2  ...            100          100.0
+41   2020-04-11        2  ...            100           99.9
+42   2020-04-13        2  ...            100            0.0
+43   2020-04-16        2  ...            100          100.0
+44   2020-04-18        2  ...            100           77.0
+45   2020-04-21        2  ...            100           95.4
+46   2020-04-23        2  ...            100          100.0
+47   2020-04-26        2  ...            100           25.5
+48   2020-04-28        2  ...            100          100.0
+49   2020-05-01        2  ...            100           95.0
+50   2020-05-03        2  ...            100          100.0
+51   2020-05-06        2  ...            100          100.0
+52   2020-05-08        2  ...            100          100.0
+53   2020-05-11        2  ...            100            0.0
+54   2020-05-13        2  ...            100           99.9
+55   2020-05-16        2  ...            100          100.0
+56   2020-05-18        2  ...            100          100.0
+57   2020-05-21        2  ...            100          100.0
+58   2020-05-23        2  ...            100           14.9
+59   2020-05-26        2  ...            100          100.0
+60   2020-05-28        2  ...            100          100.0
+61   2020-05-31        2  ...            100            2.8
+62   2020-06-02        2  ...            100          100.0
+63   2020-06-05        2  ...            100           70.7
+64   2020-06-07        2  ...            100          100.0
+65   2020-06-10        2  ...            100          100.0
+66   2020-06-12        2  ...            100           85.6
+67   2020-06-15        2  ...            100            2.0
+68   2020-06-17        2  ...            100          100.0
+69   2020-06-20        2  ...            100           80.1
+70   2020-06-22        2  ...            100           73.2
+71   2020-06-25        2  ...            100          100.0
+72   2020-06-27        2  ...            100            0.0
+73   2020-06-30        2  ...            100          100.0
+74   2020-07-02        2  ...            100           61.8
+75   2020-07-05        2  ...            100          100.0
+76   2020-07-07        2  ...            100          100.0
+77   2020-07-10        2  ...            100           99.9
+78   2020-07-12        2  ...            100            0.6
+79   2020-07-15        2  ...            100            0.0
+80   2020-07-17        2  ...            100           92.6
+81   2020-07-20        2  ...            100          100.0
+82   2020-07-22        2  ...            100           40.8
+83   2020-07-25        2  ...            100            0.0
+84   2020-07-27        2  ...            100            0.0
+85   2020-07-30        2  ...            100          100.0
+86   2020-08-01        2  ...            100          100.0
+87   2020-08-04        2  ...            100          100.0
+88   2020-08-06        2  ...            100           16.2
+89   2020-08-09        2  ...            100           92.0
+90   2020-08-11        2  ...            100           73.5
+91   2020-08-14        2  ...            100           22.7
+92   2020-08-16        2  ...            100          100.0
+93   2020-08-19        2  ...            100          100.0
+94   2020-08-21        2  ...            100          100.0
+95   2020-08-24        2  ...            100          100.0
+96   2020-08-26        2  ...            100          100.0
+97   2020-08-29        2  ...            100           95.9
+98   2020-08-31        2  ...            100            0.0
+99   2020-09-03        2  ...            100          100.0
+100  2020-09-05        2  ...            100          100.0
+101  2020-09-08        2  ...            100           99.9
+102  2020-09-10        2  ...            100            0.0
+103  2020-09-13        2  ...            100          100.0
+104  2020-09-15        2  ...            100          100.0
+105  2020-09-18        2  ...            100          100.0
+106  2020-09-20        2  ...            100          100.0
+107  2020-09-23        2  ...            100          100.0
+108  2020-09-25        2  ...            100          100.0
+109  2020-09-28        2  ...            100          100.0
+110  2020-09-30        4  ...            100          100.0
+111  2020-10-03        2  ...            100          100.0
+112  2020-10-05        2  ...            100          100.0
+113  2020-10-08        2  ...            100          100.0
+114  2020-10-10        2  ...            100          100.0
+115  2020-10-13        2  ...            100          100.0
+116  2020-10-15        2  ...            100          100.0
+117  2020-10-18        2  ...            100          100.0
+118  2020-10-20        2  ...            100          100.0
+119  2020-10-23        2  ...            100          100.0
+120  2020-10-25        2  ...            100            0.0
+121  2020-10-28        2  ...            100           84.4
+122  2020-10-30        2  ...            100          100.0
+123  2020-11-02        2  ...            100          100.0
+124  2020-11-04        2  ...            100          100.0
+125  2020-11-07        2  ...            100            0.0
+126  2020-11-09        2  ...            100           14.0
+127  2020-11-12        2  ...            100          100.0
+128  2020-11-14        2  ...            100          100.0
+129  2020-11-17        2  ...            100          100.0
+130  2020-11-19        2  ...            100          100.0
+131  2020-11-22        2  ...            100            4.1
+132  2020-11-24        2  ...            100            1.4
+133  2020-11-27        2  ...            100            0.1
+134  2020-11-29        2  ...            100          100.0
+135  2020-12-02        2  ...            100          100.0
+136  2020-12-04        2  ...            100          100.0
+137  2020-12-07        2  ...            100          100.0
+138  2020-12-09        2  ...            100          100.0
+139  2020-12-12        2  ...            100            0.0
+140  2020-12-14        2  ...            100            0.0
+141  2020-12-17        2  ...            100          100.0
+142  2020-12-19        2  ...            100          100.0
+143  2020-12-22        2  ...            100          100.0
+144  2020-12-24        2  ...            100          100.0
+145  2020-12-27        2  ...            100          100.0
+146  2020-12-29        2  ...            100           45.0
+
+[146 rows x 6 columns]
+(roi_clear_pct uses the csplus:cs_cdf>=0.6 mask)
+
+Pick ONE date (a high roi_clear_pct is best).
+Enter a date (YYYY-MM-DD) or row number, or q to quit: 134
+
+Selected date: 2020-11-29
+           date  n_tiles        tiles  scene_cloud_pct  roi_cover_pct  roi_clear_pct
+134  2020-11-29        2  13SCU,13SCV          0.01235            100          100.0
+
+Enter the number of active growing weeks per year (1-52): 21
+growing weeks = 21  ->  f = 21/52 = 0.4038
+Output folder: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143
+Saved: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143/sits-all_2020_lat35.203583_lon-106.313143.csv
+Tiles on this date (used): ['13SCU', '13SCV']
+Column key saved: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143/column-key_2020-11-29_lat35.203583_lon-106.313143.csv
+  ppbands+ppstats columns: A=x, B=y, C=B2, D=B3, E=B4, F=B5, G=B6, H=B7, I=B8, J=B8A, K=B11, L=ndvi, M=raoq, N=ndbi
+RGB PNG saved: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143/RGB_2020-11-29_lat35.203583_lon-106.313143.png
+Export started: roistats -> gs://ag-remote-bucket01/WF01a/2020-11-29_lat35.203583_lon-106.313143/roistats-gee_2020-11-29_lat35.203583_lon-106.313143  (task id 3BUZTOXZCJ3RNCBDTG72QX4N)
+Export started: pixels -> gs://ag-remote-bucket01/WF01a/2020-11-29_lat35.203583_lon-106.313143/ppbands-ppstats_2020-11-29_lat35.203583_lon-106.313143  (task id R23JW4SRIX3RFZID3POTYJZT)
+Export started: ndvi -> gs://ag-remote-bucket01/WF01a/2020-11-29_lat35.203583_lon-106.313143/ndvi_2020-11-29_lat35.203583_lon-106.313143  (task id ZMDJMC6ASWO42CA3QIHJKQ42)
+Export started: raoq -> gs://ag-remote-bucket01/WF01a/2020-11-29_lat35.203583_lon-106.313143/raoq_2020-11-29_lat35.203583_lon-106.313143  (task id ZBE6KYU3BB2FKYNT3WIQXMIY)
+Export started: ndbi -> gs://ag-remote-bucket01/WF01a/2020-11-29_lat35.203583_lon-106.313143/ndbi_2020-11-29_lat35.203583_lon-106.313143  (task id BBRAW6F5ETCISXN4LYQTASLZ)
+Export started: mesh -> gs://ag-remote-bucket01/WF01a/2020-11-29_lat35.203583_lon-106.313143/mesh_2020-11-29_lat35.203583_lon-106.313143  (task id VLS4KXKILJXXJCZ6KFESI7MP)
+  [   1s] waiting on 6 export(s)...
+  [  16s] roistats: COMPLETED
+  [  17s] mesh: COMPLETED
+  [  17s] waiting on 4 export(s)...
+  [  32s] ndvi: COMPLETED
+  [  33s] raoq: COMPLETED
+  [  33s] ndbi: COMPLETED
+  [  33s] waiting on 1 export(s)...
+  [  48s] pixels: COMPLETED
+
+Export summary:
+  completed  : 6  ['roistats', 'mesh', 'ndvi', 'raoq', 'ndbi', 'pixels']
+  failed     : 0
+  unfinished : 0  []
+Read into memory: WF01a/2020-11-29_lat35.203583_lon-106.313143/roistats-gee_2020-11-29_lat35.203583_lon-106.313143.csv
+Downloaded WF01a/2020-11-29_lat35.203583_lon-106.313143/mesh_2020-11-29_lat35.203583_lon-106.313143.tif -> mesh_2020-11-29_lat35.203583_lon-106.313143.tif
+Downloaded WF01a/2020-11-29_lat35.203583_lon-106.313143/ndvi_2020-11-29_lat35.203583_lon-106.313143.tif -> ndvi_2020-11-29_lat35.203583_lon-106.313143.tif
+Downloaded WF01a/2020-11-29_lat35.203583_lon-106.313143/raoq_2020-11-29_lat35.203583_lon-106.313143.tif -> raoq_2020-11-29_lat35.203583_lon-106.313143.tif
+Downloaded WF01a/2020-11-29_lat35.203583_lon-106.313143/ndbi_2020-11-29_lat35.203583_lon-106.313143.tif -> ndbi_2020-11-29_lat35.203583_lon-106.313143.tif
+Downloaded WF01a/2020-11-29_lat35.203583_lon-106.313143/ppbands-ppstats_2020-11-29_lat35.203583_lon-106.313143.csv -> ppbands+ppstats_2020-11-29_lat35.203583_lon-106.313143.csv
+
+VIBE INDEX  (roistats from GEE export of this run)
+d reference limits (frozen D_LIMITS['lat35.203583_lon-106.313143_r3000m|ndvi-1-0p25-valid-4-0p6']): MESH 0.00000 - 0.00010 | RaoQ 0.02585 - 0.05544
+  2020-11-29: m 0.7354 | A 0.4040 (exp 2.5) | MESH 0.0001 -> 1.000 | RaoQ 0.0582 -> 1.000 | d 1.3000 | VIBEdex 0.016175
+Saved: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143/roistats_2020-11-29_lat35.203583_lon-106.313143.csv
+
+GRID CHECK (value-based, ppbands+ppstats CSV vs every .tif)
+  [ndvi] ndvi: sub-pixel offset 0.000 px | agreement 100.000 % of 279,240 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,088 of 280,328
+      grid: corner (377470.0, 3899410.0), 600 x 600 px, pixel centres = ndvi  ->  OK
+      NOTE: 1,088 valid .tif pixels have no row in the pixel CSV.
+  [raoq] raoq: sub-pixel offset 0.000 px | agreement 100.000 % of 279,240 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,088 of 280,328
+      grid: corner (377470.0, 3899410.0), 600 x 600 px, pixel centres = ndvi  ->  OK
+      NOTE: 1,088 valid .tif pixels have no row in the pixel CSV.
+  [ndbi] ndbi: sub-pixel offset 0.000 px | agreement 100.000 % of 279,240 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,088 of 280,328
+      grid: corner (377470.0, 3899410.0), 600 x 600 px, pixel centres = ndvi  ->  OK
+      NOTE: 1,088 valid .tif pixels have no row in the pixel CSV.
+  [mesh] ndvi > 0.6  <->  patch_id > 0: sub-pixel offset 0.000 px | agreement 100.000 % of 279,240 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,088 of 280,328
+      grid: corner (377470.0, 3899410.0), 600 x 600 px, pixel centres = ndvi  ->  OK
+      NOTE: 1,088 valid .tif pixels have no row in the pixel CSV.
+  Saved: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143/grid_check_2020-11-29_lat35.203583_lon-106.313143.csv
+  GRID CHECK OK: 4 of 4 .tif file(s) agree with the pixel CSV at the same x/y and share its pixel centres.
+
+ROI statistics - NewMexico_Location-01 2020-11-29  (roistats_2020-11-29_lat35.203583_lon-106.313143.csv)
+   A  row                          1
+   B  date                         2020-11-29
+   C  total_area-m2                27937008.065460205
+   D  total_px_ct                  279245
+   E  ndvi_threshold               0.25
+   F  ndvi-px-ct_to_total-px-ct    0.7353900696520976
+   G  ndvi_unbsed-mean_roi         0.4040032530837439
+   H  ndbi_threshold               0.0
+   I  ndbi_unbsed-mean_roi         0.07109767497297705
+   J  raoq_spectral-input          ndvi
+   K  raoq_px-ct-window            1
+   L  raoq_px-ct                   279245
+   M  raoq_mean_roi                0.05822951231353356
+   N  mesh_neighbors               4
+   O  mesh_habitat-threshold       0.6
+   P  mesh_area-m2                 3073.4768314862094
+   Q  mesh_patches_ct              1378
+   R  VIBEdex                      0.016175
+NDVI bias check (> 0.25): unbiased 0.40400 - mean-of-pixels 0.41128 = -0.00727  (-1.80 % of unbiased)
+NDBI bias check (> 0.0): unbiased 0.07110 - mean-of-pixels 0.06736 = +0.00374  (+5.26 % of unbiased)
+Pixel CSV rows: 279,240  |  valid ROI pixels (roistats D): 279,245
+  Pixel-centre check: x mod 10 = 5.0 m (expected 5 m for pixel centres; whole-pixel shifts: see GRID CHECK)
+  Map span: 5,970 m x 5,970 m (expected ~6,000 m for BUFFER_M = 3000 m)
+  Grid: 598 rows x 598 cols, 279,240 filled cells
+Graphic saved: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143/ndvi-hstgrm_2020-11-29_lat35.203583_lon-106.313143.png
+
+ 
+Important
+Figures are displayed in the Plots pane by default. To make them also appear inline in the console, you need to uncheck "Mute inline plotting" under the options menu of Plots.
+   <= 0.25  (bare / excluded)      26.5%
+  0.25 - 0.40  (sparse veg)       39.6%
+  0.40 - 0.60  (moderate veg)     28.4%
+  0.60 - 0.80  (dense veg)         4.8%
+  > 0.80  (very dense veg)         0.7%
+  NDBI (pixel CSV): mean 0.008, median 0.012, > 0: 56.7% of pixels
+Map saved: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143/map_2020-11-29_lat35.203583_lon-106.313143.html
+
+All outputs in: /home/bruce-vdb/Desktop/eod_2020-11-29_lat35.203583_lon-106.313143
+Grid check: every .tif agrees with the pixel CSV at the same x/y.
+Done.

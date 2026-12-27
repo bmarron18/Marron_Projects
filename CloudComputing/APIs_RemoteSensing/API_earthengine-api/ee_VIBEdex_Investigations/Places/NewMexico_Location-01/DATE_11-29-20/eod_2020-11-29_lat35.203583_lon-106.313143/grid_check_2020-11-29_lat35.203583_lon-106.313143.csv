@@ -1,0 +1,5 @@
+product,tif,compared,sub_pixel_offset_px,n_csv_pixels,agree_pct,best_shift_row,best_shift_col,best_agree_pct,n_mismatch,n_csv_value_tif_nodata,n_tif_value_csv_empty,n_outside_tif,n_tif_valid,n_tif_not_in_csv,x0,y0,nrows,ncols,same_pixel_centres,result
+ndvi,ndvi_2020-11-29_lat35.203583_lon-106.313143.tif,ndvi,0.0,279240,100.0,0,0,100.0,0,0,0,0,280328,1088,377470.0,3899410.0,600,600,True,OK
+raoq,raoq_2020-11-29_lat35.203583_lon-106.313143.tif,raoq,0.0,279240,100.0,0,0,100.0,0,0,0,0,280328,1088,377470.0,3899410.0,600,600,True,OK
+ndbi,ndbi_2020-11-29_lat35.203583_lon-106.313143.tif,ndbi,0.0,279240,100.0,0,0,100.0,0,0,0,0,280328,1088,377470.0,3899410.0,600,600,True,OK
+mesh,mesh_2020-11-29_lat35.203583_lon-106.313143.tif,ndvi > 0.6  <->  patch_id > 0,0.0,279240,100.0,0,0,100.0,0,0,0,0,280328,1088,377470.0,3899410.0,600,600,True,OK

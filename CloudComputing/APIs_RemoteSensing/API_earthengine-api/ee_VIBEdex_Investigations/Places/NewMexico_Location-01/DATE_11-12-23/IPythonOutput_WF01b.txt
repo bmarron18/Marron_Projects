@@ -1,0 +1,180 @@
+Title:          IPython Output
+Project:        Remote Sensing for Ag
+Investigation:  NewMexico_2023-11-12_lat35.203583_lon-106.313143
+Author:         bmarron
+Created:        26 Dec 2026
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_RemoteSensing/API_earthengine-api/ee_VIBEdex_Investigations/Places/NewMexico_Location-01/RL_WF01b_v3.2.py --wdir
+Run tag: 2023-11-12_lat35.203583_lon-106.313143   date: 2023-11-12
+  [NDVI] input: GeoTIFF ndvi_2023-11-12_lat35.203583_lon-106.313143.tif
+  [RAOQ] input: GeoTIFF raoq_2023-11-12_lat35.203583_lon-106.313143.tif
+  [NDBI] input: GeoTIFF ndbi_2023-11-12_lat35.203583_lon-106.313143.tif
+Preflight check OK: all required input files found for 2023-11-12_lat35.203583_lon-106.313143.
+roistats_2023-11-12_lat35.203583_lon-106.313143.csv: columns match the v3.0 letters A-R.
+
+==============================================================
+  PART A  |  NDVI  |  2023-11-12_lat35.203583_lon-106.313143
+==============================================================
+input: GeoTIFF ndvi_2023-11-12_lat35.203583_lon-106.313143.tif
+raw shape: (600, 600), nodata: -9999.0
+Class scheme for NDVI: fixed, classes (a, b], 5 classes
+CRS: EPSG:32613
+ring centre: E 380467.5, N 3896409.8  |  lat/lon 35.203583, -106.313143
+Saved tags to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDVI/ndvi-tags_2023-11-12_lat35.203583_lon-106.313143.txt
+Grid check [NDVI: ndvi_2023-11-12_lat35.203583_lon-106.313143.tif vs column 'ndvi'] vs ppbands+ppstats_2023-11-12_lat35.203583_lon-106.313143.csv: sub-pixel offset 0.000 px | agreement 100.000 % of 279,240 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,088 of 280,328
+  -> OK: same pixel centres AND same values at the same x/y.
+Saved: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDVI/ndvi-hstgrm_2023-11-12_lat35.203583_lon-106.313143.png
+
+ 
+Important
+Figures are displayed in the Plots pane by default. To make them also appear inline in the console, you need to uncheck "Mute inline plotting" under the options menu of Plots.
+ Saved: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDVI/ndvi-class-map_2023-11-12_lat35.203583_lon-106.313143.png
+NDVI: valid pixels: 280,328 of 360,000
+min -0.193 | max 0.912 | mean 0.336 | median 0.315 | std 0.132
+<= 0.25  (bare / excluded): 29.3%
+0.25 - 0.40  (sparse veg): 42.9%
+0.40 - 0.60  (moderate veg): 24.3%
+0.60 - 0.80  (dense veg): 2.7%
+> 0.80  (very dense veg): 0.9%
+            x          y  ndvi-in-tif
+301  380485.0  3899405.0     0.380846
+302  380495.0  3899405.0     0.421076
+303  380505.0  3899405.0     0.451056
+304  380515.0  3899405.0     0.392076
+305  380525.0  3899405.0     0.326544
+rows: 280,328
+Saved table to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDVI/ndvi-ppstat_2023-11-12_lat35.203583_lon-106.313143.csv
+All outputs in: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDVI
+
+==============================================================
+  PART A  |  RAOQ  |  2023-11-12_lat35.203583_lon-106.313143
+==============================================================
+input: GeoTIFF raoq_2023-11-12_lat35.203583_lon-106.313143.tif
+raw shape: (600, 600), nodata: -9999.0
+Class scheme for RAOQ: quantile, classes (a, b] (default scheme: no CLASS_SCHEMES entry), 5 classes
+CRS: EPSG:32613
+ring centre: E 380467.5, N 3896409.8  |  lat/lon 35.203583, -106.313143
+Saved tags to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/RAOQ/raoq-tags_2023-11-12_lat35.203583_lon-106.313143.txt
+Grid check [RAOQ: raoq_2023-11-12_lat35.203583_lon-106.313143.tif vs column 'raoq'] vs ppbands+ppstats_2023-11-12_lat35.203583_lon-106.313143.csv: sub-pixel offset 0.000 px | agreement 100.000 % of 279,240 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,088 of 280,328
+  -> OK: same pixel centres AND same values at the same x/y.
+Saved: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/RAOQ/raoq-hstgrm_2023-11-12_lat35.203583_lon-106.313143.png
+Saved: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/RAOQ/raoq-class-map_2023-11-12_lat35.203583_lon-106.313143.png
+RAOQ: valid pixels: 280,328 of 360,000
+min 0.002 | max 0.297 | mean 0.052 | median 0.044 | std 0.031
+0.002 - 0.029  (very low): 20.0%
+0.029 - 0.039  (low): 20.0%
+0.039 - 0.051  (moderate): 20.0%
+0.051 - 0.070  (high): 20.0%
+0.070 - 0.297  (very high): 20.0%
+            x          y  raoq-in-tif
+301  380485.0  3899405.0     0.094344
+302  380495.0  3899405.0     0.079472
+303  380505.0  3899405.0     0.058531
+304  380515.0  3899405.0     0.044838
+305  380525.0  3899405.0     0.074606
+rows: 280,328
+Saved table to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/RAOQ/raoq-ppstat_2023-11-12_lat35.203583_lon-106.313143.csv
+All outputs in: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/RAOQ
+
+==============================================================
+  PART A  |  NDBI  |  2023-11-12_lat35.203583_lon-106.313143
+==============================================================
+input: GeoTIFF ndbi_2023-11-12_lat35.203583_lon-106.313143.tif
+raw shape: (600, 600), nodata: -9999.0
+Class scheme for NDBI: fixed, classes (a, b], 6 classes
+CRS: EPSG:32613
+ring centre: E 380467.5, N 3896409.8  |  lat/lon 35.203583, -106.313143
+Saved tags to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDBI/ndbi-tags_2023-11-12_lat35.203583_lon-106.313143.txt
+Grid check [NDBI: ndbi_2023-11-12_lat35.203583_lon-106.313143.tif vs column 'ndbi'] vs ppbands+ppstats_2023-11-12_lat35.203583_lon-106.313143.csv: sub-pixel offset 0.000 px | agreement 100.000 % of 279,240 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,088 of 280,328
+  -> OK: same pixel centres AND same values at the same x/y.
+Saved: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDBI/ndbi-hstgrm_2023-11-12_lat35.203583_lon-106.313143.png
+Saved: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDBI/ndbi-class-map_2023-11-12_lat35.203583_lon-106.313143.png
+NDBI: valid pixels: 280,328 of 360,000
+min -0.447 | max 0.494 | mean 0.011 | median 0.018 | std 0.092
+<= -0.20  (dense veg / water): 2.7%
+-0.20 - 0.00  (vegetated, non built-up): 37.9%
+0.00 - 0.10  (low built-up / mixed): 45.8%
+0.10 - 0.20  (moderate built-up / bare soil): 13.1%
+0.20 - 0.30  (high built-up / bare soil): 0.6%
+> 0.30  (very high built-up / bare rock): 0.0%
+            x          y  ndbi-in-tif
+301  380485.0  3899405.0     0.047700
+302  380495.0  3899405.0     0.047700
+303  380505.0  3899405.0     0.030508
+304  380515.0  3899405.0     0.030508
+305  380525.0  3899405.0     0.051294
+rows: 280,328
+Saved table to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDBI/ndbi-ppstat_2023-11-12_lat35.203583_lon-106.313143.csv
+All outputs in: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDBI
+
+==============================================================
+  PART B  |  MESH  |  2023-11-12_lat35.203583_lon-106.313143
+==============================================================
+MESH GeoTIFF : /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/mesh_2023-11-12_lat35.203583_lon-106.313143.tif
+ROI stats    : /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/roistats_2023-11-12_lat35.203583_lon-106.313143.csv
+raw shape: (600, 600, 2), GDAL_NODATA: -9999.0
+bands: patch_id = 0, patch_area_m2 = 1
+pixel-count area / band-2 area: median 0.9996 (1 = identical; small deviations from pixelArea / rasterisation)
+CRS: EPSG:32613
+patches: 783 (roistats Q: 805); showing top 20 + other (763)
+MESH from raster: 0.09 ha, relative 0.0000 | roistats P: 0.09 ha, relative (P/C) 0.0000
+Saved tags to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/MESH/mesh-tags_2023-11-12_lat35.203583_lon-106.313143.txt
+Grid check [MESH: patch_id > 0 vs ndvi > 0.6 (O)] vs ppbands+ppstats_2023-11-12_lat35.203583_lon-106.313143.csv: sub-pixel offset 0.000 px | agreement 100.000 % of 279,240 CSV pixels | best shift (row, col) (0, 0) (100.000 %) | CSV value / tif nodata 0 | tif value / CSV empty 0 | tif pixels not in CSV 1,088 of 280,328
+  -> OK: same pixel centres AND same values at the same x/y.
+Saved: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/MESH/mesh-hstgrm_2023-11-12_lat35.203583_lon-106.313143.png
+Saved: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/MESH/mesh-map_2023-11-12_lat35.203583_lon-106.313143.png
+MESH: valid pixels inside ROI (no cloud): 280,328 of 360,000; in a patch: 10,054 (3.6%)
+  #  1 (id     1):        6.923 ha  (  6.9%)
+  #  2 (id     2):        5.923 ha  (  5.9%)
+  #  3 (id     3):        5.532 ha  (  5.5%)
+  #  4 (id     4):        4.326 ha  (  4.3%)
+  #  5 (id     5):        3.492 ha  (  3.5%)
+  #  6 (id     6):        3.341 ha  (  3.3%)
+  #  7 (id     7):        3.311 ha  (  3.3%)
+  #  8 (id     8):        3.181 ha  (  3.2%)
+  #  9 (id     9):        3.161 ha  (  3.2%)
+  # 10 (id    10):        3.131 ha  (  3.1%)
+  # 11 (id    11):        2.987 ha  (  3.0%)
+  # 12 (id    12):        2.841 ha  (  2.8%)
+  # 13 (id    13):        2.461 ha  (  2.5%)
+  # 14 (id    14):        2.281 ha  (  2.3%)
+  # 15 (id    15):        2.251 ha  (  2.2%)
+  # 16 (id    16):        2.111 ha  (  2.1%)
+  # 17 (id    17):        2.061 ha  (  2.1%)
+  # 18 (id    18):        1.851 ha  (  1.8%)
+  # 19 (id    19):        1.657 ha  (  1.7%)
+  # 20 (id    20):        1.311 ha  (  1.3%)
+  other 763 patches  :       36.003 ha  ( 36.0%)
+rows: 280,328  ->  saved table to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/MESH/mesh-ppstat_2023-11-12_lat35.203583_lon-106.313143.csv
+
+============================================================
+  PART C  |  VIBEdex
+============================================================
+
+Enter the number of active growing weeks (1-52): 21
+growing weeks = 21  ->  f = 21/52 = 0.4038
+run-settings tag: ndvi-1-0p25-valid-4-0p6
+d reference limits (frozen D_LIMITS['lat35.203583_lon-106.313143_r3000m|ndvi-1-0p25-valid-4-0p6']):
+  MESH  0.00000 - 0.00010
+  RaoQ  0.02585 - 0.05544
+  2023-11-12: m 0.7072 | A 0.3892 (exp 3.0) | MESH 0.0000 -> 0.333 | RaoQ 0.0521 -> 0.887 | d 0.8736 | VIBEdex 0.005938
+  roistats R VIBEdex = 0.005938 (WF01a): identical.
+
+      date       Lat         Lon  VIBEdex
+2023-11-12 35.203583 -106.313143 0.005938
+
+Saved VIBEdex to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/VIBEdex/VIBEdex_2023-11-12_lat35.203583_lon-106.313143.csv
+Saved components to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/VIBEdex/VIBEdex-components_2023-11-12_lat35.203583_lon-106.313143.csv
+Saved column key to /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/VIBEdex/VIBEdex-column-key_2023-11-12_lat35.203583_lon-106.313143.csv
+All outputs in: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/VIBEdex
+
+============================================================
+  DONE
+============================================================
+   NDVI: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDVI   (source: GeoTIFF ndvi_2023-11-12_lat35.203583_lon-106.313143.tif; grid check: OK (100.00 % agree, best shift (0, 0)))
+   RAOQ: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/RAOQ   (source: GeoTIFF raoq_2023-11-12_lat35.203583_lon-106.313143.tif; grid check: OK (100.00 % agree, best shift (0, 0)))
+   NDBI: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/NDBI   (source: GeoTIFF ndbi_2023-11-12_lat35.203583_lon-106.313143.tif; grid check: OK (100.00 % agree, best shift (0, 0)))
+   MESH: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/MESH   (grid check: OK (100.00 % agree, best shift (0, 0)))
+VIBEdex: /home/bruce-vdb/Desktop/eod_2023-11-12_lat35.203583_lon-106.313143/VIBEdex
