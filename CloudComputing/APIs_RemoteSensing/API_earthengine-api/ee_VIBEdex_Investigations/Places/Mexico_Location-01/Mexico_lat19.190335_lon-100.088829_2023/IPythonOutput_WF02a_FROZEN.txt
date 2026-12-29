@@ -1,0 +1,8 @@
+Title:          IPython Output
+Project:        Remote Sensing for Ag
+Investigation:  Mexico_lat19.190335_lon-100.088829_2023
+Author:         bmarron
+Created:        28 Dec 2026
+
+
+
