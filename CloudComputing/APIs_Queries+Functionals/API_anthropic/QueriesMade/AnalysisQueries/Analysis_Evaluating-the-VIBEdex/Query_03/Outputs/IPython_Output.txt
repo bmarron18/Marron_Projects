@@ -1,0 +1,56 @@
+    Title:          IPython Output
+    Project:        Remote Sensing for Ag
+    Investigation:  Evaluating the VIBEdex
+    Author:         bmarron
+    Created:        30 Dec 2026
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/AnalysisQueries/Analysis_Evaluating-the-VIBEdex/Query_02/A_tmplt_AnalysisQuery_anthropic_v4.1.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+RL_WF01a_v4.0.py                         document   text/plain
+RL_WF01a_description.tex                 document   text/plain
+RL_WF01b_v4.0.py                         document   text/plain
+RL_WF01b_description.tex                 document   text/plain
+RL_WF02a_v4.0.py                         document   text/plain
+RL_WF02a_FROZEN_v4.0.py                  document   text/plain
+RL_WF02a_description.tex                 document   text/plain
+RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py    document   text/plain
+vibe_shared_v4_0.py                      document   text/plain
+
+Uploaded RL_WF01a_v4.0.py [document] -> file_019RKojVnLaPHNgysvjFZJG1
+Uploaded RL_WF01a_description.tex [document] -> file_012XHsCAj53aovndsaYpTRb7
+Uploaded RL_WF01b_v4.0.py [document] -> file_01M9YDpdVGsjJUijkfu7nbiH
+Uploaded RL_WF01b_description.tex [document] -> file_015abvYwd9ETTUJ7m6ifyB3D
+Uploaded RL_WF02a_v4.0.py [document] -> file_01SnLsRUiB9BN7n2CSz9KXjs
+Uploaded RL_WF02a_FROZEN_v4.0.py [document] -> file_013dzyL47JdzaCpeqD81S2xa
+Uploaded RL_WF02a_description.tex [document] -> file_01LroHo748SVsg5akhjwStCn
+Uploaded RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py [document] -> file_01WgUHUhzVEk6XNvHY2XsWHm
+Uploaded vibe_shared_v4_0.py [document] -> file_014MzNTBY5qKDJj8d5Z5V1TV
+Pass 1: message id = msg_011CiYxsx6MKGjwuKa3t6KKH
+Pass 1: stop_reason = end_turn, input tokens = 172454, output tokens = 116488
+Runtime: 13m 35s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF02a_description.tex
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01a_description.tex
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01b_description.tex
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF00_CALIBRATE-VIBEdex-abs_description.tex
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/vibe_shared_description.tex
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> RL_WF02a_description.tex
+  file  -> RL_WF01a_description.tex
+  file  -> RL_WF01b_description.tex
+  file  -> RL_WF00_CALIBRATE-VIBEdex-abs_description.tex
+  file  -> vibe_shared_description.tex
+Deleted RL_WF01a_v4.0.py (file_019RKojVnLaPHNgysvjFZJG1)
+Deleted RL_WF01a_description.tex (file_012XHsCAj53aovndsaYpTRb7)
+Deleted RL_WF01b_v4.0.py (file_01M9YDpdVGsjJUijkfu7nbiH)
+Deleted RL_WF01b_description.tex (file_015abvYwd9ETTUJ7m6ifyB3D)
+Deleted RL_WF02a_v4.0.py (file_01SnLsRUiB9BN7n2CSz9KXjs)
+Deleted RL_WF02a_FROZEN_v4.0.py (file_013dzyL47JdzaCpeqD81S2xa)
+Deleted RL_WF02a_description.tex (file_01LroHo748SVsg5akhjwStCn)
+Deleted RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py (file_01WgUHUhzVEk6XNvHY2XsWHm)
+Deleted vibe_shared_v4_0.py (file_014MzNTBY5qKDJj8d5Z5V1TV)

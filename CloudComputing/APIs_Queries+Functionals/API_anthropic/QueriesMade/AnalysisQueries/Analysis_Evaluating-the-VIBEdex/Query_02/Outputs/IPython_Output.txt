@@ -1,0 +1,46 @@
+    Title:          IPython Output
+    Project:        Remote Sensing for Ag
+    Investigation:  Evaluating the VIBEdex
+    Author:         bmarron
+    Created:        30 Dec 2026
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/AnalysisQueries/Analysis_Evaluating-the-VIBEdex/Query_02/A_tmplt_AnalysisQuery_anthropic_v4.1.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+VIBEdex_critical_review.pdf              document   application/pdf
+RL_WF02a_v3.3.py                         document   text/plain
+RL_WF02a_v3.3_FROZEN.py                  document   text/plain
+RL_WF01a_v3.3.py                         document   text/plain
+RL_WF01b_v3.3.py                         document   text/plain
+
+Uploaded VIBEdex_critical_review.pdf [document] -> file_012d1sNHARvRJVZ7ERj4BmNZ
+Uploaded RL_WF02a_v3.3.py [document] -> file_01J8bLDybYHFFgvwqwvhcxV9
+Uploaded RL_WF02a_v3.3_FROZEN.py [document] -> file_0188ktTkSdzJUW1jAJapSo1N
+Uploaded RL_WF01a_v3.3.py [document] -> file_01G43TK1671zAeXKabh1BKQ3
+Uploaded RL_WF01b_v3.3.py [document] -> file_01H1AcaLUrpf9MDbYQCguSZR
+Pass 1: message id = msg_011CiYpoifB7CzSLnjdDCe75
+Pass 1: stop_reason = end_turn, input tokens = 180934, output tokens = 120947
+Runtime: 13m 22s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/vibe_shared_v4_0.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF02a_v4.0.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF02a_FROZEN_v4.0.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01a_v4.0.py
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/RL_WF01b_v4.0.py
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> vibe_shared_v4_0.py
+  file  -> RL_WF02a_v4.0.py
+  file  -> RL_WF02a_FROZEN_v4.0.py
+  file  -> RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py
+  file  -> RL_WF01a_v4.0.py
+  file  -> RL_WF01b_v4.0.py
+Deleted VIBEdex_critical_review.pdf (file_012d1sNHARvRJVZ7ERj4BmNZ)
+Deleted RL_WF02a_v3.3.py (file_01J8bLDybYHFFgvwqwvhcxV9)
+Deleted RL_WF02a_v3.3_FROZEN.py (file_0188ktTkSdzJUW1jAJapSo1N)
+Deleted RL_WF01a_v3.3.py (file_01G43TK1671zAeXKabh1BKQ3)
+Deleted RL_WF01b_v3.3.py (file_01H1AcaLUrpf9MDbYQCguSZR)

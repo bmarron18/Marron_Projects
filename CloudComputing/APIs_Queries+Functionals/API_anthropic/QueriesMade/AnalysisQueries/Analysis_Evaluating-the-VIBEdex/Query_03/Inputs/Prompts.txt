@@ -1,0 +1,43 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        30 Dec 2026
+      
+
+
+Attached are (i) RL_WF01a_v4.0.py, (ii) RL_WF01a_description.tex, (iii) RL_WF01b_v4.0.py, \
+(iv) RL_WF01b_description.tex, (v) RL_WF02a_v4.0.py, (vi) RL_WF02a_FROZEN_v4.0.py, \
+(vii) RL_WF02a_description.tex, (viii) RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py, and (ix) vibe_shared_v4_0.py \
+Update each of the .tex files given the new v4.0 series of scripts. Keep the format and organization of the .tex \
+files the same and make sure to provide highly detailed descriptions, explanations, and examples for all mathematical \
+entities. Note that RL_WF02a_description.tex can be revised to describe both (v) and (vi). Write completely new \
+description .tex files for items (viii) and (ix) following the format of the other .tex files. Provide copies of all \
+new and revised .tex files. Thank you!
+
+
+"RL_WF01a_v4.0.py",
+"RL_WF01a_description.tex",
+"RL_WF01b_v4.0.py",
+"RL_WF01b_description.tex",
+"RL_WF02a_v4.0.py",
+"RL_WF02a_FROZEN_v4.0.py",
+"RL_WF02a_description.tex",
+"RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py",
+"vibe_shared_v4_0.py",
+
+   
+usr_msg = (
+    "Attached are (i) RL_WF01a_v4.0.py, (ii) RL_WF01a_description.tex, (iii) RL_WF01b_v4.0.py, (iv) "
+    "RL_WF01b_description.tex, (v) RL_WF02a_v4.0.py, (vi) RL_WF02a_FROZEN_v4.0.py, (vii) "
+    "RL_WF02a_description.tex, (viii) RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py, and (ix) "
+    "vibe_shared_v4_0.py Update each of the .tex files given the new v4.0 series of scripts. Keep the "
+    "format and organization of the .tex files the same and make sure to provide highly detailed "
+    "descriptions, explanations, and examples for all mathematical entities. Note that "
+    "RL_WF02a_description.tex can be revised to describe both (v) and (vi). Write completely new "
+    "description .tex files for items (viii) and (ix) following the format of the other .tex files. "
+    "Provide copies of all new and revised .tex files. Thank you!"
+)       
+                         
+
+   # System-level message, Optional (None = no system prompt)
+sys_msg = "You are an expert i) in evaluating complex adaptive systems, ii) in geospatial analysis, iii) in Python, and iv) in writing .tex documents."

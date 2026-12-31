@@ -1,0 +1,112 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\gdef \LT@i {\LT@entry 
+    {1}{108.43008pt}\LT@entry 
+    {1}{157.10922pt}\LT@entry 
+    {1}{171.02606pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Purpose and place in the workflow}{3}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}What changed from v3.2 to v4.0}{3}{subsection.1.1}\protected@file@percent }
+\gdef \LT@ii {\LT@entry 
+    {1}{24.85811pt}\LT@entry 
+    {1}{159.95424pt}\LT@entry 
+    {1}{242.15796pt}}
+\gdef \LT@iii {\LT@entry 
+    {1}{24.85811pt}\LT@entry 
+    {1}{159.95424pt}\LT@entry 
+    {1}{242.15796pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Organisation of the scripts into Spyder cells}{4}{section.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{Cells of RL\_WF02a\_v4.0.py.}}{4}{table.2}\protected@file@percent }
+\newlabel{tab:cells}{{2}{4}{Cells of RL\_WF02a\_v4.0.py}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{Cells of RL\_WF02a\_FROZEN\_v4.0.py.}}{4}{table.3}\protected@file@percent }
+\newlabel{tab:cellsfrozen}{{3}{4}{Cells of RL\_WF02a\_FROZEN\_v4.0.py}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Background: the quantities, explained step by step}{5}{section.3}\protected@file@percent }
+\newlabel{sec:primer}{{3}{5}{Background: the quantities, explained step by step}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Pixels, bands and reflectance}{5}{subsection.3.1}\protected@file@percent }
+\gdef \LT@iv {\LT@entry 
+    {1}{91.35826pt}\LT@entry 
+    {1}{333.20668pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Reading the symbols}{6}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}NDVI: Normalized Difference Vegetation Index}{7}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Activity: the mean squared NDVI excess}{7}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}EVI2 and NIRv: two companion indices}{8}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}NDBI: Normalized Difference Built-up Index}{9}{subsection.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7}Rao's Q: spectral diversity of the vegetation}{9}{subsection.3.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8}Patches, MESH and habitat coherence}{11}{subsection.3.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9}The annual structure: one C and one Q per year}{11}{subsection.3.9}\protected@file@percent }
+\newlabel{sec:structure}{{3.9}{11}{The annual structure: one C and one Q per year}{subsection.3.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.10}Annual activity, gaps and season timing}{12}{subsection.3.10}\protected@file@percent }
+\newlabel{sec:series}{{3.10}{12}{Annual activity, gaps and season timing}{subsection.3.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.11}VIBEdex: the VIBE Index}{13}{subsection.3.11}\protected@file@percent }
+\newlabel{sec:vibe}{{3.11}{13}{VIBEdex: the VIBE Index}{subsection.3.11}{}}
+\@writefile{toc}{\contentsline {paragraph}{Factor $d$, step 1: rescale C and Q to 0--1.}{13}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Factor $d$, step 2: bilinear interpolation between four corner values}{13}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The limits of the baseline.}{13}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Relative value.}{14}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Absolute value.}{14}{section*.6}\protected@file@percent }
+\gdef \LT@v {\LT@entry 
+    {1}{136.88284pt}\LT@entry 
+    {1}{94.51282pt}\LT@entry 
+    {1}{202.32384pt}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Cell-by-cell description of RL\_WF02a\_v4.0.py}{15}{section.4}\protected@file@percent }
+\newlabel{sec:cells}{{4}{15}{Cell-by-cell description of RL\_WF02a\_v4.0.py}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Cell 0 --- Header (docstring)}{15}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Cell 1 --- Imports and CONFIGURATION}{15}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Imports.}{15}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Configuration.}{15}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Overrides.}{16}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sanity checks.}{16}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Cell 2 --- KEYS, TAGS AND D\_LIMITS CHECK}{16}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Cell 3 --- CREDENTIALS, REGION OF INTEREST (ROI), GRID, COLLECTION}{16}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Cell 4 --- OUTPUT FOLDER}{17}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Cell 5 --- Step 1: SEARCH (available dates for the ROI)}{17}{subsection.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Cell 6 --- Step 2: PAUSE-1 (threshold, review, approval)}{17}{subsection.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Helper functions.}{17}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Flow.}{18}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Cell 7 --- Step 3: CREATE CSV-1}{18}{subsection.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9}Cell 8 --- Step 4: GEE GRAPHS + LOCAL FILES}{18}{subsection.4.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.10}Cell 9 --- Step 4: COMPUTE ON GEE}{19}{subsection.4.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What still has to be computed.}{19}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Export mode (default).}{19}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{getInfo mode.}{19}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11}Cell 10 --- Step 4: ASSEMBLE}{19}{subsection.4.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.12}Cell 11 --- Step 5: VIBEdex PER DATE AND PER YEAR}{19}{subsection.4.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Limits.}{19}{section*.16}\protected@file@percent }
+\gdef \LT@vi {\LT@entry 
+    {1}{136.88284pt}\LT@entry 
+    {1}{287.6821pt}}
+\gdef \LT@vii {\LT@entry 
+    {2}{44.93335pt}\LT@entry 
+    {1}{145.72786pt}\LT@entry 
+    {1}{259.22934pt}}
+\@writefile{toc}{\contentsline {paragraph}{VIBEdex per date.}{20}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Vital signs of the year.}{20}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{MAX / MIN flags.}{20}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The roistats table.}{20}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Audit files.}{21}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.13}Cell 12 --- Step 6: X-Y PLOTS (date versus value)}{21}{subsection.4.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.14}Cell 13 --- Step 7: FREQUENCY DISTRIBUTION TABLES}{22}{subsection.4.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Number of classes (Sturges' rule).}{22}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Classes.}{22}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.15}Cell 14 --- Step 8: DONE}{22}{subsection.4.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Cell-by-cell description of RL\_WF02a\_FROZEN\_v4.0.py}{22}{section.5}\protected@file@percent }
+\newlabel{sec:frozen}{{5}{22}{Cell-by-cell description of RL\_WF02a\_FROZEN\_v4.0.py}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Cell 0 --- Header (docstring)}{22}{subsection.5.1}\protected@file@percent }
+\gdef \LT@viii {\LT@entry 
+    {1}{125.50148pt}\LT@entry 
+    {1}{103.04872pt}\LT@entry 
+    {1}{205.16928pt}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Cell 1 --- Imports and CONFIGURATION}{23}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Cell 2 --- RUN RL\_WF02a FOR EVERY YEAR}{23}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Errors.}{23}{section*.24}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Cell 3 --- MULTI-YEAR TABLES}{23}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Files.}{23}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Alarm limits for H.}{23}{section*.26}\protected@file@percent }
+\gdef \LT@ix {\LT@entry 
+    {1}{188.09746pt}\LT@entry 
+    {1}{236.46748pt}}
+\@writefile{toc}{\contentsline {paragraph}{Optional multi-year limits.}{24}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Summary of output files}{24}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Practical notes and observations}{24}{section.7}\protected@file@percent }
+\gdef \@abspage@last{25}

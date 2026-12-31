@@ -1,0 +1,64 @@
+\contentsline {section}{\numberline {1}Purpose and place in the workflow}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}What changed from v3.2 to v4.0}{3}{subsection.1.1}%
+\contentsline {section}{\numberline {2}Organisation of the scripts into Spyder cells}{4}{section.2}%
+\contentsline {section}{\numberline {3}Background: the quantities, explained step by step}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Pixels, bands and reflectance}{5}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Reading the symbols}{6}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}NDVI: Normalized Difference Vegetation Index}{7}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Activity: the mean squared NDVI excess}{7}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}EVI2 and NIRv: two companion indices}{8}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.6}NDBI: Normalized Difference Built-up Index}{9}{subsection.3.6}%
+\contentsline {subsection}{\numberline {3.7}Rao's Q: spectral diversity of the vegetation}{9}{subsection.3.7}%
+\contentsline {subsection}{\numberline {3.8}Patches, MESH and habitat coherence}{11}{subsection.3.8}%
+\contentsline {subsection}{\numberline {3.9}The annual structure: one C and one Q per year}{11}{subsection.3.9}%
+\contentsline {subsection}{\numberline {3.10}Annual activity, gaps and season timing}{12}{subsection.3.10}%
+\contentsline {subsection}{\numberline {3.11}VIBEdex: the VIBE Index}{13}{subsection.3.11}%
+\contentsline {paragraph}{Factor $d$, step 1: rescale C and Q to 0--1.}{13}{section*.2}%
+\contentsline {paragraph}{Factor $d$, step 2: bilinear interpolation between four corner values}{13}{section*.3}%
+\contentsline {paragraph}{The limits of the baseline.}{13}{section*.4}%
+\contentsline {paragraph}{Relative value.}{14}{section*.5}%
+\contentsline {paragraph}{Absolute value.}{14}{section*.6}%
+\contentsline {section}{\numberline {4}Cell-by-cell description of RL\_WF02a\_v4.0.py}{15}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Cell 0 --- Header (docstring)}{15}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Cell 1 --- Imports and CONFIGURATION}{15}{subsection.4.2}%
+\contentsline {paragraph}{Imports.}{15}{section*.7}%
+\contentsline {paragraph}{Configuration.}{15}{section*.8}%
+\contentsline {paragraph}{Overrides.}{16}{section*.9}%
+\contentsline {paragraph}{Sanity checks.}{16}{section*.10}%
+\contentsline {subsection}{\numberline {4.3}Cell 2 --- KEYS, TAGS AND D\_LIMITS CHECK}{16}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Cell 3 --- CREDENTIALS, REGION OF INTEREST (ROI), GRID, COLLECTION}{16}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Cell 4 --- OUTPUT FOLDER}{17}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Cell 5 --- Step 1: SEARCH (available dates for the ROI)}{17}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Cell 6 --- Step 2: PAUSE-1 (threshold, review, approval)}{17}{subsection.4.7}%
+\contentsline {paragraph}{Helper functions.}{17}{section*.11}%
+\contentsline {paragraph}{Flow.}{18}{section*.12}%
+\contentsline {subsection}{\numberline {4.8}Cell 7 --- Step 3: CREATE CSV-1}{18}{subsection.4.8}%
+\contentsline {subsection}{\numberline {4.9}Cell 8 --- Step 4: GEE GRAPHS + LOCAL FILES}{18}{subsection.4.9}%
+\contentsline {subsection}{\numberline {4.10}Cell 9 --- Step 4: COMPUTE ON GEE}{19}{subsection.4.10}%
+\contentsline {paragraph}{What still has to be computed.}{19}{section*.13}%
+\contentsline {paragraph}{Export mode (default).}{19}{section*.14}%
+\contentsline {paragraph}{getInfo mode.}{19}{section*.15}%
+\contentsline {subsection}{\numberline {4.11}Cell 10 --- Step 4: ASSEMBLE}{19}{subsection.4.11}%
+\contentsline {subsection}{\numberline {4.12}Cell 11 --- Step 5: VIBEdex PER DATE AND PER YEAR}{19}{subsection.4.12}%
+\contentsline {paragraph}{Limits.}{19}{section*.16}%
+\contentsline {paragraph}{VIBEdex per date.}{20}{section*.17}%
+\contentsline {paragraph}{Vital signs of the year.}{20}{section*.18}%
+\contentsline {paragraph}{MAX / MIN flags.}{20}{section*.19}%
+\contentsline {paragraph}{The roistats table.}{20}{section*.20}%
+\contentsline {paragraph}{Audit files.}{21}{section*.21}%
+\contentsline {subsection}{\numberline {4.13}Cell 12 --- Step 6: X-Y PLOTS (date versus value)}{21}{subsection.4.13}%
+\contentsline {subsection}{\numberline {4.14}Cell 13 --- Step 7: FREQUENCY DISTRIBUTION TABLES}{22}{subsection.4.14}%
+\contentsline {paragraph}{Number of classes (Sturges' rule).}{22}{section*.22}%
+\contentsline {paragraph}{Classes.}{22}{section*.23}%
+\contentsline {subsection}{\numberline {4.15}Cell 14 --- Step 8: DONE}{22}{subsection.4.15}%
+\contentsline {section}{\numberline {5}Cell-by-cell description of RL\_WF02a\_FROZEN\_v4.0.py}{22}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Cell 0 --- Header (docstring)}{22}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Cell 1 --- Imports and CONFIGURATION}{23}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Cell 2 --- RUN RL\_WF02a FOR EVERY YEAR}{23}{subsection.5.3}%
+\contentsline {paragraph}{Errors.}{23}{section*.24}%
+\contentsline {subsection}{\numberline {5.4}Cell 3 --- MULTI-YEAR TABLES}{23}{subsection.5.4}%
+\contentsline {paragraph}{Files.}{23}{section*.25}%
+\contentsline {paragraph}{Alarm limits for H.}{23}{section*.26}%
+\contentsline {paragraph}{Optional multi-year limits.}{24}{section*.27}%
+\contentsline {section}{\numberline {6}Summary of output files}{24}{section.6}%
+\contentsline {section}{\numberline {7}Practical notes and observations}{24}{section.7}%

@@ -1,0 +1,72 @@
+Title:          Prompt
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        30 Dec 2026
+      
+
+
+Attached are (i) VIBEdex_critical_review.pdf, (ii) RL_WF02a_v3.3.py, (iii) RL_WF02a_v3.3_FROZEN.py, \
+(iv) RL_WF01a_v3.3.py  (v) RL_WF01b_v3.3.py. A critical review of the VIBE Index (VIBEdex) resulted in a \
+series of recommended changes to the computational structure of the VIBE Index. Please review the attached \
+documents and make nearly all recommended changes as stated in (i) to the three .py scripts. Note that while the \
+three scripts calculate and/or use VIBEdex, they operate at different time scales: RL_WF02a_*.py is designed \
+to collect a single year's worth of EOD from a specific site, and when run over multiple years, the VIBEdex outputs \
+from RL_WF02a_*.py per year can be aggragated for subsequent trend analysis (median-based Seasonal Kendall \
+and seasonal Sen slope) per site. WF01a_*.py and WF01b_*.py are designed to drill down with details about a specific \
+site on a particular date. The specific workflow is: (a) Run RL_WF02a_*.py for the ROI and the sits (a one-year period \
+considered to be the baseline year); (b) Copy the D_LIMITS entry from the output from RL_WF02a_*.py into \
+RL_WF02a_FROZEN_*.py, WF01a_*.py, and into WF01b_*.py; (c) Run RL_WF02a_FROZEN_*.py for multiple years \
+(at least seven); (d) Run analytical scripts (not attached) showing changes in VIBEdex medians \
+per year using Seasonal Kendall, seasonal Sen and permutation-p on VIBEdex medians; and finally, (e) Run WF01a_*.py \
+and WF01b_*.py for the ROI on a single date, if desired. With respect to the request above for making nearly all \
+recommended changes, best options, additions, and fixes as stated in (i), here are the deviations: 1. In addition to \
+a relative VIBEdex per ROI, I want to calculate an absolute VIBEdex value that can be compared to other locations, \
+albeit with fundamentally different ecologies. This absolute VIBEdex will be calibrated against some of the Earth's \
+most productive and biodiverse regions and will serve as a kind of what-is-possible indicator. 2. T_mesh >= 0.45. \
+3. Calculate both EVI2 and NIRv 4. Leave NDBI as is. 5. Use several bands for Rao's Q and standardised the bands with \
+fixed constants. The remaining portions of each script should be maintained as they are; all scripts currently run \
+perfectly. Any and all changes should be harmonized between the scripts; that is, use the same variables and code \
+structure for all scripts. All modified scripts should carry a v.4.0 label. Provide copies of the new v.4.0 scripts. \
+Thank you!
+
+
+"VIBEdex_critical_review.pdf",
+"RL_WF02a_v3.3.py",
+"RL_WF02a_v3.3_FROZEN.py",
+"RL_WF01a_v3.3.py",
+"RL_WF01b_v3.3.py",
+
+          
+usr_msg = (
+    "Attached are (i) VIBEdex_critical_review.pdf, (ii) RL_WF02a_v3.3.py, (iii) RL_WF02a_v3.3_FROZEN.py, "
+    "(iv) RL_WF01a_v3.3.py (v) RL_WF01b_v3.3.py. A critical review of the VIBE Index (VIBEdex) resulted "
+    "in a series of recommended changes to the computational structure of the VIBE Index. Please review "
+    "the attached documents and make nearly all recommended changes as stated in (i) to the three .py "
+    "scripts. Note that while the three scripts calculate and/or use VIBEdex, they operate at different "
+    "time scales: RL_WF02a_*.py is designed to collect a single year's worth of EOD from a specific "
+    "site, and when run over multiple years, the VIBEdex outputs from RL_WF02a_*.py per year can be "
+    "aggragated for subsequent trend analysis (median-based Seasonal Kendall and seasonal Sen slope) per "
+    "site. WF01a_*.py and WF01b_*.py are designed to drill down with details about a specific site on a "
+    "particular date. The specific workflow is: (a) Run RL_WF02a_*.py for the ROI and the sits (a "
+    "one-year period considered to be the baseline year); (b) Copy the D_LIMITS entry from the output "
+    "from RL_WF02a_*.py into RL_WF02a_FROZEN_*.py, WF01a_*.py, and into WF01b_*.py; (c) Run "
+    "RL_WF02a_FROZEN_*.py for multiple years (at least seven); (d) Run analytical scripts (not attached) "
+    "showing changes in VIBEdex medians per year using Seasonal Kendall, seasonal Sen and permutation-p "
+    "on VIBEdex medians; and finally, (e) Run WF01a_*.py and WF01b_*.py for the ROI on a single date, if "
+    "desired. With respect to the request above for making nearly all recommended changes, best options, "
+    "additions, and fixes as stated in (i), here are the deviations: 1. In addition to a relative "
+    "VIBEdex per ROI, I want to calculate an absolute VIBEdex value that can be compared to other "
+    "locations, albeit with fundamentally different ecologies. This absolute VIBEdex will be calibrated "
+    "against some of the Earth's most productive and biodiverse regions and will serve as a kind of "
+    "what-is-possible indicator. 2. T_mesh >= 0.45. 3. Calculate both EVI2 and NIRv 4. Leave NDBI as is. "
+    "5. Use several bands for Rao's Q and standardised the bands with fixed constants. The remaining "
+    "portions of each script should be maintained as they are; all scripts currently run perfectly. Any "
+    "and all changes should be harmonized between the scripts; that is, use the same variables and code "
+    "structure for all scripts. All modified scripts should carry a v.4.0 label. Provide copies of the "
+    "new v.4.0 scripts. Thank you!"
+)
+
+
+
+   # System-level message, Optional (None = no system prompt)
+sys_msg = "You are an expert i) in evaluating complex adaptive systems, ii) in geospatial analysis, iii) in Python, and iv) in writing .tex documents."

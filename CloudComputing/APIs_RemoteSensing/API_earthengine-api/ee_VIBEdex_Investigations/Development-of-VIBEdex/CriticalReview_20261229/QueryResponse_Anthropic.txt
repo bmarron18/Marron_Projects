@@ -1,0 +1,30 @@
+======================================================================
+ Run        : 2026-12-29 20:26:23
+ Runtime    : 3m 50s  (streaming only; uploads not included)
+ Model      : claude-opus-5-6
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011CiX7rA2S49iwZXdW7fiqk  (pass 1)
+ Input      : RL_WF02a_v3.3.py [document]
+              RL_WF02a_v3.2_description.pdf [document]
+ Output     : VIBEdex_critical_review.tex  (756 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+I reviewed the script and the PDF by reading them. I did not run the script or query Earth Engine. All numbers in the report come from your documents or from short hand calculations shown there.
+
+**Main conclusions**
+- The idea of a simple, non-causal "thermometer" is sound. The current formula is a reasonable greenness-and-structure score, but not yet a health metric.
+- **VIBEdex can rise when land degrades.** If half the ROI drops from NDVI 0.30 to 0.24, VIBEdex rises by about 39% with d held fixed.
+- **The exponent bins create jumps.** VIBEdex jumps by 58% at A = 0.4 and by 29% at A = 0.6.
+- **Limits derived each year hide change.** A uniform year-to-year decline in MESH or Rao's Q leaves d unchanged.
+- **Rao's Q rewards the edges that fragmentation creates.** This works against your own assumption about fragmentation.
+- **The oscillator mapping needs repair.** The report derives a version that needs no typed growing weeks and no exponent bins.
+
+**Check these before your next run**
+- **Reused results:** changing `BUFFER_M`, `EXPORT_CRS` or `EXPORT_SCALE` silently reuses old per-date files, because none of these is checked.
+- **Tiputini projection:** the PDF lists EPSG:32614 for this site, but the correct zone is EPSG:32718. If 32614 was used, recompute that run and its frozen limits.
+- **T_mesh:** the code uses a strict `> 0.45`, not `>=`. The difference is negligible, but the documentation should match. The PDF and some script comments still show 0.60 and 8-neighbour tags.
+
+The literature references are from memory, so please verify them before citing. Compile the file twice with pdflatex.
+
+[File saved: VIBEdex_critical_review.tex (756 lines)]

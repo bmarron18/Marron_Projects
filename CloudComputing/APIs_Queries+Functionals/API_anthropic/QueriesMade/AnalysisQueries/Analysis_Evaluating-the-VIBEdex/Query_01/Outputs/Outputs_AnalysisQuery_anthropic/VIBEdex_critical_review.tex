@@ -1,0 +1,756 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.14}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{3em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\Tmesh}{T_{\mathrm{mesh}}}
+\newcommand{\Mrel}{\mathrm{MESH}_{\mathrm{rel}}}
+
+\newtcolorbox{finding}[1]{colback=blue!3,colframe=blue!45!black,
+  fonttitle=\bfseries,title={#1},breakable}
+\newtcolorbox{example}[1]{colback=black!3,colframe=black!65,
+  fonttitle=\bfseries,title={#1},breakable}
+
+\lstset{language=Python,basicstyle=\ttfamily\small,columns=fullflexible,
+  keepspaces=true,breaklines=true,frame=single,backgroundcolor=\color{black!3},
+  commentstyle=\color{green!40!black},showstringspaces=false}
+
+\title{\textbf{Critical Review of the VIBE Index (VIBEdex)}\\[4pt]
+\large Concept, mathematics, ecology and implementation\\
+(\texttt{RL\_WF02a\_v3.3.py} and the v3.2 description)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Summary}
+
+VIBEdex is intended as a landscape thermometer: a simple, non-causal signal of
+qualitative change in ecosystem health. That aim is legitimate and useful.
+Complex adaptive systems are often better tracked by a few well-chosen
+aggregate signals than by many detailed ones.
+
+\textbf{Overall judgement.} In its present form,
+\[
+\mathrm{VIBEdex}=m\,f^{2}A^{e}d ,
+\]
+VIBEdex is a reasonable index of \emph{canopy greenness modified by spatial
+structure}. It is not yet a health metric, because it has properties that can
+hide or even reverse a real change. All of these can be corrected without
+giving up simplicity.
+
+\begin{finding}{The six findings that matter most}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item \textbf{VIBEdex can rise when the landscape degrades}, because $A$
+  averages only the pixels that remain above the NDVI threshold
+  (Section~\ref{sec:selection}).
+\item \textbf{The exponent bins create artificial jumps} of 58\,\% at $A=0.4$
+  and 29\,\% at $A=0.6$ (Section~\ref{sec:exponent}).
+\item \textbf{Limits derived separately each year remove the change you want
+  to detect} (Section~\ref{sec:limits}).
+\item \textbf{Rao's Q rewards the edges that fragmentation creates}, which
+  opposes the assumption that fragmentation is harmful
+  (Section~\ref{sec:rao}).
+\item \textbf{The oscillator mapping is incomplete}: $f$ is a season length,
+  not a frequency, and $A$ is a level, not an amplitude
+  (Section~\ref{sec:sho}).
+\item \textbf{One year of single-date values cannot show resilience or
+  sustainability.} These need several years and a baseline
+  (Section~\ref{sec:time}).
+\end{enumerate}
+\end{finding}
+
+Section~\ref{sec:proposal} proposes a revised index that addresses these points,
+removes the typed growing weeks and the exponent bins, and reads like a
+thermometer, with 100 as the site's normal value.
+
+\textbf{Basis of this review.} The script and the PDF were read, not executed.
+Numerical examples are hand calculations. Those marked \emph{illustrative} use
+invented but plausible inputs.
+
+\section{What is sound and should be kept}
+
+\begin{itemize}[itemsep=2pt]
+\item \textbf{A coarse, non-causal signal.} Body temperature does not diagnose
+  an illness, but it tells you to look. This is a defensible role for VIBEdex.
+\item \textbf{A multiplicative form.} A landscape without vegetation scores
+  zero, and a high value in one factor cannot fully replace a missing one.
+\item \textbf{Structure as well as greenness.} Including MESH and Rao's Q goes
+  beyond a plain NDVI time series.
+\item \textbf{A smooth, monotonic $d$.} Bilinear interpolation is much better
+  than High/Low classes.
+\item \textbf{Good engineering.} The fixed 10\,m grid, one shared code block, the
+  settings tag, the audit table and explicit no-data handling are strengths.
+\end{itemize}
+
+\section{The conceptual foundation}
+
+\subsection{The harmonic oscillator analogy}\label{sec:sho}
+
+The energy of a simple harmonic oscillator with mass $m$, frequency $f$ and
+amplitude $A$ is
+\[
+E=\tfrac12 m\omega^{2}A^{2}=2\pi^{2}\,m f^{2}A^{2},\qquad \omega=2\pi f .
+\]
+VIBEdex keeps the form $mf^{2}A^{2}$, but the quantities do not match their
+physical roles.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Symbol & Physical meaning & What the script uses \\
+\midrule
+$m$ & inertia of the oscillating body & share of valid pixels with
+      NDVI $>0.25$; acceptable as ``amount of living surface'' \\
+$f$ & cycles per unit time & growing weeks$/52$: the \emph{fraction of the year}
+      that is active. The seasonal frequency itself is about one cycle per year
+      in most places \\
+$A$ & maximum displacement from equilibrium & mean NDVI on \emph{one date}: a
+      level, not a displacement or an amplitude \\
+$E$ & constant during a cycle & VIBEdex changes from date to date \\
+$d$ & not present & empirical structure factor \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Three consequences follow.
+
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Energy belongs to a cycle, not to a date.} A single-date VIBEdex
+  resembles the potential energy at one moment. The oscillator argument supports
+  an \emph{annual} value.
+\item \textbf{The literal amplitude would be a poor health measure.} Annual
+  crops swing from bare soil to full canopy and have a large amplitude.
+  Evergreen forest has a small one. The energy term therefore has to include
+  the level as well as the swing.
+\item \textbf{Ecosystems are driven and dissipative.} Solar and rainfall
+  forcing maintain the cycle. A damped, driven oscillator is the closer analogy:
+  \[
+  \ddot{x}+2\zeta\omega_0\dot{x}+\omega_0^{2}x=F(t).
+  \]
+  Its damping describes the return to normal after a shock, which is a natural
+  route to \emph{resilience}.
+\end{enumerate}
+
+\begin{finding}{A repair that keeps the oscillator idea}
+Let $x$ be the NDVI excess of a pixel above bare soil. Its mean square over the
+year, for $x(t)=\mu+a\cos(\omega t)$, is
+\[
+\overline{x^{2}}=\mu^{2}+\tfrac12 a^{2}.
+\]
+This contains both the level $\mu$ (evergreen systems) and the swing $a$
+(seasonal systems), so one formula serves tropical and temperate sites.
+
+If a share $m$ of the pixels has excess $x_A$ for a fraction $f$ of the year,
+and zero otherwise, the mean over space and time is
+\[
+\langle x^{2}\rangle=m\,f\,x_A^{2}.
+\]
+The structure of VIBEdex therefore emerges \emph{by itself}, with $f$ to the
+first power. No typed growing weeks and no exponent bins are needed.
+\end{finding}
+
+\subsection{The body-temperature analogy}
+
+Body temperature works because it has four properties that VIBEdex lacks today.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+Thermometer & VIBEdex at present \\
+\midrule
+Fixed scale, the same every year & Scale of $d$ is re-derived from each run
+  unless limits are frozen \\
+Known normal value & No reference value \\
+Both too high and too low signal illness & Higher is always better \\
+Measured under standard conditions & Mixed with season, rainfall, snow, haze and
+  cloud gaps \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The one-sided scale matters in agroecosystems. Irrigated monoculture, invasive
+plants and woody encroachment can all be very green.
+
+\begin{example}{Illustrative: greenness is not health}
+With the same $f$ for both sites:\\
+Irrigated monoculture, $m=0.98$, $A=0.85$ ($e=2$), $d=0.8$:
+$0.98\times0.7225\times0.8=0.566$.\\
+Diverse dry grassland, $m=0.60$, $A=0.40$ ($e=2.5$), best possible $d=1.3$:
+$0.60\times0.1012\times1.3=0.079$.\\
+The monoculture scores about 7 times higher. Raw values should not be used to
+rank different landscapes. Each site should be compared with \emph{its own
+potential}.
+\end{example}
+
+\textbf{Weather.} A dry year lowers VIBEdex without any lasting loss of health.
+Adjusting for rainfall is not a search for causes. It is the equivalent of
+taking a temperature at rest.
+
+\subsection{The oak-leaf analogy: timing is missing}
+
+The white oak cue is about \emph{when} something happens. An oscillator also has
+a phase, but VIBEdex has no timing component. The dates of green-up, peak and
+senescence would be a simple addition and the one closest to the indigenous
+practice that inspired the index.
+
+\subsection{What VIBEdex can and cannot claim}
+
+A satellite sees the top of the canopy. It does not see soil biota, fauna, roots
+or water quality. ``Total life force'' is better treated as the motivation than
+as the measured quantity.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+Claim & Supported now? & What would support it \\
+\midrule
+Productivity & Partly: greenness is a proxy & annual integral; comparison with
+  GPP or yield data \\
+Fragmentation & Partly: MESH, but mixed with season and cloud & fixed habitat
+  mask \\
+Diversity & Weakly: depends on the Spectral Variability Hypothesis & local field
+  check \\
+Resilience & No & recovery rate after disturbance, over several years \\
+Sustainability & No & multi-year trend after rainfall adjustment \\
+Ecosystem services & No: not measured directly & calibration for each service \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Suggested definition.} \emph{VIBEdex is a qualitative index of
+photosynthetic canopy activity and its spatial organisation, expressed relative to
+the normal condition of the same landscape.}
+
+\section{The mathematics}
+
+\subsection{Degradation can raise the index}\label{sec:selection}
+
+$A$ uses only pixels with NDVI $>0.25$. When weak pixels fall below the
+threshold, they leave the average and $A$ goes up.
+
+\begin{example}{Illustrative: half the landscape degrades}
+Equal pixel brightness; $f$ and $d$ unchanged. Half the ROI has NDVI 0.70 and
+half has 0.30.\\
+\textbf{Before:} $m=1$, $A=0.50$, $e=2.5$: $mA^{e}=0.177$.\\
+The weak half then declines from 0.30 to 0.24.\\
+\textbf{After:} $m=0.5$, $A=0.70$, $e=2$: $mA^{e}=0.245$.\\
+\textbf{VIBEdex rises by 39\,\% although no pixel improved.} With a constant
+$e=2$ the result is $0.250\to0.245$, so the decline is almost invisible.\\
+The mean square excess proposed in Section~\ref{sec:proposal}, with bare soil at
+0.10, gives $0.200\to0.190$: it falls, as it should.
+\end{example}
+
+The remedy is to square each pixel first and then average over \emph{all} valid
+pixels. The result can never rise when every pixel stays equal or declines.
+Combining the existing columns F and G is not enough, because the selection
+effect is already contained in them.
+
+\textbf{Terminology.} The ratio of means is a \emph{brightness-weighted} mean of
+pixel NDVI, with weight $\rho_{B8}+\rho_{B4}$. It is a valid choice, but it is not
+``unbiased'' in the statistical sense. ``Aggregate NDVI'' would be clearer.
+
+\subsection{The exponent bins}\label{sec:exponent}
+
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Boundary & just below & at the boundary & jump \\
+\midrule
+$A=0.4$ & $0.4^{3.0}=0.0640$ & $0.4^{2.5}=0.1012$ & $+58\,\%$ \\
+$A=0.6$ & $0.6^{2.5}=0.2789$ & $0.6^{2.0}=0.3600$ & $+29\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.78\textwidth,height=6cm,xlabel={$A$},ylabel={$A^{e}$},
+  xmin=0.2,xmax=1,ymin=0,ymax=1,grid=major,legend pos=north west,
+  legend cell align=left]
+\addplot[red,very thick,domain=0.2:0.3999,samples=30]{x^3};
+\addlegendentry{current bins}
+\addplot[blue,dashed,thick,domain=0.2:1,samples=60]{x^2};
+\addlegendentry{constant $e=2$}
+\addplot[red,very thick,domain=0.4:0.5999,samples=30,forget plot]{x^2.5};
+\addplot[red,very thick,domain=0.6:1,samples=30,forget plot]{x^2};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+A shift in NDVI of 0.001, far below measurement noise, can move VIBEdex by more
+than half. Every site crosses these boundaries as it greens up, so the jumps will
+look like ecological events in the date plots.
+
+\begin{itemize}[itemsep=2pt]
+\item \textbf{Best option:} $e=2$ everywhere, as the oscillator requires.
+\item \textbf{If low values should be penalised more:} let $e$ change smoothly,
+  for example by interpolating through $(0.3,\,3.0)$, $(0.5,\,2.5)$ and
+  $(0.8,\,2.0)$. Because $e$ never increases with $A$, $A^{e(A)}$ still
+  always increases for $0<A<1$.
+\end{itemize}
+
+Also note that all contributing pixels have NDVI $>0.25$, so $A$ itself is always
+above 0.25. The part of the first bin from 0.20 to 0.25 is never used, and
+sparse land can never show a truly low $A$.
+
+\subsection{Limits derived from each run}\label{sec:limits}
+
+Percentiles follow any uniform shift or rescaling of the data. If every value $v$
+becomes $\alpha v+\beta$ with $\alpha>0$, then
+\[
+\frac{(\alpha v+\beta)-(\alpha P_5+\beta)}{(\alpha P_{95}+\beta)-(\alpha P_5+\beta)}
+=\frac{v-P_5}{P_{95}-P_5}.
+\]
+
+\begin{finding}{Consequence}
+If MESH is halved on every date of the next year, and limits are derived again,
+$d$ is \textbf{exactly the same}. The loss of connectivity disappears from the
+index. Derived limits also make $d$ non-comparable between sites.
+\end{finding}
+
+\begin{itemize}[itemsep=2pt]
+\item Derive the limits \textbf{once} from a multi-year baseline, freeze them,
+  and use them for all later years at that site.
+\item State this rule in the quick start. It currently advises copying limits
+  only for dates ``within the same sits''. The key has no year, so
+  the code already permits reuse across years.
+\item Set a \textbf{minimum width} for each range. If a variable hardly changes,
+  $P_5$ to $P_{95}$ spans only noise, and $d$ stretches that noise over its full
+  range.
+\item Ten dates are few for a 5th and 95th percentile. Several years of data
+  solve this too.
+\end{itemize}
+
+\subsection{Unequal influence of the factors}
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Factor & Illustrative range & Effect on VIBEdex \\
+\midrule
+$A^{e}$ & $A$ from 0.30 to 0.85 & $27\times$ \\
+$f^{2}$ & 20 to 52 weeks & $6.8\times$ \\
+$m$ & 0.2 to 1.0 & $5\times$ \\
+$d$ & full range, 0.6 to 1.3 & $2.2\times$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+You state that fragmentation has a \emph{massive} effect on ecosystem health, yet
+MESH and Rao's Q together have the smallest influence. MESH alone can change $d$ by
+a factor of only 1.33 (low Rao's Q) to 1.86 (high Rao's Q). The formula and the
+assumption should agree: either widen the corner values or soften the statement.
+The four corner values also need a short written justification.
+
+\subsection{Growing weeks}
+
+\begin{itemize}[itemsep=2pt]
+\item $f$ is typed by the user, and it is squared. Entering 22 instead of 20 weeks
+  raises every VIBEdex value by 21\,\%.
+\item $f$ is constant within a year, so it adds no information to the date plots.
+\item Season length can be measured from the same time series, which removes the
+  subjective input.
+\end{itemize}
+
+\textbf{Error propagation (illustrative).} For independent relative errors,
+\[
+\left(\frac{\sigma_V}{V}\right)^{2}\approx
+\left(\frac{\sigma_m}{m}\right)^{2}+4\left(\frac{\sigma_f}{f}\right)^{2}
++e^{2}\left(\frac{\sigma_A}{A}\right)^{2}+\left(\frac{\sigma_d}{d}\right)^{2}.
+\]
+With errors of 5\,\%, 10\,\%, 3\,\% and 8\,\% and $e=2.5$, the total is about
+23\,\%, and $f$ alone supplies 73\,\% of the variance.
+
+\subsection{One signal counted several times}
+
+$m$, $A$, MESH and Rao's Q all come from the NDVI of the same image. When a
+landscape greens up, $m$, $A$ and MESH all rise together. VIBEdex therefore looks like
+four lines of evidence but may contain only one or two. A correlation matrix or
+principal component analysis of columns F, G, M and P/C would show how many.
+
+\subsection{Readability}
+
+Typical values are very small. With $m=0.6$, 24 growing weeks, $A=0.40$ and
+$d=0.9$, VIBEdex is 0.012. A user cannot tell whether that is good or bad. Expressing
+the result relative to the site's normal value (normal $=100$) solves this.
+
+\section{The structural components}
+
+\subsection{MESH and the new threshold of 0.45}
+
+\textbf{Lowering the threshold to 0.45 is reasonable} for drylands and mixed
+farmland, where 0.60 would exclude much living vegetation. It also has
+consequences:
+
+\begin{itemize}[itemsep=3pt]
+\item \textbf{Closed forest may saturate.} Nearly all pixels exceed 0.45, one
+  patch dominates, and MESH then says little about fragmentation. The
+  $P_5$--$P_{95}$ range can become very narrow (Section~\ref{sec:limits}).
+\item \textbf{Drylands may be very sensitive.} At the Sandia Park site, much of
+  the woodland may have NDVI near 0.45. Small seasonal changes would then move many
+  pixels across the threshold. Check this with the NDVI histogram.
+\item \textbf{Connectivity changes abruptly.} For randomly placed habitat with
+  4-neighbour contact, a landscape-spanning patch appears at a habitat share of
+  about 0.59. Real landscapes are clustered, so the value differs, but the
+  behaviour remains: MESH can shift sharply for a small change in greenness.
+  This is a real property of complex systems, but here phenology can trigger it.
+\item \textbf{Old limits are invalid.} The settings tag is now
+  \code{ndvi-1-0p25-valid-4-0p45}. Limits must be derived again.
+\item \textbf{Operator.} The code uses \code{ndvi.gt(TM)}, i.e.\ strictly
+  $>0.45$, not $\geq0.45$. The numerical effect is negligible, but text and code
+  should agree.
+\end{itemize}
+
+\begin{finding}{Evidence from the Tiputini example}
+The PDF gives Tiputini limits for MESH relative of 0.226 to 0.478 within one year
+(at $\Tmesh=0.60$). For largely continuous rainforest, values this low and this
+variable are unlikely to be real fragmentation. Haze, cloud gaps and pixels close
+to the threshold are more likely causes. Because $d$ is stretched between these
+limits, observation noise can change VIBEdex by up to a factor of about 2.
+\end{finding}
+
+\textbf{Fragmentation should not follow the seasons.} A deciduous forest is not
+fragmented in winter. Compute patches \emph{once per year} from a fixed habitat
+mask, such as the 90th percentile of NDVI over the growing season. This also
+largely removes cloud gaps, which otherwise split patches artificially.
+
+\textbf{Separate amount from configuration.} MESH relative combines how much
+habitat exists with how connected it is. With habitat share
+$p=\sum a_i/A_{\mathrm{total}}$, define coherence
+\[
+C=\frac{\sum a_i^{2}}{\left(\sum a_i\right)^{2}}=\frac{\Mrel}{p^{2}} .
+\]
+In the PDF example (80\,ha of habitat in 100\,ha), three patches give
+$C=0.26/0.64=0.41$, and one patch gives $C=1$. Habitat amount is then counted only
+once, in the activity term.
+
+\textbf{Boundary effect.} Patches are cut at the circle, so large patches are
+underestimated. This is acceptable for one site with a fixed radius, but not when
+comparing different radii.
+
+\subsection{Rao's Q and the Spectral Variability Hypothesis}\label{sec:rao}
+
+\textbf{The hypothesis is conditional.} Published tests show that the relation between
+spectral and biological diversity varies with sensor, scale, season and habitat, and
+that it does not hold in all landscapes. It should be tested at each type of site,
+not assumed.
+
+\textbf{Rao's Q acts as an edge detector.} On one band, in a $3\times3$ window, it is
+the mean NDVI difference between pixel pairs. The largest values occur at roads, field
+margins, clearings and shorelines.
+
+\begin{example}{Illustrative: a road through forest}
+A road one pixel wide (NDVI 0.30) crosses forest (NDVI 0.80). Each window touching it
+contains 3 road and 6 forest pixels:
+\[
+Q=\frac{2\times3\times6}{81}\times0.50=0.222,
+\]
+about ten times the closed-forest values of 0.015--0.03 in the PDF.\\
+If 5\,\% of windows are affected (about 47\,km of road in this ROI), the ROI mean
+rises by about 0.010. That is 85\,\% of the full Tiputini range (0.0119). At
+$\tilde M=0.5$, starting from $\tilde Q=0$, $d$ would rise from 0.70 to 0.96
+unless MESH falls enough to offset it.
+\end{example}
+
+Rao's Q and MESH therefore respond in \emph{opposite} directions to fragmentation, and
+$d$ rewards both. Two remedies are available:
+
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Mask non-vegetated pixels before the window.} The existing function
+  already discards windows with a masked pixel, so this takes one line
+  (Section~\ref{sec:code}). It removes most road and water edges, although boundaries
+  between two vegetation types remain.
+\item \textbf{Use several bands.} \code{compute_raos_q} already accepts
+  a list of bands. Red-edge and SWIR bands separate vegetation types
+  that have the same NDVI. The bands should first be standardised with fixed
+  constants.
+\end{enumerate}
+
+Rao's Q also depends on the NDVI level and is compressed where NDVI saturates, so it is not
+independent of $A$.
+
+\subsection{NDVI as the only spectral basis}
+
+NDVI saturates in dense canopy and is influenced by soil background in sparse
+vegetation: precisely the two extremes represented by Tiputini and Sandia Park.
+Compare the results with EVI2 or NIRv ($\mathrm{NDVI}\times\rho_{B8}$). Both use bands
+that the script already loads.
+
+\subsection{NDBI}
+
+NDBI is calculated but not used in VIBEdex. In drylands it cannot reliably separate
+buildings from bare soil. The mean over pixels with NDBI $>0$ is also hard to
+interpret without knowing how many pixels qualify. That count
+(\code{n_ndbi_high}) is computed but not exported. Export it as a share of
+valid pixels, or drop NDBI.
+
+\section{Time, sampling and data quality}\label{sec:time}
+
+\begin{itemize}[itemsep=3pt]
+\item \textbf{Several years are essential.} Change can only be detected against a
+  baseline. Sentinel-2 surface reflectance offers a multi-year record at most sites;
+  check regional coverage for the earliest years.
+\item \textbf{MAX and MIN mostly show the season.} The maximum date is usually peak
+  green-up. Compare the same time of year between years, or use annual values.
+\item \textbf{Clear dates are unevenly spaced.} The median of approved dates is
+  weighted towards the dry season in many climates. Use time-weighted averages.
+\item \textbf{Cloud gaps bias structure.} Gaps split patches, remove Rao windows
+  and change $A_{\mathrm{total}}$. Use a high clear threshold (for example
+  $\geq0.90$) for structure.
+\item \textbf{Snow.} Cloud Score+ is not designed as a snow mask. Snow can count as
+  valid, non-vegetated land and lower $m$. This is relevant at Sandia Park. Add a
+  snow mask, such as SCL class 11, also in \code{csplus} mode.
+\item \textbf{Water.} Lakes and rivers count in $A_{\mathrm{total}}$ and lower $m$ and
+  MESH. Decide whether to exclude permanent water, and document the choice.
+\item \textbf{Viewing geometry.} Alternate orbits can produce small zigzags in
+  NDVI. Smooth the series before interpreting single dates.
+\end{itemize}
+
+\textbf{Resilience.} With several years of data, two measures are suitable: the time
+needed to return to normal after a known disturbance, and the lag-1 autocorrelation of
+the deseasonalised series, which tends to rise as recovery slows. The second needs
+long, regular, detrended data. It is suggestive, not conclusive.
+
+\section{Proposed revision}\label{sec:proposal}
+
+\begin{finding}{VIBEdex, revised}
+\textbf{1. Activity on date $t$}, over all $N$ valid pixels, with bare-soil NDVI
+$x_0$ (e.g.\ 0.10, fixed for each site):
+\[
+E_t=\frac1N\sum_{i=1}^{N}\bigl[\max(\mathrm{NDVI}_{i,t}-x_0,\,0)\bigr]^{2}
+\]
+\textbf{2. Annual activity}: the mean of $E_t$ interpolated to every day of the
+year. This contains $m$, $f$ and $A$ together.
+\[
+E_{\mathrm{yr}}=\frac1{365}\sum_{t=1}^{365}E_t
+\]
+\textbf{3. Structure}: $d$ from coherence $C$ and vegetation-only Rao's Q, each
+calculated once per year, using \emph{frozen multi-year limits}.\\[4pt]
+\textbf{4. Index and thermometer reading}, relative to the median of the baseline
+years:
+\[
+V=E_{\mathrm{yr}}\;d,\qquad
+H=100\times\frac{V}{V_{\mathrm{ref}}}
+\]
+\end{finding}
+
+$H=100$ means normal for this landscape; both large increases and large decreases
+deserve attention. Alarm limits should come from the normal year-to-year variation of
+the baseline.
+
+\textbf{Report the parts as well as the total.} A small panel of vital signs keeps the
+index interpretable:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lYl@{}}
+\toprule
+Vital sign & Question & Source \\
+\midrule
+Activity $E_{\mathrm{yr}}$ & How much green activity? & all valid pixels \\
+Coherence $C$ & How connected is the habitat? & annual habitat mask \\
+Diversity $Q$ & How varied is the vegetation? & vegetation-only windows \\
+Timing & When do green-up and peak occur? & smoothed series \\
+Recovery & How quickly does it return to normal? & several years \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{A caution.} A site that is already degraded will also have a ``normal'' of 100.
+Where possible, include a less disturbed reference site of the same ecological type.
+
+\section{Implementation}\label{sec:code}
+
+\subsection{Issues found in the script and the PDF}
+
+\begin{enumerate}[itemsep=4pt]
+\item \textbf{Old results can be reused after a change of ROI size or grid (important).}
+  \code{load_local_roistats} checks the date, the settings tag and the NDBI
+  threshold. It does not check \code{BUFFER_M}, \code{EXPORT_CRS} or
+  \code{EXPORT_SCALE}, and none of these is in the folder or file name. After
+  changing the radius from 3000 to 1000\,m, the 3000\,m results are reused silently,
+  and the printed limits are labelled \code{r1000m}. The cloud mask has the same
+  problem, which the script already mentions.
+
+\item \textbf{Tiputini projection (important).} The PDF lists \code{EPSG:32614}
+  (UTM zone 14N) for a site at longitude $-76.15$, latitude $-0.64$. The correct zone
+  is 18S, \code{EPSG:32718}. The site lies about $23^\circ$ from the
+  zone 14 central meridian. There, a nominal 10\,m pixel covers only about 9.2\,m on
+  the ground, and pixel counts are about 18\,\% too high. If this setting was really
+  used, recompute the Tiputini run and its frozen limits. \code{EPSG:32613} is
+  correct for Sandia Park.
+
+\item \textbf{The PDF is out of date for v3.3.} Update $\Tmesh$ from 0.60 to 0.45 in the
+  symbol table, Section 3.6 and the settings table, along with the worked example and all
+  tags. The PDF also shows \code{valid-8-0p6} and describes 8-neighbour patches, while
+  its own settings table has \code{MESH_EIGHT_CONNECTED = False}. The commented
+  example in \code{D_LIMITS} has the same old tag.
+
+\item \textbf{Rao's Q at the ROI edge.} The PDF says that pixels near the ROI edge have
+  no Rao's Q. The script does not clip NDVI before the window, so these pixels do
+  receive a value, using neighbours outside the circle. The code is fine; the text needs
+  correcting.
+
+\item \textbf{Inputs missing from the main table.} Growing weeks and the $d$ limits
+  appear only in the audit file. Without them, VIBEdex cannot be reproduced from
+  \code{roistats_sits-selected}. Add them there, with the radius, projection and
+  cloud mask.
+\end{enumerate}
+
+\subsection{Suggested code changes}
+
+These fragments have not been run. New values must also be added to
+\code{GEE_COLUMNS} and to the roistats schema. Shared code must be changed in WF01a
+and WF01b as well.
+
+\textbf{(a) Separate cached results by ROI and grid} (after \code{OUTPUT_DIR}):
+\begin{lstlisting}
+_mask = re.sub(r"[^A-Za-z0-9]+", "-", CLOUD_MASK_VALUE)
+RUN_ID = f"r{BUFFER_M:g}_{EXPORT_CRS.split(':')[1]}_{EXPORT_SCALE:g}m_{_mask}"
+ROISTATS_DIR = OUTPUT_DIR / f"roistats_per-date_{RUN_ID}"
+# and further down, for the bucket:
+BUCKET_DIR = f"{BUCKET_ROOT}/{SITS_TAG}/{RUN_ID}"
+\end{lstlisting}
+
+\textbf{(b) Activity $E_t$} (in \code{roistats_values}; \code{X0 = 0.10} in the
+configuration):
+\begin{lstlisting}
+excess2 = pp.ndvi.subtract(X0).max(0).pow(2).rename("e")
+activity = ee.Number(excess2.reduceRegion(
+    reducer=ee.Reducer.mean().unweighted(), **RR).get("e"))
+\end{lstlisting}
+
+\textbf{(c) Rao's Q inside vegetation only} (in \code{compute_ppstats}):
+\begin{lstlisting}
+raoq=compute_raos_q(ndvi.updateMask(ndvi.gt(T)).reproject(export_proj),
+                    ["ndvi"], RAOQ_RADIUS_PX)
+\end{lstlisting}
+
+\textbf{(d) Habitat coherence} (after \code{sum_a2}):
+\begin{lstlisting}
+sum_a = ee.Number(patches.aggregate_sum("sum"))
+coherence = ee.Number(ee.Algorithms.If(
+    sum_a.gt(0), sum_a2.divide(sum_a.pow(2).max(1)), NODATA))
+\end{lstlisting}
+
+\textbf{(e) Annual mean from irregular dates}:
+\begin{lstlisting}
+def annual_mean(dates, values):
+    t = pd.to_datetime(pd.Series(list(dates))).dt.dayofyear.to_numpy(float)
+    v = np.asarray(values, dtype=float)
+    ok = np.isfinite(v)
+    if not ok.any():
+        return np.nan
+    return float(np.interp(np.arange(1, 366), t[ok], v[ok], period=365).mean())
+\end{lstlisting}
+Long gaps are bridged by straight lines, so report the longest gap next to the result.
+
+\textbf{(f) Smooth exponent}, only if the present formula is kept:
+\begin{lstlisting}
+def a_exponent(a):
+    if not (0.0 < a <= 1.0):
+        return np.nan
+    return float(np.interp(a, [0.3, 0.5, 0.8], [3.0, 2.5, 2.0]))
+\end{lstlisting}
+
+\section{How to test VIBEdex}
+
+An index of qualitative health must show that it responds to known changes and stays
+quiet otherwise.
+
+\begin{enumerate}[itemsep=3pt]
+\item \textbf{Known disturbance.} Place one ROI inside the 2022 Hermits Peak/Calf
+  Canyon fire area in northern New Mexico and a similar one outside it. VIBEdex should
+  fall inside, remain near normal outside, and then show recovery.
+\item \textbf{Stable site.} Use an undisturbed site over several years. Its variation
+  defines the noise level and hence the smallest detectable change.
+\item \textbf{Does it add anything to NDVI?} Repeat both tests with plain annual mean
+  NDVI. If VIBEdex does not separate the cases better, the extra terms are not yet
+  justified.
+\item \textbf{Management gradient.} Compare degraded, conventional, regenerative and
+  reference land \emph{of the same ecological type}.
+\item \textbf{Blind expert ranking.} Ask farmers, land managers and indigenous
+  knowledge holders to rank landscapes or years without seeing VIBEdex, then compare
+  rank correlations. This suits a qualitative index particularly well.
+\item \textbf{Sensitivity.} Vary $\Tmesh$ (0.35--0.60), $T$, the corner values, the
+  radius and the window size. Check whether the \emph{ranking} of years remains stable.
+\item \textbf{Independent data.} Compare with gross primary productivity, crop yield,
+  soil organic carbon or species surveys where available.
+\end{enumerate}
+
+\section{Priorities}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}clY@{}}
+\toprule
+Order & Action & Reason \\
+\midrule
+1 & Fix the reuse of cached results & prevents silently wrong values \\
+2 & Check the Tiputini projection & existing limits may be invalid \\
+3 & Remove the exponent bins & removes jumps of 58\,\% and 29\,\% \\
+4 & Freeze multi-year limits & makes years comparable \\
+5 & Replace $m f^{2}A^{e}$ by $E_{\mathrm{yr}}$ & prevents false improvement;
+    removes typed weeks \\
+6 & Use vegetation-only Rao's Q & stops rewarding road and water edges \\
+7 & Use an annual habitat mask and coherence & separates structure from season
+    and cloud \\
+8 & Report $H$ with normal $=100$ & gives a real thermometer scale \\
+9 & Run the fire and stable-site tests & shows whether the index works \\
+10 & Update the PDF for v3.3 & documentation matches the code \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Items 1--4 are small changes and are worthwhile even if the present formula is kept.
+Items 5--8 change the meaning of the index, so give the result a new major version and do
+not mix it with earlier values.
+
+\section{Conclusion}
+
+The central intuition is good: an ecosystem's yearly pulse, together with its spatial
+organisation, can serve as an early, non-diagnostic sign of change. The oscillator idea is
+also worth keeping, provided it is applied to a whole annual cycle. The main weakness is not
+that VIBEdex is too simple. Its thresholds, bins and self-adjusting limits make it
+\emph{less} simple than it appears, and they can hide the changes it should reveal. A fixed
+scale, a site-specific normal value and a few decisive tests would bring it much closer to
+the thermometer it is meant to be.
+
+\section*{Selected references}
+\emph{Cited from memory; please verify the details before formal use.}
+
+\begin{itemize}[itemsep=2pt,leftmargin=*]
+\item Badgley, G., Field, C.\,B., Berry, J.\,A. (2017). Canopy near-infrared reflectance
+  and terrestrial photosynthesis. \emph{Science Advances} 3, e1602244.
+\item Fahrig, L. (2003). Effects of habitat fragmentation on biodiversity.
+  \emph{Annual Review of Ecology, Evolution, and Systematics} 34, 487--515.
+\item Jaeger, J.\,A.\,G. (2000). Landscape division, splitting index, and effective mesh
+  size. \emph{Landscape Ecology} 15, 115--130.
+\item Moser, B. et al. (2007). Modification of the effective mesh size for measuring
+  landscape fragmentation to solve the boundary problem. \emph{Landscape Ecology} 22,
+  447--459.
+\item OECD/JRC (2008). \emph{Handbook on Constructing Composite Indicators}.
+\item Rocchini, D., Marcantonio, M., Ricotta, C. (2017). Measuring Rao's Q diversity index
+  from remote sensing: an open source solution. \emph{Ecological Indicators} 72, 234--238.
+\item Scheffer, M. et al. (2009). Early-warning signals for critical transitions.
+  \emph{Nature} 461, 53--59.
+\item Schmidtlein, S., Fassnacht, F.\,E. (2017). The spectral variability hypothesis does
+  not hold across landscapes. \emph{Remote Sensing of Environment} 192, 114--125.
+\end{itemize}
+
+\end{document}

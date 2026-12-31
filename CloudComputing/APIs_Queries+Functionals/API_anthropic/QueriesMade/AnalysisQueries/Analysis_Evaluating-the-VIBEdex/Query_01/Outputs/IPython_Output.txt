@@ -1,0 +1,27 @@
+    Title:          IPython Output
+    Project:        Remote Sensing for Ag
+    Investigation:  Evaluating the VIBEdex
+    Author:         bmarron
+    Created:        29 Dec 2026
+
+
+
+%runfile /home/bruce-vdb/Desktop/Marron_Projects/CloudComputing/APIs_Queries+Functionals/API_anthropic/QueriesMade/AnalysisQueries/Analysis_Evaluating-the-VIBEdex/Query_01/A_tmplt_AnalysisQuery_anthropic_v4.1.py --wdir
+
+file                                     route      mime
+---------------------------------------- ---------- ----------------------------
+RL_WF02a_v3.3.py                         document   text/plain
+RL_WF02a_v3.2_description.pdf            document   application/pdf
+
+Uploaded RL_WF02a_v3.3.py [document] -> file_019Arut26njvyBmQHtzS7gA3
+Uploaded RL_WF02a_v3.2_description.pdf [document] -> file_01YbTZAXwwNThYSAEmbcqii5
+Pass 1: message id = msg_011CiX7rA2S49iwZXdW7fiqk
+Pass 1: stop_reason = end_turn, input tokens = 90514, output tokens = 28003
+Runtime: 3m 50s
+Saved file from reply -> /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic/VIBEdex_critical_review.tex
+
+Outputs in /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+  notes -> QueryResponse_Anthropic.txt
+  file  -> VIBEdex_critical_review.tex
+Deleted RL_WF02a_v3.3.py (file_019Arut26njvyBmQHtzS7gA3)
+Deleted RL_WF02a_v3.2_description.pdf (file_01YbTZAXwwNThYSAEmbcqii5)

@@ -1,0 +1,68 @@
+======================================================================
+ Run        : 2026-12-30 18:04:03
+ Runtime    : 13m 22s  (streaming only; uploads not included)
+ Model      : claude-opus-5-6
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011CiYpoifB7CzSLnjdDCe75  (pass 1)
+ Input      : VIBEdex_critical_review.pdf [document]
+              RL_WF02a_v3.3.py [document]
+              RL_WF02a_v3.3_FROZEN.py [document]
+              RL_WF01a_v3.3.py [document]
+              RL_WF01b_v3.3.py [document]
+ Output     : vibe_shared_v4_0.py  (860 lines)
+              RL_WF02a_v4.0.py  (857 lines)
+              RL_WF02a_FROZEN_v4.0.py  (117 lines)
+              RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py  (91 lines)
+              RL_WF01a_v4.0.py  (1051 lines)
+              RL_WF01b_v4.0.py  (1471 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+The v4.0 set is below: your four scripts, plus one shared module and one calibration script. **I haven't run any of this code**, because I have no Earth Engine access here. Test one small ROI first.
+
+**Decisions for you to check**
+1. **Shared module:** the duplicated blocks now live in `vibe_shared_v4_0.py`, so keep all six files in one folder. You paste `D_LIMITS` there once instead of into three scripts.
+2. **FROZEN script:** it now runs `RL_WF02a_v4.0.py` over a list of years, using the ROI set in that script.
+3. **Baseline limits:** structure is now measured once per year, so one baseline year gives one value, not a range. The limits are therefore centred on that value with a minimum width. After the multi-year run, FROZEN prints a multi-year entry you can adopt.
+4. **My own constants:** the `D_CORNERS` values (widened so coherence has the larger effect), Rao's Q band constants, minimum widths and 80% water-occurrence cutoff are my choices. Please review them.
+
+[File saved: vibe_shared_v4_0.py (860 lines)]
+
+[File saved: RL_WF02a_v4.0.py (857 lines)]
+
+[File saved: RL_WF02a_FROZEN_v4.0.py (117 lines)]
+
+[File saved: RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py (91 lines)]
+
+[File saved: RL_WF01a_v4.0.py (1051 lines)]
+
+[File saved: RL_WF01b_v4.0.py (1471 lines)]
+
+**What VIBEdex is now**
+- **Per date:** `VIBEdex = E_t × d`. It keeps its column name and position (R), and columns A–S are unchanged, so your trend scripts should still find it. New columns start at T.
+- **Per year:** the new `vibedex-annual_*.csv` holds the annual value, H (relative, 100 = normal), the absolute value, the timing dates and the measured growing weeks. The growing-weeks prompt is gone.
+
+**How your five deviations were handled**
+1. **Absolute VIBEdex:** `VIBEdex_abs` uses one universal scale for all sites. It is labelled PROVISIONAL and rests on a theoretical ceiling until you run `RL_WF00`. That script processes seven rainforest sites and prints the calibrated scale to paste. The site coordinates are approximate, so check them on a map first.
+2. **T_mesh:** habitat is now NDVI >= 0.45 everywhere.
+3. **EVI2 and NIRv:** both are in the tables, plots, GeoTIFFs and WF01b outputs. They are for comparison and do not enter VIBEdex.
+4. **NDBI:** its calculation is unchanged, but the new snow and water masks now apply to it too.
+5. **Rao's Q:** it uses B3, B5, B8 and B11 with fixed constants, in vegetation-only windows.
+
+**Run order**
+1. Run `RL_WF02a_v4.0.py` for the baseline year.
+2. Paste the printed `D_LIMITS` entry into `vibe_shared_v4_0.py`. Your v3.3 entry is no longer valid.
+3. Run `RL_WF02a_FROZEN_v4.0.py`. It is set to 2019–2025.
+4. Run your trend scripts.
+5. Run WF01a, then WF01b, for a single date. WF01a needs the full year containing that date. Your v3.3 WF01a searched 2019, while WF01b pointed to a 2023-11-28 folder, so align those two settings.
+
+Run `RL_WF00` at any point. After pasting its scale, re-run the earlier steps to update `VIBEdex_abs`; WF02a reuses its saved Earth Engine results.
+
+**Other behaviour changes**
+- Permanent water and snow are now masked out. This matters if the lake at Valle de Bravo falls inside your ROI.
+- The scripts stop if `EXPORT_CRS` is far from the ROI's UTM zone, which was the Tiputini problem.
+
+**Not included from the review**
+- Rainfall adjustment and the recovery/resilience measures, which need extra data or your multi-year analysis.
+- The validation tests in Section 9, such as the fire and stable-site comparisons.
+- The update to the VIBEdex description PDF, which was not attached.

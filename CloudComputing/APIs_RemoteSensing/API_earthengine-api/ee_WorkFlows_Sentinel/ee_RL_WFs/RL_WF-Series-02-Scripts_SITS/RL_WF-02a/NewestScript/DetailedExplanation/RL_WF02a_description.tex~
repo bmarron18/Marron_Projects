@@ -1,0 +1,1298 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newtcolorbox{examplebox}[1]{breakable, colback=gray!4, colframe=gray!55!black,
+  fonttitle=\bfseries, title={#1}}
+\newtcolorbox{notebox}[1]{breakable, colback=blue!3, colframe=blue!45!black,
+  fonttitle=\bfseries, title={#1}}
+\lstset{language=Python, basicstyle=\ttfamily\footnotesize, breaklines=true,
+  columns=fullflexible, keepspaces=true, frame=single, showstringspaces=false,
+  backgroundcolor=\color{gray!5}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\sloppy
+
+\title{\textbf{RL\_WF02a\_v4.0.py and RL\_WF02a\_FROZEN\_v4.0.py}\\[4pt]
+\large Satellite Image Time Series (sits), ROI statistics and the VIBE Index (VIBEdex),
+for one year and for many years\\
+A cell-by-cell description}
+\author{Workflow documentation}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{Purpose and place in the workflow}
+%==========================================================================
+The v4.0 workflow consists of five scripts and one shared module. All files must be in the
+\emph{same folder}.
+
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{RL\_WF02a\_v4.0.py} (described here): searches one year of Sentinel-2
+        images for one circular Region of Interest (ROI), lets the user select and approve
+        the usable dates, computes the ROI statistics (``roistats'') and the VIBE Index
+        (VIBEdex) for \emph{every} approved date and \emph{for the year}, and prints the
+        reference limits (\code{D_LIMITS}) of the baseline year.
+  \item \textbf{RL\_WF02a\_FROZEN\_v4.0.py} (also described here): runs script (a) for many
+        years with the limits \emph{frozen}, and collects the annual results in one table.
+  \item \textbf{RL\_WF01a\_v4.0.py}: processes \emph{one} date in full detail and exports
+        rasters and a pixel table.
+  \item \textbf{RL\_WF01b\_v4.0.py}: reads the output folder of WF01a and produces maps,
+        histograms, tables and a VIBEdex audit.
+  \item \textbf{RL\_WF00\_CALIBRATE-VIBEdex-abs\_v4.0.py}: calibrates the \emph{absolute}
+        scale of VIBEdex on reference sites.
+  \item \textbf{vibe\_shared\_v4\_0.py}: the shared module. It holds all index settings,
+        \code{D_LIMITS}, \code{ABS_SCALE}, the table schemas, the VIBEdex mathematics and the
+        Earth Engine recipe. It is described in its own document.
+\end{enumerate}
+
+The abbreviation \emph{sits} means \emph{Satellite Image Time Series}: the set of all
+Sentinel-2 acquisition dates between \code{START_DATE} and \code{END_DATE} that cover the ROI.
+In the configuration shown, the ROI is a circle of radius 3000\,m centred on the Universidad
+del Medio Ambiente (UMA), San Mateo Acatitlán, Valle de Bravo, Mexico (longitude
+$-100.088829$, latitude $19.190335$), and the search window is the year 2022
+(\code{2022-01-01} up to, but not including, \code{2023-01-01}).
+
+The heavy computations run on Google Earth Engine (GEE, Google's cloud platform for
+satellite data). Results are written to one folder per year on the local Desktop.
+
+\subsection{What changed from v3.2 to v4.0}
+\begin{longtable}{@{}p{3.6cm} p{5.1cm} p{5.8cm}@{}}
+\toprule
+Topic & v3.2 & v4.0 \\
+\midrule
+\endhead
+Formula & $m \cdot f^2 \cdot A^{e} \cdot d$ & $E_t \cdot d_{\text{rel}}$ \\
+Vegetation activity & share $m$, aggregate NDVI $A$, exponent bins & one number, $E_t$: mean squared NDVI excess over \emph{all} valid pixels \\
+Growing season & weeks typed by the user & measured from the series (\code{growing_weeks}) \\
+Structure input 1 & MESH relative, every date & habitat coherence $C$, once per year \\
+Structure input 2 & Rao's Q of NDVI, every date & Rao's Q of four standardised bands, vegetation only, once per year \\
+Corners of $d$ & 0.6, 0.7, 0.8, 1.3 & 0.5, 0.7, 1.0, 1.3 \\
+Result & one value per date & per date: VIBEdex, relative, absolute; per year: $V$, $H$, absolute \\
+Habitat threshold & NDVI $> 0.60$ & NDVI $\ge 0.45$ \\
+Masks & clouds & clouds, snow, permanent water \\
+Extra indices & -- & EVI2, NIRv, plain mean NDVI \\
+Shared code & copied into each script & one module, \code{vibe_shared_v4_0.py} \\
+\bottomrule
+\end{longtable}
+VIBEdex values of v4.0 must not be mixed with values of earlier versions, and v3.x
+\code{D_LIMITS} entries are not valid.
+
+%==========================================================================
+\section{Organisation of the scripts into Spyder cells}
+%==========================================================================
+The scripts are divided into cells by lines that start with \texttt{\# \%\%}. In Spyder each cell
+can be run on its own (Ctrl+Enter). Table~\ref{tab:cells} lists the cells of
+RL\_WF02a\_v4.0.py; Section~\ref{sec:cells} describes each in detail.
+Table~\ref{tab:cellsfrozen} lists the cells of RL\_WF02a\_FROZEN\_v4.0.py
+(Section~\ref{sec:frozen}).
+
+\begin{longtable}{@{}r p{5.2cm} p{8.3cm}@{}}
+\caption{Cells of RL\_WF02a\_v4.0.py.}\label{tab:cells}\\
+\toprule
+Cell & Banner / title & What it does \\
+\midrule
+\endfirsthead
+\toprule
+Cell & Banner / title & What it does \\
+\midrule
+\endhead
+0 & Header (docstring) & Description, outputs, changes, run order, quick start. \\
+1 & Imports + CONFIGURATION & Libraries, shared module, user settings, overrides, checks. \\
+2 & KEYS, TAGS AND D\_LIMITS CHECK & Run id, limits key, year tag; early stop in frozen mode. \\
+3 & CREDENTIALS, ROI, GRID, COLLECTION & Log in to Earth Engine; build the ROI context. \\
+4 & OUTPUT FOLDER & File names and folder tree. \\
+5 & 1. SEARCH & Table of all dates with cloud and coverage figures (\code{sits-all}). \\
+6 & 2. PAUSE-1 & Interactive threshold, review, approval. \\
+7 & 3. CREATE CSV-1 & Skeleton of \code{roistats_sits-selected}. \\
+8 & 4. GEE GRAPHS + LOCAL FILES & Functions to build, read and save per-date roistats and the annual structure. \\
+9 & 4. COMPUTE ON GEE & Export tasks (or getInfo), polling, download. \\
+10 & 4. ASSEMBLE & Collect the roistats of all dates and the annual structure. \\
+11 & 5. VIBEdex PER DATE AND PER YEAR & Limits, VIBEdex, vital signs, flags, final CSVs, audit files. \\
+12 & 6. X-Y PLOTS & Seven date-versus-value plots. \\
+13 & 7. FREQUENCY DISTRIBUTION TABLES & Text file with frequency tables. \\
+14 & 8. DONE & Checklist of outputs and failures. \\
+\bottomrule
+\end{longtable}
+
+\begin{longtable}{@{}r p{5.2cm} p{8.3cm}@{}}
+\caption{Cells of RL\_WF02a\_FROZEN\_v4.0.py.}\label{tab:cellsfrozen}\\
+\toprule
+Cell & Banner / title & What it does \\
+\midrule
+\endfirsthead
+\toprule
+Cell & Banner / title & What it does \\
+\midrule
+\endhead
+0 & Header (docstring) & Purpose, preparation, outputs. \\
+1 & Imports + CONFIGURATION & Years, reference years, date-selection settings. \\
+2 & RUN RL\_WF02a FOR EVERY YEAR & Executes RL\_WF02a\_v4.0.py once per year in frozen mode. \\
+3 & MULTI-YEAR TABLES & Joined tables, alarm limits, optional multi-year limits. \\
+\bottomrule
+\end{longtable}
+
+%==========================================================================
+\section{Background: the quantities, explained step by step}\label{sec:primer}
+%==========================================================================
+This section explains the quantities that the scripts compute. There are two groups:
+\begin{itemize}[nosep]
+\item quantities computed once for \emph{every approved date} (activity $E_t$, NDVI, EVI2,
+      NIRv, NDBI, patch statistics);
+\item quantities computed once for \emph{the year} (coherence $C$, Rao's Q, the structure
+      factor $d$, mean activity $E_{\text{yr}}$, season timing, $V$, $H$).
+\end{itemize}
+No advanced mathematics is assumed: each formula is translated into words and followed by a
+numerical example. \textbf{All example numbers are illustrative}; they are not results for
+the ROI.
+
+\subsection{Pixels, bands and reflectance}
+Sentinel-2 photographs the Earth in several colour ``bands''. Each band records how much
+sunlight of a particular wavelength is reflected by the ground. The ground is divided into
+square \emph{pixels}; the output grid has pixels of 10\,m $\times$ 10\,m $= 100\,\text{m}^2$
+(bands recorded at 20\,m are subdivided onto the 10\,m grid).
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Band & Colour / name & Native pixel & Used for \\
+\midrule
+B2 & blue & 10\,m & RGB picture, pixel table (WF01a) \\
+B3 & green & 10\,m & Rao's Q, RGB picture \\
+B4 & red & 10\,m & NDVI, EVI2 \\
+B5 & red edge 1 & 20\,m & Rao's Q \\
+B6, B7 & red edge 2, 3 & 20\,m & pixel table only (WF01a) \\
+B8 & near infrared (NIR) & 10\,m & NDVI, EVI2, NIRv, Rao's Q \\
+B8A & narrow near infrared & 20\,m & NDBI \\
+B11 & short-wave infrared 1 (SWIR-1) & 20\,m & NDBI, Rao's Q \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+GEE stores each value as a whole number (``digital number'', DN). The script multiplies
+it by $0.0001$ to obtain \emph{reflectance}, a fraction between 0 and 1:
+\[
+\text{reflectance} = \text{DN} \times 0.0001 .
+\]
+\emph{In words:} a DN of 3500 means $3500 \times 0.0001 = 0.35$, i.e.\ 35\,\% of the incoming
+light of that colour is reflected.
+
+\textbf{Size of the ROI.} The ROI is a circle of radius $r = 3000$\,m. Its area is
+\[
+\pi r^2 = 3.14159 \times 3000 \times 3000 \approx 28\,274\,334\ \text{m}^2
+\approx 2\,827\ \text{ha} \approx 282\,743 \text{ pixels of } 100\ \text{m}^2 .
+\]
+(1 hectare, ha, $= 10\,000\ \text{m}^2$.)
+
+\textbf{Valid pixels.} A pixel is \emph{valid} on a date when it passes three masks:
+\begin{enumerate}[nosep]
+\item \textbf{cloud}: its Cloud Score+ value \code{cs_cdf} is at least 0.60 (0 = certainly
+      obscured, 1 = certainly clear);
+\item \textbf{snow}: its Scene Classification (SCL) class is not 11 (snow / ice);
+\item \textbf{permanent water}: water was seen in fewer than 80\,\% of the observations of the
+      JRC Global Surface Water data set. Permanent water is not part of the landscape that is
+      assessed, so it does not lower the index.
+\end{enumerate}
+Masked pixels are removed from every statistic. The valid area of a date is therefore
+usually smaller than the circle.
+
+\begin{examplebox}{Example: from the circle to the valid pixels}
+The circle has 282\,743 pixels. On one date 20\,000 are cloudy and 2\,743 others are permanent
+water. Valid pixels: $282\,743 - 20\,000 - 2\,743 = 260\,000$, i.e.\ about
+$26\,000\,000\ \text{m}^2 = 2\,600$\,ha.
+\end{examplebox}
+
+\subsection{Reading the symbols}
+\begin{longtable}{@{}p{3.0cm} p{11.5cm}@{}}
+\toprule
+Symbol & Read as / meaning \\
+\midrule
+\endhead
+$\rho_{\text{B4}}$ & ``rho B4'': reflectance of band B4 (red) of one pixel. \\
+$\overline{\rho}_{\text{B8}}$ & ``rho-bar B8'': the \emph{average} B8 reflectance over a group of pixels. A bar always means ``average''. \\
+$x_i$ & ``x sub i'': the value of pixel number $i$. \\
+$\sum_{i=1}^{N}$ & ``the sum for $i$ from 1 to $N$'': add up the expression for $i = 1, 2, \dots, N$. \\
+$\max(a, b)$ & the larger of the two numbers, e.g.\ $\max(-0.05, 0) = 0$. \\
+$\sqrt{x}$ & square root: the number that, multiplied by itself, gives $x$. \\
+$X_0$ & NDVI of bare soil (0.10). \\
+$T$ & NDVI threshold (0.25): pixels with NDVI $> T$ count as vegetation. \\
+$T_{\text{mesh}}$ & habitat threshold (0.45): pixels with NDVI $\ge T_{\text{mesh}}$ are habitat. \\
+$T_{\text{ndbi}}$ & NDBI threshold (0.0). \\
+$E_t$ & activity of the ROI on date $t$. \\
+$E_{\text{yr}}$ & mean activity over all days of the year. \\
+$a_i$ & area of habitat patch number $i$. \\
+$A_{\text{total}}$ & total valid ROI area. \\
+$C$ & habitat coherence of the year (0 to 1). \\
+$Q$ & vegetation-only Rao's Q (spectral diversity), in SD units. \\
+$\tilde{C}$, $\tilde{Q}$ & ``C-tilde, Q-tilde'': $C$ and $Q$ rescaled to 0--1. \\
+$d_{\text{rel}}$, $d_{\text{abs}}$ & structure factor (0.5 to 1.3) with site limits / with universal limits. \\
+$V$, $V_{\text{ref}}$ & annual VIBEdex; its value in the baseline. \\
+$H$ & relative annual VIBEdex (100 = normal for this site). \\
+$\operatorname{clip}(v,0,1)$ & ``clip'': if $v<0$ use 0, if $v>1$ use 1, otherwise keep $v$. \\
+$P_5$, $P_{90}$, $P_{95}$ & percentiles: the values below which 5\,\%, 90\,\% and 95\,\% of the data lie. \\
+SD & standard deviation, the typical distance of a value from the mean. \\
+\bottomrule
+\end{longtable}
+
+\begin{notebox}{Column letters are not symbols}
+Spreadsheet letters are always written with the word ``column'': \emph{column C} is the valid
+area, whereas $C$ is coherence; \emph{column Q} is the number of patches, whereas $Q$ is Rao's
+Q; \emph{column T} is the activity $E_t$, whereas $T$ is the NDVI threshold; \emph{column V} is
+EVI2, whereas $V$ is the annual VIBEdex.
+\end{notebox}
+
+\subsection{NDVI: Normalized Difference Vegetation Index}
+\textbf{Idea.} Healthy leaves absorb red light (for photosynthesis) and strongly reflect
+near-infrared light. A pixel full of green vegetation is therefore dark in red (B4) and
+bright in near-infrared (B8). NDVI turns this contrast into one number.
+
+\textbf{Formula.}
+\[
+\text{NDVI} = \frac{\rho_{\text{B8}} - \rho_{\text{B4}}}{\rho_{\text{B8}} + \rho_{\text{B4}}}
+\]
+\emph{In words:} subtract the red reflectance from the near-infrared reflectance, then divide
+by the sum of the two. NDVI lies between $-1$ and $+1$, whatever the overall brightness.
+
+\begin{examplebox}{Example: NDVI of single pixels}
+\begin{itemize}[nosep]
+\item Dense forest: $\rho_{\text{B8}} = 0.40$, $\rho_{\text{B4}} = 0.05$.
+  NDVI $= 0.35/0.45 = 0.778$.
+\item Bare soil: $\rho_{\text{B8}} = 0.25$, $\rho_{\text{B4}} = 0.20$.
+  NDVI $= 0.05/0.45 = 0.111$.
+\item Water: $\rho_{\text{B8}} = 0.02$, $\rho_{\text{B4}} = 0.04$.
+  NDVI $= -0.02/0.06 = -0.333$.
+\end{itemize}
+\end{examplebox}
+
+\textbf{Plain mean NDVI (column U).} The ordinary average of NDVI over \emph{all} valid pixels.
+It is the common benchmark against which VIBEdex can be compared.
+
+\textbf{Vegetated share (column F; information only).}
+\[
+\frac{n_{\text{high}}}{n_{\text{low}} + n_{\text{high}}}
+  = \frac{\text{valid pixels with NDVI} > T}{\text{all valid pixels}} .
+\]
+Example: $239\,200$ of $260\,000$ valid pixels exceed 0.25: share $= 0.92$.
+
+\textbf{Aggregate NDVI (column G; information only).} The two \emph{bands} are averaged first
+over the pixels with NDVI $> T$ and the ratio is formed once:
+\[
+\text{NDVI}_{\text{agg}} = \frac{\overline{\rho}_{\text{B8}} - \overline{\rho}_{\text{B4}}}
+         {\overline{\rho}_{\text{B8}} + \overline{\rho}_{\text{B4}}} .
+\]
+The file column keeps its old name \code{ndvi_unbsed-mean_roi}, but the value is better called
+\emph{aggregate}: it is a \emph{brightness-weighted} mean of the pixel NDVIs, in which each
+pixel has the weight $\rho_{\text{B8}} + \rho_{\text{B4}}$.
+
+\begin{examplebox}{Example: ratio of means versus mean of ratios}
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Pixel & $\rho_{\text{B8}}$ & $\rho_{\text{B4}}$ & NDVI & weight $\rho_{\text{B8}}+\rho_{\text{B4}}$\\
+\midrule
+1 & 0.40 & 0.05 & 0.7778 & 0.45 \\
+2 & 0.30 & 0.10 & 0.5000 & 0.40 \\
+3 & 0.20 & 0.08 & 0.4286 & 0.28 \\
+\midrule
+average & 0.3000 & 0.0767 & 0.5688 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Mean of the pixel NDVIs: $0.5688$.\\
+Aggregate: $(0.3000-0.0767)/(0.3000+0.0767) = 0.2233/0.3767 = 0.5929$.\\
+Same result as a weighted mean:
+$(0.45 \times 0.7778 + 0.40 \times 0.5000 + 0.28 \times 0.4286)/1.13 = 0.67/1.13 = 0.5929$.
+\end{examplebox}
+If no pixel exceeds $T$, the code $-9999$ (``no data'') is stored.
+
+\subsection{Activity: the mean squared NDVI excess}
+\textbf{Idea.} The activity $E_t$ (column T) says how much green, photosynthesising vegetation
+the whole ROI carries on date $t$. It replaces the three v3.x factors $m$, $f^2$ and $A^e$.
+
+\textbf{Formula.}
+\[
+E_t = \frac{1}{N}\sum_{i=1}^{N} \bigl[\max(\text{NDVI}_i - X_0,\ 0)\bigr]^2 ,
+\qquad X_0 = 0.10 .
+\]
+\emph{In words:} for every valid pixel, subtract the NDVI of bare soil (0.10); if the result is
+negative, use 0; square it; then average over \emph{all} $N$ valid pixels.
+
+\textbf{Why each step?}
+\begin{itemize}[nosep]
+\item Subtracting $X_0$ makes bare soil count as zero activity.
+\item The $\max$ prevents water or shadow pixels (negative values) from becoming positive when
+      squared.
+\item Squaring gives dense vegetation more weight than sparse vegetation: doubling the excess
+      quadruples the contribution.
+\item Averaging over all valid pixels means that lost vegetation always lowers $E_t$. With an
+      average over vegetated pixels only, removing the poorest vegetation would \emph{raise}
+      the value (a selection effect).
+\end{itemize}
+
+\begin{examplebox}{Example: activity of a four-pixel ROI}
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Pixel & NDVI & NDVI $- 0.10$ & $\max(\cdot, 0)$ & squared \\
+\midrule
+forest & 0.80 & $0.70$ & 0.70 & 0.4900 \\
+shrub & 0.50 & $0.40$ & 0.40 & 0.1600 \\
+sparse grass & 0.20 & $0.10$ & 0.10 & 0.0100 \\
+rock & 0.05 & $-0.05$ & 0 & 0 \\
+\midrule
+sum & & & & 0.6600 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$E_t = 0.6600/4 = 0.165$. Note the order of the steps: first square, then average. Squaring the
+excess of the \emph{mean} NDVI (0.3875) would give $0.2875^2 = 0.083$, only half as much, because
+it hides the dense forest pixel.
+\end{examplebox}
+
+\begin{examplebox}{Example: range of values}
+Every pixel at NDVI 0.85: $E_t = 0.75^2 = 0.5625$, close to the practical maximum. Every pixel
+at NDVI 0.45: $0.35^2 = 0.1225$. Bare soil everywhere: 0.
+\end{examplebox}
+
+\subsection{EVI2 and NIRv: two companion indices}
+NDVI \emph{saturates}: in dense canopies it hardly rises when more leaves are added. Two other
+indices, which react more strongly in dense vegetation, are reported next to it (columns V and
+W, averaged over all valid pixels). They do \emph{not} enter VIBEdex.
+\[
+\text{EVI2} = \frac{2.5\,(\rho_{\text{B8}} - \rho_{\text{B4}})}{\rho_{\text{B8}} + 2.4\,\rho_{\text{B4}} + 1},
+\qquad
+\text{NIRv} = \text{NDVI} \times \rho_{\text{B8}} .
+\]
+\emph{In words:} EVI2 divides the same difference as NDVI by a larger sum, which dampens the
+influence of the soil and of saturation. NIRv is the part of the near-infrared reflectance that
+is attributed to vegetation.
+
+\begin{examplebox}{Example: EVI2 and NIRv of single pixels}
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Pixel & $\rho_{\text{B8}}$ & $\rho_{\text{B4}}$ & NDVI & EVI2 & NIRv \\
+\midrule
+Dense forest & 0.40 & 0.05 & 0.778 & $0.875/1.52 = 0.576$ & $0.311$ \\
+Very dense forest & 0.45 & 0.03 & 0.875 & $1.05/1.522 = 0.690$ & $0.394$ \\
+Bare soil & 0.25 & 0.20 & 0.111 & $0.125/1.73 = 0.072$ & $0.028$ \\
+Water & 0.02 & 0.04 & $-0.333$ & $-0.05/1.116 = -0.045$ & $-0.007$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+From dense to very dense forest NDVI rises by 12\,\%, EVI2 by 20\,\% and NIRv by 27\,\%.
+\end{examplebox}
+
+\subsection{NDBI: Normalized Difference Built-up Index}
+\textbf{Idea.} Built-up surfaces, bare soil and rock reflect more short-wave infrared (B11)
+than near-infrared (B8A); vegetation does the opposite.
+
+\textbf{Formula.}
+\[
+\text{NDBI} = \frac{\rho_{\text{B11}} - \rho_{\text{B8A}}}{\rho_{\text{B11}} + \rho_{\text{B8A}}}
+\]
+\emph{In words:} SWIR-1 minus narrow NIR, divided by their sum. Positive values suggest
+built-up or bare surfaces, negative values vegetation or water.
+
+\begin{examplebox}{Example: NDBI of single pixels}
+\begin{itemize}[nosep]
+\item Roof / road: $\rho_{\text{B11}} = 0.30$, $\rho_{\text{B8A}} = 0.22$:
+  NDBI $= 0.08/0.52 = 0.154$.
+\item Forest: $\rho_{\text{B11}} = 0.15$, $\rho_{\text{B8A}} = 0.35$:
+  NDBI $= -0.20/0.50 = -0.400$.
+\end{itemize}
+\end{examplebox}
+
+\textbf{Aggregate ROI NDBI (column I).} The same ``ratio of means'' as for NDVI, over the pixels
+with NDBI $> T_{\text{ndbi}} = 0$.
+\begin{examplebox}{Example: aggregate NDBI}
+Two pixels with NDBI $>0$: (B11, B8A) $= (0.30, 0.22)$ and $(0.25, 0.20)$.
+Averages: $0.275$ and $0.210$. Aggregate NDBI $= 0.065/0.485 = 0.134$ (the mean of the two pixel
+NDBIs, $0.154$ and $0.111$, is $0.132$).
+\end{examplebox}
+NDBI is reported for information; it does \emph{not} enter VIBEdex. If no pixel exceeds 0,
+$-9999$ is stored.
+
+\subsection{Rao's Q: spectral diversity of the vegetation}
+\textbf{Idea.} Rao's Q measures how \emph{different} neighbouring pixels are from each
+other. A uniform plantation gives a low value; a mixture of species, ages and canopy heights
+gives a higher value. In v4.0 it uses \emph{four} bands instead of NDVI only, and only windows
+that consist entirely of vegetation, so that a road or a field edge is not mistaken for
+diversity.
+
+\textbf{Step 1: standardise the bands.} Bands have different typical brightness and spread. Each
+band is therefore expressed in standard deviations, with \emph{fixed} constants:
+\[
+z_{b} = \frac{\rho_b - \text{mean}_b}{\text{SD}_b} .
+\]
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & B3 & B5 & B8 & B11 \\
+\midrule
+mean & 0.07 & 0.11 & 0.30 & 0.20 \\
+SD & 0.02 & 0.03 & 0.07 & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The constants are the same for every date, year and site; otherwise the values could not be
+compared.
+
+\textbf{Step 2: distance between two pixels.} For pixels $i$ and $j$ and $n_b = 4$ bands:
+\[
+D_{ij} = \sqrt{\frac{1}{n_b}\sum_{b=1}^{n_b}\left(\frac{\rho_{ib} - \rho_{jb}}{\text{SD}_b}\right)^{2}} .
+\]
+\emph{In words:} for each band take the difference of the two pixels in SD units and square it;
+average the four squares; take the square root. The band means cancel in the difference. If two
+pixels differ by exactly one SD in every band, $D = 1$.
+
+\textbf{Step 3: average over all pairs of the window.} The window is $3\times3$ pixels
+(\code{RAOQ_RADIUS_PX = 1}), so $N = 9$:
+\[
+Q = \frac{1}{N^2}\sum_{i=1}^{N}\sum_{j=1}^{N} D_{ij} .
+\]
+\emph{In words:} form every ordered pair of pixels (including a pixel with itself), add all
+distances and divide by the number of pairs, $81$. So $Q$ is \emph{the average spectral distance
+between two pixels picked at random from the window}, in SD units.
+
+\begin{examplebox}{Example 1: distance between a forest pixel and a shrub pixel}
+\begin{center}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Band & forest $\rho$ & shrub $\rho$ & difference & difference / SD & squared \\
+\midrule
+B3 & 0.050 & 0.080 & $-0.030$ & $-1.5$ & 2.25 \\
+B5 & 0.080 & 0.125 & $-0.045$ & $-1.5$ & 2.25 \\
+B8 & 0.350 & 0.280 & $+0.070$ & $+1.0$ & 1.00 \\
+B11 & 0.150 & 0.220 & $-0.070$ & $-1.4$ & 1.96 \\
+\midrule
+sum & & & & & 7.46 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$D = \sqrt{7.46/4} = \sqrt{1.865} = 1.366$ SD units.
+\end{examplebox}
+
+\begin{examplebox}{Example 2: Q of two windows}
+\begin{itemize}[nosep]
+\item Eight forest pixels and one shrub pixel: only mixed pairs have a distance. There are
+  $2 \times 8 \times 1 = 16$ ordered mixed pairs. $Q = 16 \times 1.366 / 81 = 0.270$.
+\item Five forest and four shrub pixels: $2 \times 5 \times 4 = 40$ mixed pairs.
+  $Q = 40 \times 1.366/81 = 0.674$.
+\item Nine identical pixels: $Q = 0$.
+\end{itemize}
+The more even the mixture and the larger the spectral difference, the higher is $Q$. Unlike the
+NDVI version of v3.x, $Q$ has no fixed upper limit.
+\end{examplebox}
+
+\textbf{Masking.} If \emph{any} of the nine pixels is masked or is not vegetation
+(NDVI $\le T$), the centre pixel receives no Rao's Q.
+
+\textbf{Two Rao's Q values.} Column M is the ROI mean on \emph{one date} (a diagnostic). Column
+Y (\code{raoq_yr}) is the value of the \emph{year}, computed from the annual median image; only
+this one enters VIBEdex.
+
+\subsection{Patches, MESH and habitat coherence}
+\textbf{Habitat.} A pixel is ``habitat'' when its NDVI is at least $T_{\text{mesh}} = 0.45$.
+
+\textbf{Patches.} Neighbouring habitat pixels are joined into \emph{patches}. In v4.0
+\code{MESH_EIGHT_CONNECTED = False}: pixels must share an \emph{edge} (4-neighbour). Pixels that
+touch only at a corner belong to different patches.
+\begin{verbatim}
+   X .        X = habitat pixel, . = not habitat
+   . X        4-neighbour (used here): two patches of 1 pixel each
+              8-neighbour:             one patch of 2 pixels
+\end{verbatim}
+Each patch $i$ has an area $a_i$ (in m$^2$). Patches are cut at the ROI boundary.
+
+\textbf{MESH, effective mesh size (column P; diagnostic of one date).}
+\[
+\text{MESH} = \frac{\sum_{i=1}^{n} a_i^2}{A_{\text{total}}},
+\qquad
+\text{MESH}_{\text{rel}} = \frac{\text{MESH}}{A_{\text{total}}} .
+\]
+\emph{In words:} square the area of every patch, add the squares, and divide by the valid ROI
+area. MESH relative is the probability that two points dropped at random in the \emph{ROI} land
+in the same patch.
+
+\textbf{Coherence (column X; of the year; used in VIBEdex).}
+\[
+C = \frac{\sum_{i=1}^{n} a_i^2}{\left(\sum_{i=1}^{n} a_i\right)^2} .
+\]
+\emph{In words:} the sum of the squared patch areas divided by the square of the total habitat
+area. $C$ is the probability that two points dropped at random in the \emph{habitat} land in the
+same patch. One single patch gives $C = 1$; $n$ equal patches give $C = 1/n$.
+
+\begin{examplebox}{Example: MESH and coherence}
+ROI with $A_{\text{total}} = 100$\,ha and 80\,ha of habitat.
+\begin{itemize}[nosep]
+\item Three patches of 40, 30 and 10\,ha:
+  $\sum a_i^2 = 1600 + 900 + 100 = 2600\ \text{ha}^2$.
+  MESH $= 26$\,ha, MESH$_{\text{rel}} = 0.26$, $C = 2600/80^2 = 2600/6400 = 0.406$.
+\item One patch of 80\,ha: MESH$_{\text{rel}} = 6400/10\,000 = 0.64$, $C = 6400/6400 = 1$.
+\item Four patches of 20\,ha: $C = 1600/6400 = 0.25 = 1/4$.
+\end{itemize}
+\end{examplebox}
+
+\textbf{Why coherence instead of MESH relative?} The two are linked by the habitat share
+$h = \sum a_i / A_{\text{total}}$:
+\[
+\text{MESH}_{\text{rel}} = h^2 \cdot C .
+\]
+MESH relative mixes the \emph{amount} of habitat ($h$) with its \emph{fragmentation} ($C$). The
+amount is already contained in $E_t$, so v4.0 uses the pure fragmentation part. Check with the
+example: $0.80^2 \times 0.40625 = 0.26$.
+
+\subsection{The annual structure: one C and one Q per year}\label{sec:structure}
+Fragmentation and diversity of a landscape change slowly, but their value on a single date
+depends strongly on the season and on clouds. In v4.0 both are therefore computed \emph{once
+per year}.
+
+\textbf{Which dates?} All dates with \code{roi_clear_pct} $\ge 90\,\%$, chosen automatically and
+independently of the dates approved by the user. With fewer than 6 such dates the 6 clearest
+dates are used; with more than 40 an evenly spaced subset of 40.
+
+\textbf{Coherence.} For every pixel the 90th percentile of its NDVI over these dates is
+computed. Habitat of the year $=$ pixels with $P_{90} \ge 0.45$. The patches of this mask give
+$C$.
+
+\begin{examplebox}{Example: P90 of a dry-forest pixel}
+NDVI on six dates, sorted: $0.30, 0.35, 0.42, 0.55, 0.62, 0.66$. The 90th percentile lies at
+position $0.9 \times (6-1) = 4.5$ (counting from 0), half-way between $0.62$ and $0.66$:
+$P_{90} = 0.64 \ge 0.45$, so the pixel is habitat, although it was below 0.45 on three of six
+dates. (GEE may interpolate slightly differently.) A percentile below the maximum keeps a single
+faulty high value from creating habitat.
+\end{examplebox}
+
+\textbf{Rao's Q.} For each of the four bands the \emph{median} over the dates is taken. The
+median ignores outliers: for B8 values $0.28, 0.30, 0.31, 0.33, 0.60$ (the last one is an
+undetected cloud) it is $0.31$, while the mean would be $0.364$. Rao's Q is computed on this
+median image, only where $P_{90} > T = 0.25$, and averaged over the ROI.
+
+If the year has no habitat at all, $C = 0$; if no complete vegetation window exists, $Q = 0$.
+These are true ``worst'' values, not missing values.
+
+\subsection{Annual activity, gaps and season timing}\label{sec:series}
+\textbf{From dates to days.} Clear dates are irregular: many in the dry season, few in the rainy
+season. A simple average would over-represent the dry season. The function \code{daily_series}
+therefore draws straight lines between the dates and reads a value for each of 365 days. The
+year is treated as a circle: the last date is connected with the first one.
+\[
+E(t) = E_1 + (E_2 - E_1)\,\frac{t - t_1}{t_2 - t_1},
+\qquad
+E_{\text{yr}} = \frac{1}{365}\sum_{t=1}^{365} E(t) .
+\]
+
+\begin{examplebox}{Example: interpolation}
+\begin{itemize}[nosep]
+\item Day 100: $E = 0.20$; day 110: $E = 0.30$. Day 104:
+  $0.20 + 0.10 \times 4/10 = 0.24$.
+\item Across the year end: day 350: $0.18$; first date of the year, day 15: $0.12$. The distance
+  is $15 + 365 - 350 = 30$ days. Day 365 is half-way: $0.15$.
+\end{itemize}
+\end{examplebox}
+
+\begin{examplebox}{Example: time-weighted versus plain mean}
+Dates on days 10, 20 and 30 with $E = 0.10$ and on day 200 with $E = 0.40$.
+Plain mean: $0.70/4 = 0.175$.\\
+Time-weighted: 20 days at 0.10 ($=2.00$), 170 days with mean 0.25 ($=42.50$), 175 days with
+mean 0.25 ($=43.75$): $88.25/365 = 0.242$. The plain mean is too low because three of the four
+images show the same dry month.
+\end{examplebox}
+
+\textbf{Longest gap.} The largest distance in days between neighbouring dates, including the gap
+across the year end. In the last example the gaps are 10, 10, 170 and $10 + 365 - 200 = 175$ days;
+the longest is 175. The script warns above 90 days or below 10 dates, because the annual values
+then rest on interpolation.
+
+\textbf{Season timing.} The daily series is smoothed with a 31-day circular moving mean (each
+day becomes the mean of itself and the 15 days before and after). With the smoothed minimum
+$s_{\min}$ and maximum $s_{\max}$:
+\[
+\text{amplitude} = s_{\max} - s_{\min},
+\qquad
+\text{season level} = s_{\min} + 0.5 \times \text{amplitude}.
+\]
+The \emph{peak} is the day of the maximum. Going backwards and forwards from the peak as long as
+the series is at or above the season level gives \emph{green-up} and \emph{senescence}; the
+number of days between them, both included, divided by 7, is \code{growing_weeks}.
+
+\begin{examplebox}{Example: season timing}
+$s_{\min} = 0.10$, $s_{\max} = 0.40$: amplitude $0.30$, season level $0.25$. Peak on day 250;
+the series is above 0.25 from day 165 to day 318. Length: $318 - 165 + 1 = 154$ days
+$= 154/7 = 22.0$ growing weeks.
+\end{examplebox}
+
+\textbf{Evergreen sites.} If the amplitude is below $0.2 \times s_{\max}$ there is no clear
+season. Example: $s_{\min} = 0.36$, $s_{\max} = 0.42$: amplitude $0.06 < 0.084$. Then
+\code{growing_weeks} is 52, green-up and senescence stay empty, and only the peak is reported.
+
+The growing weeks are a \emph{vital sign} for information. They are not a factor of VIBEdex: a
+longer season already raises $E_{\text{yr}}$.
+
+\subsection{VIBEdex: the VIBE Index}\label{sec:vibe}
+\textbf{Formulas.}
+\[
+\text{VIBEdex}_t = E_t \cdot d_{\text{rel}} \quad\text{(one date)},
+\qquad
+V = E_{\text{yr}} \cdot d_{\text{rel}} \quad\text{(the year)} .
+\]
+\emph{In words:} activity multiplied by a structure factor. $E$ says how much living vegetation
+there is; $d$ says how well it is connected and how diverse it is. Because $d$ is the same for
+all dates of a year, the time-weighted mean of the VIBEdex of the dates equals $V$, and
+differences between the dates of one year come only from $E_t$.
+
+\paragraph{Factor $d$, step 1: rescale C and Q to 0--1.}
+\[
+\tilde{C} = \operatorname{clip}\!\left(\frac{C - C_{\text{lo}}}{C_{\text{hi}} - C_{\text{lo}}},\,0,\,1\right),
+\qquad
+\tilde{Q} = \operatorname{clip}\!\left(\frac{Q - Q_{\text{lo}}}{Q_{\text{hi}} - Q_{\text{lo}}},\,0,\,1\right).
+\]
+\emph{In words:} how far the value lies along the way from the lower limit (lo) to the upper
+limit (hi); values outside are set to 0 or 1.
+
+\paragraph{Factor $d$, step 2: bilinear interpolation between four corner values}
+(\code{D_CORNERS}):
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Rao's Q Low ($\tilde{Q}=0$) & Rao's Q High ($\tilde{Q}=1$) \\
+\midrule
+Coherence Low ($\tilde{C}=0$) & 0.5 & 0.7 \\
+Coherence High ($\tilde{C}=1$) & 1.0 & 1.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+d = 0.5\,(1-\tilde{C})(1-\tilde{Q}) + 0.7\,(1-\tilde{C})\,\tilde{Q}
+  + 1.0\,\tilde{C}\,(1-\tilde{Q}) + 1.3\,\tilde{C}\,\tilde{Q} .
+\]
+\emph{In words:} $d$ is a weighted average of the four corner values; the closer the point
+$(\tilde{C}, \tilde{Q})$ lies to a corner, the larger is the weight of that corner. The four
+weights add up to 1. Multiplying out gives a form that is easy to check by hand:
+\[
+d = 0.5 + 0.5\,\tilde{C} + 0.2\,\tilde{Q} + 0.1\,\tilde{C}\tilde{Q} .
+\]
+Coherence can change $d$ by a factor of $1.0/0.5 = 2$ (or $1.3/0.7 = 1.86$), diversity by
+$0.7/0.5 = 1.4$ (or $1.3/1.0 = 1.3$), both together by $1.3/0.5 = 2.6$. $d$ never decreases when
+$C$ or $Q$ increases (the shared module checks this).
+
+\paragraph{The limits of the baseline.} \code{derive_limits} computes $P_5$ and $P_{95}$ of the
+annual $C$ and $Q$ of the baseline year(s). One year gives one value only, so the range is
+widened to a minimum width around its middle: 0.40 for $C$, and $1.0 \times$ the median $Q$ for
+Rao's Q. The range of $C$ is shifted if necessary to stay between 0 and 1.
+
+\begin{examplebox}{Example: limits from one baseline year}
+Baseline: $E_{\text{yr}} = 0.24$, $C = 0.62$, $Q = 0.40$.
+\begin{itemize}[nosep]
+\item Coherence: $0.62 \pm 0.20 \rightarrow 0.42$ to $0.82$.
+\item Rao's Q: width $0.40$: $0.40 \pm 0.20 \rightarrow 0.20$ to $0.60$.
+\item $\tilde{C} = \tilde{Q} = 0.5$: $d = 0.5 + 0.25 + 0.10 + 0.025 = 0.875$.
+\item $V_{\text{ref}} = 0.24 \times 0.875 = 0.210$.
+\end{itemize}
+Near the edge: $C = 0.90$ would give $0.70$ to $1.10$; this is shifted to $0.60$ to $1.00$, and
+$\tilde{C} = 0.30/0.40 = 0.75$. Likewise $C = 0.10$ gives $0$ to $0.40$ and $\tilde{C} = 0.25$.
+\end{examplebox}
+
+\paragraph{Relative value.}
+\[
+\text{VIBEdex}_{\text{rel}} = 100\,\frac{\text{VIBEdex}_t}{V_{\text{ref}}},
+\qquad
+H = 100\,\frac{V}{V_{\text{ref}}} .
+\]
+$H = 100$ means ``as in the baseline''. The interpretation ``100 = normal'' applies to the
+\emph{annual} $H$ only; the relative value of a single date rises and falls with the season.
+
+\paragraph{Absolute value.}
+\[
+\text{VIBEdex}_{\text{abs}} = 100\,\frac{E \cdot d_{\text{abs}}}{\text{ref}} ,
+\]
+with $E = E_t$ or $E_{\text{yr}}$. $d_{\text{abs}}$ uses the same corners but \emph{universal}
+limits, equal for all sites (\code{ABS_SCALE}: $C$ 0 to 1, $Q$ 0 to 0.6). The provisional
+$\text{ref} = 0.731$ is a theoretical ceiling, $(0.85 - 0.10)^2 \times 1.3 = 0.731$. RL\_WF00
+replaces it by a measured value. The absolute value allows different sites to be compared.
+
+\begin{examplebox}{Full worked example of VIBEdex (a later year, frozen limits)}
+Limits: $C$ $0.42$--$0.82$, $Q$ $0.20$--$0.60$, $V_{\text{ref}} = 0.210$. The year has
+$E_{\text{yr}} = 0.22$, $C = 0.55$, $Q = 0.36$; one of its dates has $E_t = 0.30$.
+\begin{enumerate}[nosep]
+\item $\tilde{C} = (0.55 - 0.42)/0.40 = 0.325$.
+\item $\tilde{Q} = (0.36 - 0.20)/0.40 = 0.400$.
+\item Weights: $0.675 \times 0.6 = 0.405$; $0.675 \times 0.4 = 0.270$;
+      $0.325 \times 0.6 = 0.195$; $0.325 \times 0.4 = 0.130$ (sum 1.000).
+\item $d_{\text{rel}} = 0.5(0.405) + 0.7(0.270) + 1.0(0.195) + 1.3(0.130)
+      = 0.2025 + 0.1890 + 0.1950 + 0.1690 = 0.7555$.
+\item Date: VIBEdex $= 0.30 \times 0.7555 = 0.2267$; relative
+      $100 \times 0.2267/0.210 = 107.9$.
+\item Year: $V = 0.22 \times 0.7555 = 0.1662$; $H = 100 \times 0.1662/0.210 = 79.1$.
+\item Absolute: $\tilde{C} = 0.55$, $\tilde{Q} = 0.36/0.6 = 0.6$,
+      $d_{\text{abs}} = 0.5 + 0.275 + 0.12 + 0.033 = 0.928$.
+      Date: $100 \times 0.30 \times 0.928/0.731 = 38.1$.
+      Year: $100 \times 0.22 \times 0.928/0.731 = 27.9$.
+\end{enumerate}
+\textbf{Interpretation.} $H = 79$: the year is 21\,\% below normal. The cause can be separated:
+activity $0.22/0.24 = 0.917$ ($-8\,\%$) and structure $0.7555/0.875 = 0.863$ ($-14\,\%$);
+$0.917 \times 0.863 = 0.791$. The single date has a relative value above 100 only because it lies
+in the green season.
+\end{examplebox}
+
+\textbf{When VIBEdex is empty.} If $E_t$, $C$ or $Q$ is missing, VIBEdex is ``not a number''
+(NaN) and a warning is printed.
+
+%==========================================================================
+\section{Cell-by-cell description of RL\_WF02a\_v4.0.py}\label{sec:cells}
+%==========================================================================
+
+%--------------------------------------------------------------------------
+\subsection{Cell 0 --- Header (docstring)}
+%--------------------------------------------------------------------------
+The file begins with a long text in triple quotes. It does not execute anything; it is the
+user manual of the script. It contains the short and long name; the numbered functionality
+list (1 SEARCH, 2 PAUSE, 3 CSV, 4 GEE, 5 VIBEdex, 6 PLOTS, 7 FREQ, 8 EXPORTS) that matches the
+step banners; the changes against V3.3; method notes (\code{COMPUTE_MODE},
+\code{SKIP_EXISTING}, the two ways ``no data'' is written); and a quick start with package
+installation, credentials, the recommended sequence of scripts, the meaning of
+\code{D_LIMITS_MODE} and the commands to list and clean the Cloud Storage bucket.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 1 --- Imports and CONFIGURATION}
+%--------------------------------------------------------------------------
+\paragraph{Imports.} Standard modules (\code{importlib}, \code{io}, \code{re}, \code{sys},
+\code{textwrap}, \code{time}, \code{datetime}, \code{pathlib.Path}), \code{numpy},
+\code{pandas}, \code{matplotlib} (with \code{matplotlib.dates}), \code{ee} and
+\code{google.cloud.storage}. \code{HERE} is the folder of the script; it is added to the search
+path so that \code{vibe_shared_v4_0} is found. The module is \emph{reloaded} at every run, so a
+newly pasted \code{D_LIMITS} entry is used without restarting the kernel.
+
+\paragraph{Configuration.} Only the settings of \emph{this run} are here; all settings that define
+the index are in the shared module.
+
+\begin{longtable}{@{}p{4.6cm} p{2.9cm} p{6.9cm}@{}}
+\toprule
+Setting & Value & Meaning \\
+\midrule
+\endhead
+\code{ROI_LON_LAT} & $[-100.088829,$ $19.190335]$ & ROI centre (longitude, latitude). \\
+\code{BUFFER_M} & 3000 & ROI radius in metres. \\
+\code{START_DATE}, \code{END_DATE} & 2022-01-01, 2023-01-01 & Search window; the end date is excluded. \\
+\code{EXPORT_CRS} & EPSG:32614 & Map projection of the 10\,m grid (UTM zone 14N). \\
+\code{D_LIMITS_MODE} & \code{"auto"} & Where the limits come from (see below). \\
+\code{CLEAR_THRESHOLD} & None & Date-selection threshold 0--1; None = ask. \\
+\code{AUTO_APPROVE} & False & True (with a threshold) = skip the review loop. \\
+\code{SELECTED_DATES} & None & Optional fixed list of dates. \\
+\code{LATLON_DECIMALS}, \code{LATLON_PREFIX} & 6, None & Format of \code{lat<LAT>_lon<LON>} in names. \\
+\code{PLOT_FIG_SIZE}, \code{PLOT_DPI} & (14, 7), 200 & Plot size and resolution. \\
+\code{PLOT_SERIES} & 7 series & Column, file label, axis label, colour, number format. \\
+\code{FREQ_VARIABLES} & 11 columns & Variables of the frequency tables. \\
+\code{FREQ_N_CLASSES}, \code{FREQ_DECIMALS} & None, 4 & Number of classes (None = Sturges); decimals. \\
+\code{BUCKET_NAME}, \code{BUCKET_ROOT} & ag-remote-bucket01, WF02a & Cloud Storage location. \\
+\code{DESKTOP_DIR}, \code{FOLDER_PREFIX} & see code & Local output location. \\
+\code{COMPUTE_MODE} & \code{"export"} & Batch export via the bucket, or \code{"getinfo"}. \\
+\code{RUN_EXPORT}, \code{RUN_DOWNLOAD} & True, True & Start the exports / read their results. \\
+\code{SKIP_EXISTING} & True & Reuse local results with the same run id. \\
+\code{WRITE_AUDIT_FILES} & True & Write the \code{audit/} files. \\
+\code{EXPORT_TIMEOUT_S}, \code{POLL_EVERY_S} & 4\,h, 30\,s & Maximum waiting time and polling interval. \\
+\bottomrule
+\end{longtable}
+
+The three modes of \code{D_LIMITS_MODE}:
+\begin{center}
+\begin{tabular}{@{}lp{11cm}@{}}
+\toprule
+\code{auto} & use the frozen entry for this ROI and these settings if present, otherwise derive the limits from this year. \\
+\code{derive} & always derive from this year. \\
+\code{frozen} & require a frozen entry; stop in Cell 2 if there is none. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Overrides.} The line \code{globals().update(globals().get("WF02A_OVERRIDES", {}))}
+replaces settings by those passed from RL\_WF02a\_FROZEN or RL\_WF00. When the script is run
+directly there are no overrides and the line has no effect.
+
+\paragraph{Sanity checks.} The threshold must lie between 0 and 1 and the two modes must be
+known words. A warning is printed if the window is not 365 or 366 days long.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 2 --- KEYS, TAGS AND D\_LIMITS CHECK}
+%--------------------------------------------------------------------------
+\begin{itemize}
+\item \code{LATLON_TAG} $=$ \code{lat19.190335_lon-100.088829}; \code{LATLON_LABEL} is the
+      readable form for plot titles.
+\item \code{RUN_ID} identifies radius, projection, pixel size and index settings:\\
+      \code{r3000m_32614_10m_v4-t0p25-tm0p45-n4-<hash>}.\\
+      \code{t0p25} is $T$, \code{tm0p45} is $T_{\text{mesh}}$, \code{n4} the connectivity, and
+      \code{<hash>} six characters that change whenever \emph{any} setting that affects a GEE
+      value or the corners of $d$ changes.
+\item \code{D_KEY} $=$ \code{<LATLON_TAG>_<RUN_ID>} is the key of \code{D_LIMITS}.
+\item In mode \code{"frozen"} the script stops here if the key is missing, before any GEE work.
+\item \code{YEAR_TAG} is \code{2022} (or ``YYYY-YYYY'' if the window spans two years);
+      \code{SITS_TAG} $=$ \code{2022_lat19.190335_lon-100.088829}.
+\end{itemize}
+
+%--------------------------------------------------------------------------
+\subsection{Cell 3 --- CREDENTIALS, REGION OF INTEREST (ROI), GRID, COLLECTION}
+%--------------------------------------------------------------------------
+\code{gee_init()} logs in with the service-account key named by
+\code{GOOGLE_APPLICATION_CREDENTIALS} and returns the project id. \code{make_context(...)} builds
+the object \code{ctx}: circle, 10\,m grid, image collection with Cloud Score+, and the common
+arguments of all ROI reductions. It also checks that \code{EXPORT_CRS} suits the ROI. The centre
+is converted to easting and northing, and the run id, mask text and Rao's Q bands are printed.
+
+\begin{examplebox}{Example: UTM check}
+Zone $= \lfloor (-100.0888 + 180)/6 \rfloor + 1 = \lfloor 13.32 \rfloor + 1 = 14$, northern
+hemisphere: EPSG $32600 + 14 = 32614$, equal to \code{EXPORT_CRS}. A UTM zone whose central
+meridian is more than 6 degrees away stops the script; another nearby zone gives a warning.
+\end{examplebox}
+
+%--------------------------------------------------------------------------
+\subsection{Cell 4 --- OUTPUT FOLDER}
+%--------------------------------------------------------------------------
+Folders are created and all file paths are defined. The per-date folder carries the run id, so
+results made with another radius, mask or setting are never mixed.
+
+\begin{verbatim}
+<DESKTOP_DIR>/sits_processed-data_lat19.190335_lon-100.088829_2022/
+    sits-all_<tag>.csv
+    roistats_sits-selected_<tag>.csv
+    vibedex-annual_<tag>.csv
+    date_vs_<label>_<tag>.png                    (7 plots)
+    sits-selected_freq-dist-outputs.txt
+    roistats_per-date_<run id>/
+        roistats_<date>_lat19.190335_lon-100.088829.csv
+        structure_<tag>.csv
+    audit/sits-vibe-components_<tag>.csv
+    audit/sits_column_key.csv
+
+<tag> = 2022_lat19.190335_lon-100.088829
+\end{verbatim}
+The bucket folder is \code{WF02a/<SITS_TAG>/<RUN_ID>}. \code{STRUCT_JOB = "structure"} is the name
+of the annual-structure job; all other jobs are named after their date.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 5 --- Step 1: SEARCH (available dates for the ROI)}
+%--------------------------------------------------------------------------
+\code{date_table(ctx)} counts the images (stop if none), lists the distinct acquisition dates and
+computes per date on the server: number of tiles, tile names, mean cloud percentage of the tiles,
+\code{roi_cover_pct} (share of the ROI with data) and \code{roi_clear_pct} (share of the ROI with
+data that also passes the cloud and snow mask). The two shares are means of 0/1 images at a coarse
+60\,m scale (about $28\,274\,334/3600 \approx 7\,850$ cells), multiplied by 100. The table is
+written to \code{sits-all_<tag>.csv}.
+
+\begin{examplebox}{Example: one row of sits-all}
+\code{12, 2022-03-15, 2, 41.3, 100.0, 63.8, csplus:cs_cdf>=0.6+snow+water80}\\
+Two tiles cover the ROI on 15 March 2022; the tiles are on average 41.3\,\% cloudy; the
+ROI is fully covered by data, and 63.8\,\% of it is clear. The last column names the masks
+applied to the roistats. (The water mask is not part of \code{roi_clear_pct}.)
+\end{examplebox}
+
+%--------------------------------------------------------------------------
+\subsection{Cell 6 --- Step 2: PAUSE-1 (threshold, review, approval)}
+%--------------------------------------------------------------------------
+\paragraph{Helper functions.}
+\begin{itemize}
+\item \code{safe_input} reads keyboard input; if none is possible (e.g.\ a batch run) the
+      script stops and explains which settings to fill in.
+\item \code{show_dates} prints the date table, optionally with \code{*} for selected dates.
+\item \code{ask_threshold} asks for a number between 0 and 1 (or \code{q} to quit).
+\item \code{flag_by_threshold} selects all dates with \code{roi_clear_pct} $\ge 100 \times$
+      threshold (a tolerance of $10^{-9}$ protects against rounding).
+\item \code{parse_dates} understands row numbers (\code{3}), row ranges (\code{5-7}) and dates
+      (\code{2022-05-01}), separated by commas or spaces, and reports what it does not
+      understand.
+\end{itemize}
+
+\paragraph{Flow.}
+\begin{enumerate}[label=(\alph*)]
+\item If \code{SELECTED_DATES} is given, those dates are approved directly (all must exist).
+\item Otherwise all dates are shown, the threshold is taken from \code{CLEAR_THRESHOLD} or
+      asked, and the matching dates are marked \code{*}.
+\item With \code{AUTO_APPROVE} and a configured threshold, the selection is approved at once.
+\item Otherwise a review loop runs with these commands:
+\end{enumerate}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Command & Effect \\
+\midrule
+\code{a} & approve the marked dates (refused if nothing is marked) \\
+\code{+ 3, 7-9, 2022-05-01} & add rows / ranges / dates \\
+\code{- 12} & remove rows / ranges / dates \\
+\code{t} & enter a new threshold (selection starts again) \\
+\code{r} & reset to the current threshold selection \\
+\code{q} & quit \\
+\bottomrule
+\end{tabular}
+\end{center}
+The growing weeks are no longer asked.
+
+\begin{examplebox}{Example session}
+Threshold \code{0.8} marks 31 of 70 dates. Command \code{+ 14} adds row 14 (78\,\% clear), a
+date in an otherwise empty part of the rainy season; command \code{- 2022-02-03} removes a date
+with haze; command \code{a} approves 31 dates.
+\end{examplebox}
+
+%--------------------------------------------------------------------------
+\subsection{Cell 7 --- Step 3: CREATE CSV-1}
+%--------------------------------------------------------------------------
+A first version of \code{roistats_sits-selected_<tag>.csv} is written with only the columns
+\code{row} and \code{date}. It is overwritten with all columns in Cell 11. If the script is
+interrupted, this file documents which dates were approved.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 8 --- Step 4: GEE GRAPHS + LOCAL FILES}
+%--------------------------------------------------------------------------
+\code{structure_dates(dates_df)} chooses the dates of the annual structure
+(Section~\ref{sec:structure}). Then these functions are defined:
+\begin{itemize}
+\item \code{date_roistats(ds)}: the server-side recipe of one date: mosaic of the day, masks,
+      per-pixel statistics, roistats. GEE works lazily: nothing is computed until a result is
+      requested.
+\item \code{job_feature(job)}: returns the recipe and the column list of a job, either the
+      annual structure (11 columns) or a date (24 columns).
+\item \code{read_csv_or_none}: reads a CSV; returns \code{None} if it is missing, unreadable or
+      empty.
+\item \code{load_local_roistats(ds)}: accepts an existing per-date file only if its date and its
+      run id agree with the current run.
+\item \code{load_local_structure()}: accepts the stored structure only if the run id \emph{and
+      the list of structure dates} agree.
+\item \code{save_job(job, df_raw)}: writes a GEE result to its local file (VIBEdex still empty).
+\end{itemize}
+
+%--------------------------------------------------------------------------
+\subsection{Cell 9 --- Step 4: COMPUTE ON GEE}
+%--------------------------------------------------------------------------
+\paragraph{What still has to be computed.} \code{todo} contains the approved dates without an
+acceptable local file, plus \code{structure} if it is not stored yet.
+
+\paragraph{Export mode (default).}
+\begin{enumerate}
+\item One table export to Cloud Storage is started per job. A job that cannot start is recorded
+      in \code{export_failed}; the others continue.
+\item All tasks are polled together every 30\,s and sorted into completed, failed and pending.
+\item After \code{EXPORT_TIMEOUT_S} the remaining task ids are listed; they keep running on GEE
+      and can be collected later with \code{RUN_EXPORT = False}.
+\item For each completed job the newest CSV is read from the bucket directly into memory and
+      saved locally. Read errors go to \code{download_failed}.
+\end{enumerate}
+
+\paragraph{getInfo mode.} The jobs are computed one after another and the result is requested
+directly; no bucket is needed, but large ROIs may hit the interactive time limit. Failures are
+collected in \code{getinfo_failed}.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 10 --- Step 4: ASSEMBLE}
+%--------------------------------------------------------------------------
+The per-date tables are joined into \code{rs_int} (internal names, one row per available date).
+Dates without a result go to \code{missing_dates}. If no date is available, or if the annual
+structure is missing, the script stops: without $C$ and $Q$ there is no VIBEdex. Finally the
+annual $C$ and $Q$ are written into every row (\code{coherence_yr}, \code{raoq_yr}).
+
+%--------------------------------------------------------------------------
+\subsection{Cell 11 --- Step 5: VIBEdex PER DATE AND PER YEAR}
+%--------------------------------------------------------------------------
+\paragraph{Limits.} \code{E_YR} is the mean of the daily activity series. The limits are read
+from \code{D_LIMITS} or derived with \code{derive_limits}. Limits that are not frozen are printed
+as an entry ready to paste into \code{vibe_shared_v4_0.py} (numbers illustrative):
+\begin{lstlisting}
+    # 17 Dec 2026, 2022-01-01 to 2023-01-01, mask csplus:cs_cdf>=0.6+snow+water80
+    "lat19.190335_lon-100.088829_r3000m_32614_10m_v4-t0p25-tm0p45-n4-<hash>":
+        dict(coh=(0.42, 0.82), raoq=(0.2, 0.6), v_ref=0.21),
+\end{lstlisting}
+The entry is pasted \emph{once}; all scripts read it from the shared module. A warning appears if
+approved dates were missing, because \code{v_ref} would then rest on incomplete data.
+
+\paragraph{VIBEdex per date.} \code{add_vibe} computes the steps of the worked example for every
+row and prints one line per date, such as\\
+\code{2022-09-20: E_t 0.3000 | C 0.5500 -> 0.325 | Q 0.3600 -> 0.400 | d 0.7555 | ...}
+
+\paragraph{Vital signs of the year.} \code{annual_row} builds one row with 36 columns, written to
+\code{vibedex-annual_<tag>.csv}:
+\begin{longtable}{@{}p{4.6cm} p{9.9cm}@{}}
+\toprule
+Column(s) & Meaning \\
+\midrule
+\endhead
+\code{year}, \code{start}, \code{end}, \code{Lat}, \code{Lon} & identification \\
+\code{n_dates}, \code{longest_gap_days} & data quality of the series \\
+\code{E_yr} & vital sign \emph{activity} \\
+\code{coherence} & vital sign \emph{coherence}, $C$ \\
+\code{raoq} & vital sign \emph{diversity}, $Q$ \\
+\code{greenup_doy}, \code{peak_doy}, \code{senescence_doy} & vital sign \emph{timing} (day of year) \\
+\code{growing_weeks} & measured season length (52 = evergreen) \\
+\code{d_rel}, \code{V}, \code{H} & structure factor, annual VIBEdex, relative value \\
+\code{d_abs}, \code{VIBEdex_abs} & the same on the universal scale \\
+\code{VIBEdex_median} & median of the per-date values \\
+\code{ndvi_yr}, \code{evi2_yr}, \code{nirv_yr} & time-weighted annual means (benchmarks) \\
+\code{habitat_share}, \code{n_patches_yr} & habitat area / valid area; number of patches \\
+\code{n_struct_dates}, \code{struct_clear_min} & dates of the structure images; their lowest clear share \\
+\code{coh_lo}, \code{coh_hi}, \code{raoq_lo}, \code{raoq_hi}, \code{V_ref} & limits and baseline value used \\
+\code{abs_ref}, \code{abs_status}, \code{d_limits_source}, \code{run_id} & origin of the scales and settings \\
+\bottomrule
+\end{longtable}
+
+\paragraph{MAX / MIN flags.} The dates with the lowest VIBEdex get \code{MIN}, those with the
+highest \code{MAX}. Since $d$ is constant within a year, MAX and MIN mostly show the season.
+
+\paragraph{The roistats table.} \code{roistats_sits-selected_<tag>.csv} has 38 columns. Columns A to
+S keep their v3.x names and positions:
+\begin{longtable}{@{}c p{4.7cm} p{8.9cm}@{}}
+\toprule
+Letter & File column & Meaning \\
+\midrule
+\endhead
+A & \code{row} & row number \\
+B & \code{date} & acquisition date YYYY-MM-DD \\
+C & \code{total_area-m2} & $A_{\text{total}}$, valid ROI area (m$^2$) \\
+D & \code{total_px_ct} & number of valid ROI pixels \\
+E & \code{ndvi_threshold} & $T$ \\
+F & \code{ndvi-px-ct_to_total-px-ct} & vegetated share (information) \\
+G & \code{ndvi_unbsed-mean_roi} & aggregate NDVI (information) \\
+H & \code{ndbi_threshold} & $T_{\text{ndbi}}$ \\
+I & \code{ndbi_unbsed-mean_roi} & aggregate NDBI \\
+J & \code{raoq_spectral-input} & \code{B3+B5+B8+B11} \\
+K & \code{raoq_px-ct-window} & window radius (1 = $3\times3$) \\
+L & \code{raoq_px-ct} & pixels with a Rao's Q on this date \\
+M & \code{raoq_mean_roi} & ROI mean Rao's Q of this date (diagnostic) \\
+N & \code{mesh_neighbors} & 4 or 8 \\
+O & \code{mesh_habitat-threshold} & $T_{\text{mesh}}$ \\
+P & \code{mesh_area-m2} & MESH of this date (diagnostic) \\
+Q & \code{mesh_patches_ct} & patches on this date (diagnostic) \\
+R & \code{VIBEdex} & $E_t \cdot d_{\text{rel}}$ \\
+S & \code{VIBEdex_flag} & MAX / MIN \\
+T & \code{activity_Et} & $E_t$ \\
+U & \code{ndvi_mean-all-px} & plain mean NDVI \\
+V & \code{evi2_mean_roi} & mean EVI2 \\
+W & \code{nirv_mean_roi} & mean NIRv \\
+X & \code{coherence_yr} & annual $C$ \\
+Y & \code{raoq_yr} & annual $Q$ \\
+Z & \code{d_rel} & structure factor, site limits \\
+AA & \code{d_abs} & structure factor, universal limits \\
+AB & \code{VIBEdex_rel} & relative value \\
+AC & \code{VIBEdex_abs} & absolute value \\
+AD, AE & \code{coh_lo}, \code{coh_hi} & limits of $C$ \\
+AF, AG & \code{raoq_lo}, \code{raoq_hi} & limits of $Q$ \\
+AH & \code{V_ref} & baseline $V$ \\
+AI, AJ & \code{abs_ref}, \code{abs_status} & absolute reference and its status \\
+AK & \code{cloud_mask} & mask text \\
+AL & \code{run_id} & run id \\
+\bottomrule
+\end{longtable}
+Missing numbers are \emph{empty} in this file. Every per-date file is rewritten with the same
+columns, the same row number and $-9999$ for missing numbers.
+
+\paragraph{Audit files.} \code{sits-vibe-components_<tag>.csv} holds the 22 components of VIBEdex per
+date (inputs, limits, rescaled values, $d$, results, origin); \code{sits_column_key.csv} lists file,
+letter, column and description of all tables.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 12 --- Step 6: X-Y PLOTS (date versus value)}
+%--------------------------------------------------------------------------
+\code{PLOT_INFO} summarises the run for the footer of each plot: dates, threshold, mask, $X_0$ and
+thresholds, the annual values $E_{\text{yr}}$, $C$, $Q$, $H$ and VIBEdex$_{\text{abs}}$, and the
+origin of the limits. \code{plot_date_series} draws one series:
+\begin{itemize}
+\item a line with dots for all dates that have a value;
+\item a grey dashed line at the median (the middle value when the values are sorted);
+\item a red upward triangle at the maximum and a blue downward triangle at the minimum, each
+      annotated with value and date;
+\item grey crosses at the bottom for dates without a value;
+\item monthly ticks, title, axis labels, grid, legend and the wrapped footer.
+\end{itemize}
+Seven plots are made: VIBEdex (column R), aggregate NDVI (G), EVI2 (V), NIRv (W), aggregate NDBI
+(I), Rao's Q (M) and number of patches (Q).
+
+%--------------------------------------------------------------------------
+\subsection{Cell 13 --- Step 7: FREQUENCY DISTRIBUTION TABLES}
+%--------------------------------------------------------------------------
+For each variable in \code{FREQ_VARIABLES} (columns D, T, G, V, W, I, M, P, Q, R and AC) a frequency
+table is written to \code{sits-selected_freq-dist-outputs.txt}.
+
+\paragraph{Number of classes (Sturges' rule).} Unless \code{FREQ_N_CLASSES} is set,
+\[
+k = \left\lceil \log_2 N + 1 \right\rceil ,
+\]
+\emph{in words:} take the base-2 logarithm of the number of values $N$ (``to which power must 2
+be raised to give $N$''), add 1, and round \emph{up}. Example: $N = 40$: $\log_2 40 = 5.32$,
+$+1 = 6.32$, rounded up $k = 7$.
+
+\paragraph{Classes.} The range from minimum to maximum is divided into $k$ equal-width classes
+$[a, b)$ (``from $a$ inclusive to $b$ exclusive''); the last class $[a, b]$ also includes the
+maximum. For each class the table lists the frequency (count), the relative frequency
+(count / $N$) and the cumulative frequency (running total).
+
+\begin{examplebox}{Example}
+40 VIBEdex values from 0.08 to 0.36: width $= 0.28/7 = 0.04$; classes $[0.08, 0.12)$,
+$[0.12, 0.16)$, \dots, $[0.32, 0.36]$. A value of 0.21 falls into the 4th class,
+$[0.20, 0.24)$, because $\lfloor (0.21 - 0.08)/0.04 \rfloor = \lfloor 3.25 \rfloor = 3$
+(counting from 0).
+\end{examplebox}
+
+Each block also states $N$, the number of skipped blank values, minimum, maximum, mean and the
+sample standard deviation
+\[
+\text{SD} = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N}(x_i - \overline{x})^2} .
+\]
+Example: values 0.10, 0.20, 0.30: mean 0.20, squared differences 0.01, 0, 0.01, sum 0.02, divided
+by $3 - 1 = 2$ gives 0.01, square root $= 0.10$. If all values are equal a single class is used; a
+non-numeric column gets a category table instead.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 14 --- Step 8: DONE}
+%--------------------------------------------------------------------------
+The output folder is printed with \code{OK} or \code{--} for each expected file, the per-date files
+are counted, and a note summarises failed or unfinished jobs and dates without roistats. Running
+the script again reuses all completed results.
+
+%==========================================================================
+\section{Cell-by-cell description of RL\_WF02a\_FROZEN\_v4.0.py}\label{sec:frozen}
+%==========================================================================
+\textbf{Purpose.} Years can only be compared if they are measured with the same ruler. This script
+runs RL\_WF02a\_v4.0.py for several years with the \emph{same} frozen limits and
+$V_{\text{ref}}$. It contains no index code of its own: it executes the file
+RL\_WF02a\_v4.0.py as it is, so baseline and frozen runs cannot differ.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 0 --- Header (docstring)}
+%--------------------------------------------------------------------------
+It lists the preparation: (1) run RL\_WF02a for the baseline year; (2) paste the printed entry into
+\code{vibe_shared_v4_0.py}; (3) edit ROI, radius and projection in RL\_WF02a\_v4.0.py, not here;
+(4) set \code{YEARS}; and it names the outputs.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 1 --- Imports and CONFIGURATION}
+%--------------------------------------------------------------------------
+\code{runpy} is the standard module that executes another Python file.
+\begin{longtable}{@{}p{4.2cm} p{3.2cm} p{7.0cm}@{}}
+\toprule
+Setting & Value & Meaning \\
+\midrule
+\endhead
+\code{YEARS} & 2019 to 2025 & Calendar years. \code{range(2019, 2026)} excludes the last number. \\
+\code{REF_YEARS} & None & Years regarded as normal, for the alarm limits and the multi-year limits; None = all years of the run. \\
+\code{CLEAR_THRESHOLD} & None & None = ask for every year; or 0--1. \\
+\code{AUTO_APPROVE} & False & True, with a threshold: no prompts. \\
+\code{WF02A_SCRIPT} & RL\_WF02a\_v4.0.py & File that is executed. \\
+\bottomrule
+\end{longtable}
+
+%--------------------------------------------------------------------------
+\subsection{Cell 2 --- RUN RL\_WF02a FOR EVERY YEAR}
+%--------------------------------------------------------------------------
+For every year a dictionary of overrides is built (\code{D_LIMITS_MODE = "frozen"}, first and last
+day, date-selection settings) and handed to RL\_WF02a. The result of the run is the complete set of
+its variables; \code{ANNUAL_ROW} and \code{final_df} are collected.
+
+\paragraph{Errors.} A year that fails is stored in \code{failed} and the other years continue. The
+loop ends early only if the user quits or if the \code{D_LIMITS} entry is missing, because every
+further year would fail in the same way. If no year is completed the script stops.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 3 --- MULTI-YEAR TABLES}
+%--------------------------------------------------------------------------
+\paragraph{Files.} In \code{sits_multi-year_lat<LAT>_lon<LON>/}: \code{vibedex-annual_<years>_...csv}
+(one row per year) and \code{vibedex-all-dates_<years>_...csv} (all per-date rows with a column
+\code{year}, for the trend scripts). A summary table is printed.
+
+\paragraph{Alarm limits for H.} With at least 3 reference years the normal variation of $H$ is
+estimated with the median and the MAD (\emph{median absolute deviation}):
+\[
+\text{MAD} = \operatorname{median}\bigl(|H_i - \operatorname{median}(H)|\bigr),
+\qquad
+\text{SD}_{\text{robust}} = 1.4826 \times \text{MAD},
+\]
+\[
+\text{alarm limits} = \operatorname{median}(H) \pm 2\,\text{SD}_{\text{robust}} .
+\]
+\emph{In words:} find the middle value; list how far each year lies from it; the middle of those
+distances is the MAD. The factor 1.4826 makes the result comparable with the ordinary SD for
+normally distributed (bell-shaped) data. One bad year hardly influences the median and the MAD, so
+it cannot hide itself by widening the limits.
+
+\begin{examplebox}{Example: alarm limits from seven years}
+$H$: 100, 96, 104, 79, 98, 101, 95. Sorted: 79, 95, 96, 98, 100, 101, 104; median 98.\\
+Distances from 98: 2, 2, 6, 19, 0, 3, 3. Sorted: 0, 2, 2, 3, 3, 6, 19; MAD $= 3$.\\
+Robust SD $= 1.4826 \times 3 = 4.4$. Limits: $98 \pm 8.9 \rightarrow 89.1$ to $106.9$.\\
+The year with $H = 79$ lies clearly outside: alarm. The ordinary SD would be 8.2, inflated by that
+very year.
+\end{examplebox}
+
+\paragraph{Optional multi-year limits.} \code{derive_limits} is applied to all reference years, and
+the entry is printed. It is steadier than one baseline year.
+
+\begin{examplebox}{Example: coherence limits from five years}
+$C$: 0.55, 0.60, 0.62, 0.66, 0.70. $P_5$ lies at position $0.05 \times 4 = 0.2$:
+$0.55 + 0.2 \times 0.05 = 0.560$. $P_{95}$ at position 3.8: $0.66 + 0.8 \times 0.04 = 0.692$. The
+width, 0.132, is below the minimum of 0.40, so the range is widened around the middle, 0.626:
+limits $0.426$ to $0.826$. The new $V_{\text{ref}}$ is the median $V$ of the reference years, so
+their median $H$ becomes 100.
+\end{examplebox}
+If this entry is adopted, it must \emph{replace} the old one and all years must be run again. This
+is quick, because the GEE results are reused; only the VIBEdex arithmetic is repeated.
+
+%==========================================================================
+\section{Summary of output files}
+%==========================================================================
+\begin{longtable}{@{}p{6.4cm} p{8.1cm}@{}}
+\toprule
+File & Content \\
+\midrule
+\endhead
+\code{sits-all_<tag>.csv} & all dates: tiles, scene cloud \%, ROI cover \%, ROI clear \%, mask \\
+\code{roistats_sits-selected_<tag>.csv} & approved dates, columns A--AL, empty = no data \\
+\code{vibedex-annual_<tag>.csv} & one row: vital signs, $V$, $H$, absolute value \\
+\code{roistats_per-date_<run id>/} & one file per date ($-9999$ = no data) and the annual structure \\
+\code{date_vs_<label>_<tag>.png} & seven time-series plots \\
+\code{sits-selected_freq-dist-outputs.txt} & frequency tables \\
+\code{audit/sits-vibe-components_<tag>.csv} & all VIBEdex components per date \\
+\code{audit/sits_column_key.csv} & column letters and descriptions \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{RL\_WF02a\_FROZEN, folder} \code{sits_multi-year_lat<LAT>_lon<LON>/}} \\
+\code{vibedex-annual_<years>_...csv} & one row per year \\
+\code{vibedex-all-dates_<years>_...csv} & all per-date rows of all years \\
+\bottomrule
+\end{longtable}
+
+%==========================================================================
+\section{Practical notes and observations}
+%==========================================================================
+\begin{notebox}{Reuse of earlier results}
+Results are stored in a folder that carries the run id. After a change of mask, threshold or band
+settings a new folder is started automatically; nothing has to be deleted. A change of
+\code{D_LIMITS} or \code{ABS_SCALE} needs no new GEE computation: run the script again.
+\end{notebox}
+
+\begin{notebox}{Derived versus frozen limits}
+With limits derived from its own year, $H$ is 100 by construction and says nothing. $H$ becomes
+informative only when \emph{another} year is measured with the frozen limits of the baseline.
+\end{notebox}
+
+\begin{notebox}{The choice of dates still matters}
+$C$ and $Q$ do not depend on the approved dates, but $E_{\text{yr}}$ does. Prefer a few dates in
+every season to many dates in one season, use the same threshold for all years, and watch
+\code{longest_gap_days}.
+\end{notebox}
+
+\begin{notebox}{Typical causes of change}
+$E_{\text{yr}}$ falls, $C$ and $Q$ stable: drought or a late season. $C$ falls: a new road or
+clearing cuts the habitat. $Q$ falls with $C$ stable: vegetation becomes more uniform, e.g.\
+plantation. These are hypotheses to be checked on the maps of RL\_WF01a and RL\_WF01b and in the
+field.
+\end{notebox}
+
+\end{document}

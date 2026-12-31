@@ -1,0 +1,49 @@
+======================================================================
+ Run        : 2026-12-30 19:49:54
+ Runtime    : 13m 35s  (streaming only; uploads not included)
+ Model      : claude-opus-5-6
+ Status     : complete (stop_reason = end_turn)
+ Message ID : msg_011CiYxsx6MKGjwuKa3t6KKH  (pass 1)
+ Input      : RL_WF01a_v4.0.py [document]
+              RL_WF01a_description.tex [document]
+              RL_WF01b_v4.0.py [document]
+              RL_WF01b_description.tex [document]
+              RL_WF02a_v4.0.py [document]
+              RL_WF02a_FROZEN_v4.0.py [document]
+              RL_WF02a_description.tex [document]
+              RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py [document]
+              vibe_shared_v4_0.py [document]
+ Output     : RL_WF02a_description.tex  (1298 lines)
+              RL_WF01a_description.tex  (923 lines)
+              RL_WF01b_description.tex  (770 lines)
+              RL_WF00_CALIBRATE-VIBEdex-abs_description.tex  (407 lines)
+              vibe_shared_description.tex  (715 lines)
+ Folder     : /home/bruce-vdb/Desktop/Outputs_AnalysisQuery_anthropic
+======================================================================
+
+The five `.tex` files are below: three revised and two new. I have not compiled them or run the scripts, so please run `pdflatex` twice on each file and check the tables. All numbers in the worked examples are illustrative, not results for your ROI.
+
+[File saved: RL_WF02a_description.tex (1298 lines)]
+
+[File saved: RL_WF01a_description.tex (923 lines)]
+
+[File saved: RL_WF01b_description.tex (770 lines)]
+
+[File saved: RL_WF00_CALIBRATE-VIBEdex-abs_description.tex (407 lines)]
+
+[File saved: vibe_shared_description.tex (715 lines)]
+
+**How the files are organised**
+- The three existing files keep their structure: purpose, cell table, background, cell-by-cell description. The cells are renumbered to match v4.0.
+- Each existing file also has a new short section, "What changed from v3.2 to v4.0".
+- I also added a "Practical notes" section to the WF01a file, to match the other two.
+- `RL_WF02a_description.tex` covers both WF02a and WF02a_FROZEN. The FROZEN part includes the H alarm limits and the multi-year limits.
+- `vibe_shared_v4_0.py` has no Spyder cells, so its document goes block by block, following the banner lines.
+- The settings tag ends in a six-character code that is calculated when the scripts run. It appears as `<hash>` in the documents.
+
+**Points to check in the scripts**
+1. **Years do not match:** WF02a is set to 2022, WF01a to 2019, and WF01b reads a folder for 2023-11-28. WF01a needs the full year that contains the chosen date, so a 2023 date needs a 2023 window.
+2. **`D_LIMITS` is empty:** WF01a, WF02a_FROZEN and Part C of WF01b will stop until you paste in the baseline entry printed by WF02a.
+3. **`ABS_SCALE` is still provisional:** absolute values will change once you run WF00 and paste its result, so do not mix values from before and after.
+4. **Some settings do not change the run id:** `D_REF_PCT` and the two `D_MIN_WIDTH` settings are not part of the settings tag. If you change them, the old `D_LIMITS` entry is still accepted without a warning, so you must replace it by hand.
+5. **Habitat threshold is inside a map class:** the 0.45 threshold falls within the 0.40–0.60 NDVI class, so the class maps do not show the habitat boundary. Adding 0.45 to the class edges in both WF01a and WF01b, with a matching label and colour, would show it.

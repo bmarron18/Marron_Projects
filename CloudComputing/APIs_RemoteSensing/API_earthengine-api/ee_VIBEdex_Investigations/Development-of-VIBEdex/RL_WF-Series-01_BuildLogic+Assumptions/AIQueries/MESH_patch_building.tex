@@ -1,0 +1,542 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,booktabs,tikz,parskip}
+\title{MESH: How Habitat Patches Are Built\\ \large 8-neighbour and 4-neighbour connectivity (RL\_WF01a v3.2, Section 3.6)}
+\date{29 December 2026}
+\begin{document}
+\maketitle
+
+\section{What MESH measures}
+MESH (effective mesh size) describes how fragmented the vegetation that qualifies as habitat inside a region of interest (ROI) is. Two ROIs can hold the same \emph{amount} of habitat, yet one has it in a single block and the other in many small pieces. MESH is higher for the first.
+
+The calculation has four steps:
+\begin{enumerate}
+\item \textbf{Classify.} A pixel is habitat when $\mathrm{NDVI} \geq T_{\mathrm{mesh}} = 0.45$. The threshold is inclusive, so a pixel at exactly 0.45 is habitat.
+\item \textbf{Build patches.} Neighbouring habitat pixels are joined.
+\item \textbf{Measure.} Each patch $i$ gets an area $a_i$ in m$^2$. Patches are cut at the ROI boundary.
+\item \textbf{Combine.}
+\[ \mathrm{MESH}=\frac{\sum_{i=1}^{n} a_i^2}{A_{\mathrm{total}}},\qquad
+\mathrm{MESH_{rel}}=\frac{\mathrm{MESH}}{A_{\mathrm{total}}}=\sum_{i=1}^{n}\left(\frac{a_i}{A_{\mathrm{total}}}\right)^2 \]
+\end{enumerate}
+$A_{\mathrm{total}}$ is the area of \emph{all} valid (unmasked) ROI pixels, habitat or not. $\mathrm{MESH_{rel}}$ lies between 0 and 1: it is the probability that two random points in the valid ROI fall in the same patch.
+
+\section{The neighbourhood rules}
+For a centre pixel P, the neighbours that can join its patch are marked N:
+\begin{center}
+\begin{tabular}{cc}
+\textbf{8-neighbour} & \textbf{4-neighbour}\\[2mm]
+\begin{tabular}{|c|c|c|}\hline N&N&N\\\hline N&P&N\\\hline N&N&N\\\hline\end{tabular} &
+\begin{tabular}{|c|c|c|}\hline .&N&.\\\hline N&P&N\\\hline .&N&.\\\hline\end{tabular}
+\end{tabular}
+\end{center}
+With 8-neighbour connectivity (\verb|MESH_EIGHT_CONNECTED = True|), sharing an edge \emph{or a corner} is enough. With 4-neighbour connectivity, pixels must share an edge.
+
+Connection is \emph{chained}: if A touches B and B touches C, all three are one patch, even if A and C are far apart.
+
+\section{How a patch is grown}
+A simple way to do this by hand (a ``flood fill''; Section 3.6 does not say which routine the script itself uses):
+\begin{enumerate}
+\item Scan the grid row by row, left to right, for a habitat pixel without a label.
+\item Give it a new patch number.
+\item Give the same number to every unlabelled habitat neighbour, then to their neighbours, and so on until no more can be added.
+\item Resume the scan. Stop when every habitat pixel has a label.
+\end{enumerate}
+
+In all figures, equal number and colour mean the same patch. The examples assume $10\times10$~m pixels (100~m$^2$ each); the grids are made up for illustration.
+
+\section{Example 1: two diagonal pixels}
+\begin{center}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!35,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {X};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,0) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (1,0) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,0.5) {X};
+\node[font=\small,anchor=north] at (1.00,-0.15) {Habitat mask};
+\end{tikzpicture}\hspace{6mm}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!55,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {1};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,0) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (1,0) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,0.5) {1};
+\node[font=\small,anchor=north] at (1.00,-0.15) {8-neighbour};
+\end{tikzpicture}\hspace{6mm}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!55,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {1};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,0) rectangle +(1,1);
+\filldraw[fill=orange!70,draw=black!60] (1,0) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,0.5) {2};
+\node[font=\small,anchor=north] at (1.00,-0.15) {4-neighbour};
+\end{tikzpicture}\end{center}\begin{center}\begin{tabular}{lcc}\toprule
+ & 8-neighbour & 4-neighbour\\ \midrule
+Number of patches (column Q) & 1 & 2\\
+Patch sizes (pixels) & 2 & 1, 1\\
+$\sum a_i^2$ (m$^4$) & 40{,}000 & 20{,}000\\
+$A_{\mathrm{total}}$ (m$^2$, column C) & 400 & 400\\
+MESH (m$^2$, column P) & 100.00 & 50.00\\
+MESH relative (P/C) & 0.2500 & 0.1250\\
+\bottomrule\end{tabular}\end{center}
+The two pixels touch only at a corner. The 8-neighbour rule gives one patch of 2; the 4-neighbour rule gives two patches of 1. The habitat area is identical, but MESH halves.
+
+\section{Example 2: checkerboard}
+\begin{center}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!35,draw=black!60] (0,2) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,2.5) {X};
+\filldraw[fill=white,draw=black!60] (1,2) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (2,2) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,2.5) {X};
+\filldraw[fill=white,draw=black!60] (0,1) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (1,1) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,1.5) {X};
+\filldraw[fill=white,draw=black!60] (2,1) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (0,0) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,0.5) {X};
+\filldraw[fill=white,draw=black!60] (1,0) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (2,0) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,0.5) {X};
+\node[font=\small,anchor=north] at (1.50,-0.15) {Habitat mask};
+\end{tikzpicture}\hspace{6mm}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!55,draw=black!60] (0,2) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,2.5) {1};
+\filldraw[fill=white,draw=black!60] (1,2) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (2,2) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,2.5) {1};
+\filldraw[fill=white,draw=black!60] (0,1) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (1,1) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,1.5) {1};
+\filldraw[fill=white,draw=black!60] (2,1) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (0,0) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,0.5) {1};
+\filldraw[fill=white,draw=black!60] (1,0) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (2,0) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,0.5) {1};
+\node[font=\small,anchor=north] at (1.50,-0.15) {8-neighbour};
+\end{tikzpicture}\hspace{6mm}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!55,draw=black!60] (0,2) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,2.5) {1};
+\filldraw[fill=white,draw=black!60] (1,2) rectangle +(1,1);
+\filldraw[fill=orange!70,draw=black!60] (2,2) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,2.5) {2};
+\filldraw[fill=white,draw=black!60] (0,1) rectangle +(1,1);
+\filldraw[fill=cyan!55,draw=black!60] (1,1) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,1.5) {3};
+\filldraw[fill=white,draw=black!60] (2,1) rectangle +(1,1);
+\filldraw[fill=magenta!45,draw=black!60] (0,0) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,0.5) {4};
+\filldraw[fill=white,draw=black!60] (1,0) rectangle +(1,1);
+\filldraw[fill=yellow!80,draw=black!60] (2,0) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,0.5) {5};
+\node[font=\small,anchor=north] at (1.50,-0.15) {4-neighbour};
+\end{tikzpicture}\end{center}\begin{center}\begin{tabular}{lcc}\toprule
+ & 8-neighbour & 4-neighbour\\ \midrule
+Number of patches (column Q) & 1 & 5\\
+Patch sizes (pixels) & 5 & 1, 1, 1, 1, 1\\
+$\sum a_i^2$ (m$^4$) & 250{,}000 & 50{,}000\\
+$A_{\mathrm{total}}$ (m$^2$, column C) & 900 & 900\\
+MESH (m$^2$, column P) & 277.78 & 55.56\\
+MESH relative (P/C) & 0.3086 & 0.0617\\
+\bottomrule\end{tabular}\end{center}
+This is an extreme case: every contact is diagonal, so the five pixels are either one patch or five.
+
+\section{Example 3: a $6\times6$ ROI, step by step}
+\begin{center}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!35,draw=black!60] (0,5) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,5.5) {X};
+\filldraw[fill=green!35,draw=black!60] (1,5) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,5.5) {X};
+\filldraw[fill=white,draw=black!60] (2,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,5) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (0,4) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,4.5) {X};
+\filldraw[fill=green!35,draw=black!60] (1,4) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,4.5) {X};
+\filldraw[fill=white,draw=black!60] (2,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (1,3) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (2,3) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,3.5) {X};
+\filldraw[fill=white,draw=black!60] (3,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (1,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,2) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (3,2) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,2.5) {X};
+\filldraw[fill=green!35,draw=black!60] (4,2) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,2.5) {X};
+\filldraw[fill=white,draw=black!60] (5,2) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {X};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,1) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (3,1) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,1.5) {X};
+\filldraw[fill=green!35,draw=black!60] (4,1) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,1.5) {X};
+\filldraw[fill=white,draw=black!60] (5,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,0) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (1,0) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,0.5) {X};
+\filldraw[fill=white,draw=black!60] (2,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,0) rectangle +(1,1);
+\node[font=\small,anchor=north] at (3.00,-0.15) {Habitat mask};
+\end{tikzpicture}\hspace{6mm}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!55,draw=black!60] (0,5) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,5.5) {1};
+\filldraw[fill=green!55,draw=black!60] (1,5) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,5.5) {1};
+\filldraw[fill=white,draw=black!60] (2,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,5) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (0,4) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,4.5) {1};
+\filldraw[fill=green!55,draw=black!60] (1,4) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,4.5) {1};
+\filldraw[fill=white,draw=black!60] (2,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (1,3) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (2,3) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,3.5) {1};
+\filldraw[fill=white,draw=black!60] (3,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (1,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,2) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (3,2) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,2.5) {1};
+\filldraw[fill=green!55,draw=black!60] (4,2) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,2.5) {1};
+\filldraw[fill=white,draw=black!60] (5,2) rectangle +(1,1);
+\filldraw[fill=orange!70,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {2};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,1) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (3,1) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,1.5) {1};
+\filldraw[fill=green!55,draw=black!60] (4,1) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,1.5) {1};
+\filldraw[fill=white,draw=black!60] (5,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,0) rectangle +(1,1);
+\filldraw[fill=orange!70,draw=black!60] (1,0) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,0.5) {2};
+\filldraw[fill=white,draw=black!60] (2,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,0) rectangle +(1,1);
+\node[font=\small,anchor=north] at (3.00,-0.15) {8-neighbour};
+\end{tikzpicture}\hspace{6mm}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!55,draw=black!60] (0,5) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,5.5) {1};
+\filldraw[fill=green!55,draw=black!60] (1,5) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,5.5) {1};
+\filldraw[fill=white,draw=black!60] (2,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,5) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,5) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (0,4) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,4.5) {1};
+\filldraw[fill=green!55,draw=black!60] (1,4) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,4.5) {1};
+\filldraw[fill=white,draw=black!60] (2,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (1,3) rectangle +(1,1);
+\filldraw[fill=orange!70,draw=black!60] (2,3) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,3.5) {2};
+\filldraw[fill=white,draw=black!60] (3,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (1,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,2) rectangle +(1,1);
+\filldraw[fill=cyan!55,draw=black!60] (3,2) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,2.5) {3};
+\filldraw[fill=cyan!55,draw=black!60] (4,2) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,2.5) {3};
+\filldraw[fill=white,draw=black!60] (5,2) rectangle +(1,1);
+\filldraw[fill=magenta!45,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {4};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,1) rectangle +(1,1);
+\filldraw[fill=cyan!55,draw=black!60] (3,1) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,1.5) {3};
+\filldraw[fill=cyan!55,draw=black!60] (4,1) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,1.5) {3};
+\filldraw[fill=white,draw=black!60] (5,1) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,0) rectangle +(1,1);
+\filldraw[fill=yellow!80,draw=black!60] (1,0) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,0.5) {5};
+\filldraw[fill=white,draw=black!60] (2,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (5,0) rectangle +(1,1);
+\node[font=\small,anchor=north] at (3.00,-0.15) {4-neighbour};
+\end{tikzpicture}\end{center}
+Positions are written (row, column), starting at (1,1) in the top left.
+
+\subsection*{8-neighbour}
+\begin{itemize}
+\item Patch 1: start at (1,1); collected (1,1), (1,2), (2,1), (2,2), (3,3), (4,4), (4,5), (5,4), (5,5). Size: 9.
+\item Patch 2: start at (5,1); collected (5,1), (6,2). Size: 2.
+\end{itemize}
+The first patch crosses two diagonal links: (2,2) to (3,3), and (3,3) to (4,4).
+
+\subsection*{4-neighbour}
+\begin{itemize}
+\item Patch 1: start at (1,1); collected (1,1), (1,2), (2,1), (2,2). Size: 4.
+\item Patch 2: start at (3,3); collected (3,3). Size: 1.
+\item Patch 3: start at (4,4); collected (4,4), (4,5), (5,4), (5,5). Size: 4.
+\item Patch 4: start at (5,1); collected (5,1). Size: 1.
+\item Patch 5: start at (6,2); collected (6,2). Size: 1.
+\end{itemize}
+Both diagonal links are now broken, so the large patch splits into the top-left block, the single pixel (3,3) and the lower block. The two pixels at bottom left also separate.
+
+\subsection*{Results}
+\begin{center}\begin{tabular}{lcc}\toprule
+ & 8-neighbour & 4-neighbour\\ \midrule
+Number of patches (column Q) & 2 & 5\\
+Patch sizes (pixels) & 9, 2 & 4, 1, 4, 1, 1\\
+$\sum a_i^2$ (m$^4$) & 850{,}000 & 350{,}000\\
+$A_{\mathrm{total}}$ (m$^2$, column C) & 3{,}600 & 3{,}600\\
+MESH (m$^2$, column P) & 236.11 & 97.22\\
+MESH relative (P/C) & 0.0656 & 0.0270\\
+\bottomrule\end{tabular}\end{center}
+
+\section{Example 4: from NDVI values, with a masked pixel}
+\begin{center}\begin{tikzpicture}[scale=0.85]
+\filldraw[fill=green!35,draw=black!60] (0,4) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,4.5) {0.72};
+\filldraw[fill=green!35,draw=black!60] (1,4) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,4.5) {0.65};
+\filldraw[fill=white,draw=black!60] (2,4) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,4.5) {0.31};
+\filldraw[fill=white,draw=black!60] (3,4) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,4.5) {0.20};
+\filldraw[fill=green!35,draw=black!60] (4,4) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,4.5) {0.68};
+\filldraw[fill=green!35,draw=black!60] (0,3) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,3.5) {0.66};
+\filldraw[fill=green!35,draw=black!60] (1,3) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,3.5) {0.60};
+\filldraw[fill=green!35,draw=black!60] (2,3) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,3.5) {0.45};
+\filldraw[fill=green!35,draw=black!60] (3,3) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,3.5) {0.74};
+\filldraw[fill=white,draw=black!60] (4,3) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,3.5) {0.28};
+\filldraw[fill=white,draw=black!60] (0,2) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,2.5) {0.35};
+\filldraw[fill=green!35,draw=black!60] (1,2) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,2.5) {0.61};
+\filldraw[fill=green!35,draw=black!60] (2,2) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,2.5) {0.59};
+\filldraw[fill=white,draw=black!60] (3,2) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,2.5) {0.33};
+\filldraw[fill=white,draw=black!60] (4,2) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,2.5) {0.25};
+\filldraw[fill=green!35,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {0.80};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,1.5) {0.40};
+\filldraw[fill=green!35,draw=black!60] (2,1) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,1.5) {0.77};
+\filldraw[fill=green!35,draw=black!60] (3,1) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,1.5) {0.71};
+\filldraw[fill=black!35,draw=black!60] (4,1) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,1.5) {M};
+\filldraw[fill=green!35,draw=black!60] (0,0) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,0.5) {0.82};
+\filldraw[fill=white,draw=black!60] (1,0) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,0.5) {0.38};
+\filldraw[fill=white,draw=black!60] (2,0) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,0.5) {0.22};
+\filldraw[fill=green!35,draw=black!60] (3,0) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,0.5) {0.69};
+\filldraw[fill=green!35,draw=black!60] (4,0) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,0.5) {0.63};
+\node[font=\small,anchor=north] at (2.50,-0.15) {NDVI values (M = masked)};
+\end{tikzpicture}\end{center}
+Apply $\mathrm{NDVI}\geq0.45$. Pixel (2,3), at exactly 0.45, is included, while (4,2), at 0.40, is not. The masked pixel is left out of $A_{\mathrm{total}}$, so only 24 pixels count. It has no NDVI, so this example does not treat it as habitat.
+\begin{center}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!35,draw=black!60] (0,4) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,4.5) {X};
+\filldraw[fill=green!35,draw=black!60] (1,4) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,4.5) {X};
+\filldraw[fill=white,draw=black!60] (2,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,4) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (4,4) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,4.5) {X};
+\filldraw[fill=green!35,draw=black!60] (0,3) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,3.5) {X};
+\filldraw[fill=green!35,draw=black!60] (1,3) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,3.5) {X};
+\filldraw[fill=green!35,draw=black!60] (2,3) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,3.5) {X};
+\filldraw[fill=green!35,draw=black!60] (3,3) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,3.5) {X};
+\filldraw[fill=white,draw=black!60] (4,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,2) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (1,2) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,2.5) {X};
+\filldraw[fill=green!35,draw=black!60] (2,2) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,2.5) {X};
+\filldraw[fill=white,draw=black!60] (3,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,2) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {X};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (2,1) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,1.5) {X};
+\filldraw[fill=green!35,draw=black!60] (3,1) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,1.5) {X};
+\filldraw[fill=black!35,draw=black!60] (4,1) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,1.5) {M};
+\filldraw[fill=green!35,draw=black!60] (0,0) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,0.5) {X};
+\filldraw[fill=white,draw=black!60] (1,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,0) rectangle +(1,1);
+\filldraw[fill=green!35,draw=black!60] (3,0) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,0.5) {X};
+\filldraw[fill=green!35,draw=black!60] (4,0) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,0.5) {X};
+\node[font=\small,anchor=north] at (2.50,-0.15) {Habitat mask};
+\end{tikzpicture}\hspace{6mm}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!55,draw=black!60] (0,4) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,4.5) {1};
+\filldraw[fill=green!55,draw=black!60] (1,4) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,4.5) {1};
+\filldraw[fill=white,draw=black!60] (2,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,4) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (4,4) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,4.5) {1};
+\filldraw[fill=green!55,draw=black!60] (0,3) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,3.5) {1};
+\filldraw[fill=green!55,draw=black!60] (1,3) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,3.5) {1};
+\filldraw[fill=green!55,draw=black!60] (2,3) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,3.5) {1};
+\filldraw[fill=green!55,draw=black!60] (3,3) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,3.5) {1};
+\filldraw[fill=white,draw=black!60] (4,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,2) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (1,2) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,2.5) {1};
+\filldraw[fill=green!55,draw=black!60] (2,2) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,2.5) {1};
+\filldraw[fill=white,draw=black!60] (3,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,2) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {1};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (2,1) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,1.5) {1};
+\filldraw[fill=green!55,draw=black!60] (3,1) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,1.5) {1};
+\filldraw[fill=black!35,draw=black!60] (4,1) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,1.5) {M};
+\filldraw[fill=green!55,draw=black!60] (0,0) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,0.5) {1};
+\filldraw[fill=white,draw=black!60] (1,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,0) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (3,0) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,0.5) {1};
+\filldraw[fill=green!55,draw=black!60] (4,0) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,0.5) {1};
+\node[font=\small,anchor=north] at (2.50,-0.15) {8-neighbour};
+\end{tikzpicture}\hspace{6mm}\begin{tikzpicture}[scale=0.62]
+\filldraw[fill=green!55,draw=black!60] (0,4) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,4.5) {1};
+\filldraw[fill=green!55,draw=black!60] (1,4) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,4.5) {1};
+\filldraw[fill=white,draw=black!60] (2,4) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (3,4) rectangle +(1,1);
+\filldraw[fill=orange!70,draw=black!60] (4,4) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,4.5) {2};
+\filldraw[fill=green!55,draw=black!60] (0,3) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,3.5) {1};
+\filldraw[fill=green!55,draw=black!60] (1,3) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,3.5) {1};
+\filldraw[fill=green!55,draw=black!60] (2,3) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,3.5) {1};
+\filldraw[fill=green!55,draw=black!60] (3,3) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,3.5) {1};
+\filldraw[fill=white,draw=black!60] (4,3) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (0,2) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (1,2) rectangle +(1,1);
+\node[font=\scriptsize] at (1.5,2.5) {1};
+\filldraw[fill=green!55,draw=black!60] (2,2) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,2.5) {1};
+\filldraw[fill=white,draw=black!60] (3,2) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (4,2) rectangle +(1,1);
+\filldraw[fill=cyan!55,draw=black!60] (0,1) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,1.5) {3};
+\filldraw[fill=white,draw=black!60] (1,1) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (2,1) rectangle +(1,1);
+\node[font=\scriptsize] at (2.5,1.5) {1};
+\filldraw[fill=green!55,draw=black!60] (3,1) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,1.5) {1};
+\filldraw[fill=black!35,draw=black!60] (4,1) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,1.5) {M};
+\filldraw[fill=cyan!55,draw=black!60] (0,0) rectangle +(1,1);
+\node[font=\scriptsize] at (0.5,0.5) {3};
+\filldraw[fill=white,draw=black!60] (1,0) rectangle +(1,1);
+\filldraw[fill=white,draw=black!60] (2,0) rectangle +(1,1);
+\filldraw[fill=green!55,draw=black!60] (3,0) rectangle +(1,1);
+\node[font=\scriptsize] at (3.5,0.5) {1};
+\filldraw[fill=green!55,draw=black!60] (4,0) rectangle +(1,1);
+\node[font=\scriptsize] at (4.5,0.5) {1};
+\node[font=\small,anchor=north] at (2.50,-0.15) {4-neighbour};
+\end{tikzpicture}\end{center}\begin{center}\begin{tabular}{lcc}\toprule
+ & 8-neighbour & 4-neighbour\\ \midrule
+Number of patches (column Q) & 1 & 3\\
+Patch sizes (pixels) & 15 & 12, 1, 2\\
+$\sum a_i^2$ (m$^4$) & 2{,}250{,}000 & 1{,}490{,}000\\
+$A_{\mathrm{total}}$ (m$^2$, column C) & 2{,}400 & 2{,}400\\
+MESH (m$^2$, column P) & 937.50 & 620.83\\
+MESH relative (P/C) & 0.3906 & 0.2587\\
+\bottomrule\end{tabular}\end{center}
+
+\section{Comparing the two rules}
+\begin{itemize}
+\item Every edge contact is also an 8-neighbour contact, so 4-neighbour patches can only be equal to, or pieces of, 8-neighbour patches.
+\item Merging patches raises the sum of squares, since $(a+b)^2 = a^2+b^2+2ab$. So for the same mask, 8-neighbour MESH is always greater than or equal to 4-neighbour MESH, and the patch count is always less than or equal.
+\item The two agree when the 8-neighbour rule joins nothing that edge contacts do not already join.
+\item Diagonal links matter most for thin or speckled vegetation, such as narrow diagonal strips.
+\item Use the same setting for all sites and dates that you compare.
+\end{itemize}
+
+\section{Reading the output}
+\begin{center}
+\begin{tabular}{ll}\toprule
+Column & Meaning\\ \midrule
+C & $A_{\mathrm{total}}$, valid ROI area (m$^2$)\\
+P & MESH (m$^2$)\\
+Q & Number of patches\\
+P/C & MESH relative\\ \bottomrule
+\end{tabular}
+\end{center}
+For example, $C = 28{,}000{,}000$ and $P = 11{,}200{,}000$ give $\mathrm{MESH_{rel}}=0.40$.
+
+\textbf{Fragmentation at equal habitat.} With $A_{\mathrm{total}}=100$~ha, patches of 40, 30 and 10~ha give $\mathrm{MESH}=(1600+900+100)/100=26$~ha ($\mathrm{MESH_{rel}}=0.26$). A single 80~ha patch gives $6400/100=64$~ha (0.64).
+
+\textbf{Saturation.} If one patch covers about 95\% of the ROI, $\mathrm{MESH_{rel}}\approx0.95^2=0.9025$. It then mostly reflects how much habitat there is and says little about fragmentation. Check column Q as well.
+\end{document}

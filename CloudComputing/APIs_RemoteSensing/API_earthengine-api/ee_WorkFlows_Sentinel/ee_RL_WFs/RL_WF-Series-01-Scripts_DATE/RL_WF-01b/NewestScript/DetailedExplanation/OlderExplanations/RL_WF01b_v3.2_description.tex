@@ -1,0 +1,871 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newtcolorbox{examplebox}[1]{breakable, colback=gray!4, colframe=gray!55!black,
+  fonttitle=\bfseries, title={#1}}
+\newtcolorbox{notebox}[1]{breakable, colback=blue!3, colframe=blue!45!black,
+  fonttitle=\bfseries, title={#1}}
+\lstset{language=Python, basicstyle=\ttfamily\footnotesize, breaklines=true,
+  columns=fullflexible, keepspaces=true, frame=single, showstringspaces=false,
+  backgroundcolor=\color{gray!5}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\sloppy
+
+\title{\textbf{RL\_WF01b\_v3.2.py}\\[4pt]
+\large Per-pixel statistics, MESH patches and VIBEdex from one WF01a output folder\\
+A cell-by-cell description}
+\author{Workflow documentation}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{Purpose and place in the workflow}
+%==========================================================================
+\code{RL_WF01b_v3.2.py} is the \emph{third} of three scripts that are run in sequence:
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{RL\_WF02a\_v3.2.py}: one year of Sentinel-2 dates for the ROI; roistats and
+        VIBEdex per date; MAX/MIN dates; frozen \code{D_LIMITS}.
+  \item \textbf{RL\_WF01a\_v3.2.py}: one date in detail; exports the rasters
+        (\code{ndvi}, \code{raoq}, \code{ndbi}, \code{mesh}), the pixel table and the roistats file
+        into a folder \code{eod_<date>_lat<LAT>_lon<LON>}.
+  \item \textbf{RL\_WF01b\_v3.2.py} (this script): works entirely \emph{locally} (no Earth
+        Engine). It reads that folder and produces, in three parts:
+        \begin{itemize}[nosep]
+        \item \textbf{Part A}: maps, histograms, tables and tag listings of the per-pixel
+              statistics NDVI, Rao's Q and NDBI;
+        \item \textbf{Part B}: maps, a patch-size histogram, a table and checks of the MESH patch
+              raster;
+        \item \textbf{Part C}: an independent recalculation and audit of VIBEdex.
+        \end{itemize}
+\end{enumerate}
+
+The header records the data of the current run: ROI Tiputini Biodiversity Station
+(longitude $-76.149810$, latitude $-0.638050$, radius 3000\,m), the frozen \code{D_LIMITS} entry
+\begin{lstlisting}
+"lat-0.638050_lon-76.149810_r3000m|ndvi-1-0p25-valid-8-0p6":
+    dict(mesh=(0.225868989880824, 0.47812681754520436),
+         raoq=(0.014639127443133917, 0.026517673152938417)),
+\end{lstlisting}
+and \code{DATA_DIR} pointing to the WF01a folder of the MAX date
+\code{MAX_eod_2022-09-20_lat-0.638050_lon-76.149810}.
+
+%==========================================================================
+\section{Organisation of the script into Spyder cells}
+%==========================================================================
+Run the cells IMPORTS, PARAMETERS, SHARED BLOCK and all FUNCTION cells first, then RUN 0, and
+then RUN A, B and C in any order (each needs RUN 0).
+
+\begin{longtable}{@{}r p{5.0cm} p{8.5cm}@{}}
+\caption{Cells of RL\_WF01b\_v3.2.py.}\\
+\toprule
+Cell & Banner / title & What it does \\
+\midrule
+\endfirsthead
+\toprule
+Cell & Banner / title & What it does \\
+\midrule
+\endhead
+0 & Header (docstring) & Description, inputs, outputs, quick start, data for this run. \\
+1 & IMPORTS & Libraries (no Earth Engine). \\
+2 & PARAMETERS & Folder, ROI, graphics, Part A jobs, class schemes, MESH, VIBEdex, D\_LIMITS. \\
+3 & SHARED BLOCK & Schema, settings tag, VIBEdex mathematics, frozen d limits. \\
+4 & SHARED HELPERS & File names, run tag, GeoTIFF reading, georeferencing, drawing, grid check, preflight. \\
+5 & PART A FUNCTIONS & Load, classify, plot and export NDVI / Rao's Q / NDBI. \\
+6 & PART B FUNCTIONS & Load, analyse, plot and export the MESH raster. \\
+7 & PART C FUNCTIONS & Growing weeks and VIBEdex recalculation. \\
+8 & RUN 0 & Run tag, preflight, roistats. \\
+9 & RUN A & Part A for every job. \\
+10 & RUN B & Part B. \\
+11 & RUN C & Part C. \\
+12 & DONE & List of output folders and grid-check results. \\
+\bottomrule
+\end{longtable}
+
+%==========================================================================
+\section{Background: the quantities, explained step by step}\label{sec:primer}
+%==========================================================================
+This section explains the quantities that the script works with. They were computed by WF01a
+for the one selected date (per pixel in the rasters and pixel table, and for the whole ROI in
+the roistats file). WF01b reads and visualises them; it computes the MESH patch statistics again
+from the raster (as a check) and recalculates VIBEdex from the roistats with the same shared
+code. No advanced mathematics is assumed: each formula is translated into words and followed by
+a numerical example.
+
+\subsection{Pixels, bands and reflectance}
+Sentinel-2 photographs the Earth in several colour ``bands''. Each band records how much
+sunlight of a particular wavelength is reflected by the ground. The ground is divided into
+square \emph{pixels}; the grid has pixels of 10\,m $\times$ 10\,m $= 100\,\text{m}^2$.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Band & Colour / name & Native pixel & Used for \\
+\midrule
+B4 & red & 10\,m & NDVI \\
+B8 & near infrared (NIR) & 10\,m & NDVI \\
+B8A & narrow near infrared & 20\,m & NDBI \\
+B11 & short-wave infrared 1 (SWIR-1) & 20\,m & NDBI \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The values are \emph{reflectances}, fractions between 0 and 1 (Sentinel-2 integers multiplied
+by 0.0001): 0.35 means 35\,\% of the incoming light of that colour is reflected.
+
+\textbf{Size of the ROI.} The ROI is a circle of radius $r = 3000$\,m. Its area is
+\[
+\pi r^2 = 3.14159 \times 3000 \times 3000 \approx 28\,274\,334\ \text{m}^2
+\approx 2\,827\ \text{ha} \approx 282\,743 \text{ pixels of } 100\ \text{m}^2 .
+\]
+(1 hectare, ha, $= 10\,000\ \text{m}^2$.) Pixels covered by cloud are removed (``masked''), so
+the \emph{valid} area of a date is usually smaller.
+
+\subsection{Reading the symbols}
+\begin{longtable}{@{}p{3.0cm} p{11.5cm}@{}}
+\toprule
+Symbol & Read as / meaning \\
+\midrule
+\endhead
+$\rho_{\text{B4}}$ & ``rho B4'': reflectance of band B4 (red) of one pixel. \\
+$\overline{\rho}_{\text{B8}}$ & ``rho-bar B8'': the \emph{average} B8 reflectance over a group of pixels. A bar over a symbol always means ``average''. \\
+$x_i$ & ``x sub i'': the value of pixel number $i$ (here: its NDVI). \\
+$\sum_{i=1}^{N}$ & ``the sum for $i$ from 1 to $N$'': add up the expression for $i = 1, 2, \dots, N$. \\
+$|x_i - x_j|$ & ``absolute difference'': the difference with the minus sign dropped, e.g.\ $|0.4 - 0.8| = 0.4$. \\
+$a_i$ & area of habitat patch number $i$. \\
+$a_i^2$ & ``$a_i$ squared'': $a_i \times a_i$. \\
+$A_{\text{total}}$ & total valid (cloud-free) ROI area. \\
+$T$ & NDVI threshold (0.25): pixels with NDVI $> T$ count as vegetated. \\
+$T_{\text{mesh}}$ & MESH habitat threshold (0.60). \\
+$T_{\text{ndbi}}$ & NDBI threshold (0.0). \\
+$m$ & VIBEdex factor: share of valid pixels with NDVI $> T$ (column F). \\
+$f$ & VIBEdex factor: growing weeks divided by 52. \\
+$A$ & VIBEdex factor: unbiased ROI NDVI (column G). \\
+$e$ & exponent applied to $A$ (3.0, 2.5 or 2.0). \\
+$d$ & VIBEdex factor from MESH and Rao's Q (between 0.6 and 1.3). \\
+$\tilde{M}$, $\tilde{Q}$ & ``M-tilde, Q-tilde'': MESH relative and Rao's Q rescaled to 0--1. \\
+$\operatorname{clip}(v,0,1)$ & ``clip'': if $v<0$ use 0, if $v>1$ use 1, otherwise keep $v$. \\
+$P_5$, $P_{95}$ & 5th and 95th percentile: the values below which 5\,\% and 95\,\% of the data lie. \\
+$(a, b]$ & ``from $a$ exclusive to $b$ inclusive'': values larger than $a$ and at most $b$. \\
+\bottomrule
+\end{longtable}
+
+\subsection{NDVI: Normalized Difference Vegetation Index}
+\textbf{Idea.} Healthy leaves absorb red light (for photosynthesis) and strongly reflect
+near-infrared light. A pixel full of green vegetation is therefore dark in red (B4) and
+bright in near-infrared (B8). NDVI turns this contrast into one number.
+
+\textbf{Formula.}
+\[
+\text{NDVI} = \frac{\rho_{\text{B8}} - \rho_{\text{B4}}}{\rho_{\text{B8}} + \rho_{\text{B4}}}
+\]
+\emph{In words:} subtract the red reflectance from the near-infrared reflectance, then divide
+by the sum of the two. The division ``normalises'' the result: NDVI always lies between
+$-1$ and $+1$, whatever the overall brightness. (WF01b uses this formula itself only when the
+NDVI raster is missing and NDVI must be rebuilt from the B8 and B4 columns of the pixel table.)
+
+\begin{examplebox}{Example: NDVI of single pixels}
+\begin{itemize}[nosep]
+\item Dense forest: $\rho_{\text{B8}} = 0.40$, $\rho_{\text{B4}} = 0.05$.
+  NDVI $= (0.40-0.05)/(0.40+0.05) = 0.35/0.45 = 0.778$.
+\item Bare soil: $\rho_{\text{B8}} = 0.25$, $\rho_{\text{B4}} = 0.20$.
+  NDVI $= 0.05/0.45 = 0.111$.
+\item Water: $\rho_{\text{B8}} = 0.02$, $\rho_{\text{B4}} = 0.04$.
+  NDVI $= -0.02/0.06 = -0.333$.
+\end{itemize}
+\end{examplebox}
+
+\textbf{Threshold $T$ and the share $m$ (column F).} A pixel with NDVI $> T = 0.25$ is
+counted as ``vegetated''. With $n_{\text{low}}$ valid pixels at NDVI $\le T$ and
+$n_{\text{high}}$ above it,
+\[
+m = \frac{n_{\text{high}}}{n_{\text{low}} + n_{\text{high}}}
+  = \frac{\text{vegetated pixels}}{\text{all valid pixels}} .
+\]
+
+\begin{examplebox}{Example: the share $m$}
+A date has 282\,000 valid pixels of which 259\,440 have NDVI $> 0.25$.
+Then $m = 259\,440 / 282\,000 = 0.92$: 92\,\% of the valid ROI is vegetated.
+\end{examplebox}
+
+\textbf{Unbiased ROI NDVI $A$ (column G).} One NDVI value for the whole ROI could be obtained
+by averaging the NDVI of all vegetated pixels (``mean of ratios''). WF01a instead averages the
+two \emph{bands} first and then forms the ratio once (``ratio of means''):
+\[
+A = \frac{\overline{\rho}_{\text{B8}} - \overline{\rho}_{\text{B4}}}
+         {\overline{\rho}_{\text{B8}} + \overline{\rho}_{\text{B4}}},
+\qquad\text{averages taken over the pixels with NDVI} > T .
+\]
+\emph{In words:} take all vegetated pixels, compute their average NIR and their average red
+reflectance, and put these two averages into the NDVI formula. This treats the vegetated
+part of the ROI as if it were one large pixel. An average of ratios gives too much weight
+to dark pixels (whose small denominators make the ratio jumpy); the ratio of averages does
+not, which is why it is called ``unbiased'' here. In the NDVI histogram of Part A this value is
+drawn as a blue dotted line.
+
+\begin{examplebox}{Example: ratio of means versus mean of ratios}
+Three vegetated pixels:
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Pixel & $\rho_{\text{B8}}$ & $\rho_{\text{B4}}$ & NDVI \\
+\midrule
+1 & 0.40 & 0.05 & 0.7778 \\
+2 & 0.30 & 0.10 & 0.5000 \\
+3 & 0.20 & 0.08 & 0.4286 \\
+\midrule
+average & 0.3000 & 0.0767 & 0.5688 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Mean of the pixel NDVIs: $(0.7778+0.5000+0.4286)/3 = 0.5688$.\\
+Unbiased: $A = (0.3000-0.0767)/(0.3000+0.0767) = 0.2233/0.3767 = 0.5929$.\\
+The two differ by $0.024$. Column G stores $0.5929$.
+\end{examplebox}
+
+If no pixel exceeds $T$, $A$ cannot be computed and the code $-9999$ (``no data'') is stored.
+
+\subsection{NDBI: Normalized Difference Built-up Index}
+\textbf{Idea.} Built-up surfaces, bare soil and rock reflect more short-wave infrared (B11)
+than near-infrared (B8A); vegetation does the opposite.
+
+\textbf{Formula.}
+\[
+\text{NDBI} = \frac{\rho_{\text{B11}} - \rho_{\text{B8A}}}{\rho_{\text{B11}} + \rho_{\text{B8A}}}
+\]
+\emph{In words:} SWIR-1 minus narrow NIR, divided by their sum. Positive values suggest
+built-up or bare surfaces, negative values vegetation or water.
+
+\begin{examplebox}{Example: NDBI of single pixels}
+\begin{itemize}[nosep]
+\item Roof / road: $\rho_{\text{B11}} = 0.30$, $\rho_{\text{B8A}} = 0.22$:
+  NDBI $= 0.08/0.52 = 0.154$.
+\item Forest: $\rho_{\text{B11}} = 0.15$, $\rho_{\text{B8A}} = 0.35$:
+  NDBI $= -0.20/0.50 = -0.400$.
+\end{itemize}
+\end{examplebox}
+
+\textbf{Unbiased ROI NDBI (column I).} The same ``ratio of means'' method as for NDVI, over the
+pixels with NDBI $> T_{\text{ndbi}} = 0$:
+\[
+\text{NDBI}_{\text{ROI}} = \frac{\overline{\rho}_{\text{B11}} - \overline{\rho}_{\text{B8A}}}
+                                {\overline{\rho}_{\text{B11}} + \overline{\rho}_{\text{B8A}}} .
+\]
+\begin{examplebox}{Example: unbiased NDBI}
+Two pixels with NDBI $>0$: (B11, B8A) $= (0.30, 0.22)$ and $(0.25, 0.20)$.
+Averages: $\overline{\rho}_{\text{B11}} = 0.275$, $\overline{\rho}_{\text{B8A}} = 0.210$.
+Unbiased NDBI $= 0.065/0.485 = 0.134$ (the mean of the two pixel NDBIs, $0.154$ and
+$0.111$, is $0.132$).
+\end{examplebox}
+NDBI is reported for information; it does \emph{not} enter the VIBEdex.
+
+\subsection{Rao's Q: local spectral diversity}
+\textbf{Idea.} Rao's Q measures how \emph{different} neighbouring pixels are from each
+other. A uniform canopy gives a low value; a mixture of forest, gaps and clearings gives
+a higher value.
+
+\textbf{The moving window.} For every pixel a $3\times3$ square of pixels centred on it is
+used (radius 1 pixel). This window holds $N = 9$ pixels with NDVI values $x_1, \dots, x_9$.
+
+\textbf{Formula.}
+\[
+Q = \frac{1}{N^2}\sum_{i=1}^{N}\sum_{j=1}^{N} |x_i - x_j|
+\]
+\emph{In words:} form every ordered pair of pixels in the window (pixel $i$ with pixel $j$,
+including a pixel with itself), compute the absolute NDVI difference of each pair, add all
+these differences, and divide by the number of pairs, $N^2 = 81$. So $Q$ is simply
+\emph{the average NDVI difference between two pixels picked at random from the window}.
+(In Rao's general formula each pixel has a weight $1/N$; with equal weights the product of
+two weights is $1/N^2$.) A pair of a pixel with itself contributes 0, and each unordered
+pair is counted twice (as $(i,j)$ and $(j,i)$).
+
+\begin{examplebox}{Example 1: a tiny window of only two pixels}
+Values $x_1 = 0.8$, $x_2 = 0.4$. The $2^2 = 4$ ordered pairs:
+$(1,1)\!: 0$, $(1,2)\!: 0.4$, $(2,1)\!: 0.4$, $(2,2)\!: 0$. Sum $= 0.8$.
+$Q = 0.8 / 4 = 0.2$.
+\end{examplebox}
+
+\begin{examplebox}{Example 2: a real $3\times3$ window}
+\begin{center}
+\begin{tabular}{|c|c|c|}\hline
+0.80 & 0.80 & 0.80\\\hline
+0.80 & 0.40 & 0.80\\\hline
+0.80 & 0.80 & 0.80\\\hline
+\end{tabular}
+\end{center}
+Eight pixels have NDVI 0.80, one has 0.40. Pairs of two 0.80 pixels give 0. Only pairs
+that combine the 0.40 pixel with a 0.80 pixel give a difference, $0.40$. There are
+$8$ such pairs in one order and $8$ in the other: $16$ pairs. Sum $= 16 \times 0.40 = 6.4$.
+\[
+Q = 6.4 / 81 = 0.0790 .
+\]
+\end{examplebox}
+
+\begin{examplebox}{Example 3: two groups}
+Five pixels at 0.80 and four at 0.60. Mixed pairs: $2 \times 5 \times 4 = 40$, each with
+difference 0.20. Sum $= 8.0$; $Q = 8.0/81 = 0.0988$. If all nine values were equal,
+$Q = 0$.
+\end{examplebox}
+
+\textbf{Largest possible value.} If four pixels had NDVI $-1$ and five had $+1$:
+$2\times4\times5 = 40$ pairs with difference 2, sum 80, $Q = 80/81 = 0.988$.
+
+\textbf{Masking.} If \emph{any} of the nine pixels of a window is masked (cloud, no data),
+the centre pixel receives no Rao's Q: such pixels are nodata in \code{raoq_<tag>.tif} and
+empty in the pixel table.
+
+\textbf{ROI value (column M) and count (column L).} The ROI Rao's Q is the plain average of
+all pixel Rao's Q values inside the ROI; column L is the number of pixels that have one. Because
+Rao's Q has no natural class breaks, Part A classes it by quantiles (Section~\ref{cell5}).
+
+\subsection{MESH: effective mesh size (fragmentation of dense vegetation)}
+\textbf{Habitat.} A pixel is ``habitat'' when its NDVI exceeds $T_{\text{mesh}} = 0.60$
+(dense vegetation).
+
+\textbf{Patches.} Neighbouring habitat pixels are joined into \emph{patches}. With
+8-neighbour connectivity pixels that touch only at a corner belong to the same patch; with
+4-neighbour connectivity they must share an edge.
+\begin{verbatim}
+   X .        X = habitat pixel, . = not habitat
+   . X        8-neighbour: one patch of 2 pixels
+              4-neighbour: two patches of 1 pixel each
+\end{verbatim}
+Each patch $i$ has an area $a_i$ (in m$^2$). Patches are cut at the ROI boundary.
+
+\textbf{Formula.}
+\[
+\text{MESH} = \frac{\sum_{i=1}^{n} a_i^2}{A_{\text{total}}}
+\]
+\emph{In words:} square the area of every patch, add the squares, and divide by the total
+valid ROI area. The result is an area (m$^2$, column P). $A_{\text{total}}$ (column C) is the
+area of all valid (unmasked) pixels of the ROI, habitat or not.
+
+\textbf{MESH relative.} Dividing once more by $A_{\text{total}}$ gives a number between 0 and 1:
+\[
+\text{MESH}_{\text{rel}} = \frac{\text{MESH}}{A_{\text{total}}}
+  = \sum_{i=1}^{n}\left(\frac{a_i}{A_{\text{total}}}\right)^2
+  = \frac{\text{column P}}{\text{column C}} .
+\]
+\emph{In words:} if you drop two points at random in the valid ROI, MESH relative is the
+probability that both land in the \emph{same} habitat patch. Large, unbroken patches give
+high values; many small patches give low values.
+
+\begin{examplebox}{Example: fragmented versus continuous habitat}
+ROI with $A_{\text{total}} = 100$\,ha.
+\begin{itemize}[nosep]
+\item Three patches of 40, 30 and 10\,ha (80\,ha of habitat):
+  $\sum a_i^2 = 1600 + 900 + 100 = 2600\ \text{ha}^2$;
+  MESH $= 2600/100 = 26$\,ha; MESH relative $= 26/100 = 0.26$.
+\item One patch of 80\,ha (the same 80\,ha of habitat):
+  MESH $= 6400/100 = 64$\,ha; MESH relative $= 0.64$.
+\end{itemize}
+The habitat amount is the same; only its fragmentation differs, and MESH reflects this.
+In the files the units are m$^2$: e.g.\ C $= 28\,000\,000$, P $= 11\,200\,000$ gives
+MESH relative $= 0.40$.
+\end{examplebox}
+
+\textbf{Saturation.} If one patch covers almost the whole ROI (say 95\,\%), MESH relative
+$\approx 0.95^2 = 0.9025$ mainly measures the habitat share and says little about
+fragmentation. Part B warns when the largest patch exceeds 90\,\% of $A_{\text{total}}$.
+
+\subsection{VIBEdex: the VIBE Index}
+\textbf{Formula.}
+\[
+\text{VIBEdex} = m \cdot f^2 \cdot A^{e} \cdot d
+\]
+\emph{In words:} multiply four factors: the vegetated share $m$; the squared growing-season
+fraction $f^2$; the unbiased NDVI raised to the power $e$; and the
+structure-diversity factor $d$.
+
+\paragraph{Factor $m$} = column F (see the NDVI section).
+
+\paragraph{Factor $f$.} $f = \text{growing weeks}/52$. The user types the number of active
+growing weeks (1--52). Example: 40 weeks give $f = 40/52 = 0.7692$ and
+$f^2 = 0.7692 \times 0.7692 = 0.5917$.
+
+\paragraph{Factor $A^e$.} $A$ is column G. The exponent $e$ depends on the range of $A$:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$A$ range & exponent $e$ \\
+\midrule
+$0.2 \le A < 0.4$ & 3.0 \\
+$0.4 \le A < 0.6$ & 2.5 \\
+$0.6 \le A \le 1.0$ & 2.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Example: $A = 0.78$ lies in the last range, so $e = 2$. $A^e = 0.78^2 = 0.78 \times 0.78
+= 0.6084$. Because $A$ lies between 0.2 and 1.0, $A^e$ is never larger than 1; a higher $A$
+gives a larger factor. If $A$ is below 0.2 or above 1.0 no exponent applies and VIBEdex is not
+computed.
+
+\paragraph{Factor $d$: two steps.}
+\textbf{Step 1: rescale MESH relative and Rao's Q to 0--1.} Each variable is placed between a
+lower limit (lo) and an upper limit (hi):
+\[
+\tilde{M} = \operatorname{clip}\!\left(\frac{\text{MESH}_{\text{rel}} - M_{\text{lo}}}{M_{\text{hi}} - M_{\text{lo}}},\,0,\,1\right),
+\qquad
+\tilde{Q} = \operatorname{clip}\!\left(\frac{Q_{\text{ROI}} - Q_{\text{lo}}}{Q_{\text{hi}} - Q_{\text{lo}}},\,0,\,1\right).
+\]
+\emph{In words:} how far the value lies along the way from lo to hi; a value at lo gives 0,
+at hi gives 1, below lo is set to 0 and above hi is set to 1.
+
+The limits are the 5th and 95th percentiles ($P_5$, $P_{95}$) of the variable over the
+approved dates of the ROI, computed by WF02a and \emph{frozen} in \code{D_LIMITS}. Example: with
+21 sorted values, $P_5$ is the 2nd smallest and $P_{95}$ the 2nd largest value. Percentiles
+instead of minimum and maximum keep a single unusual date from stretching the scale. Because
+the limits are frozen, WF02a, WF01a and WF01b give the same $d$ for the same date.
+
+\textbf{Step 2: bilinear interpolation between four corner values.} The corners
+(\code{D_CORNERS}) are:
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Rao's Q Low ($\tilde{Q}=0$) & Rao's Q High ($\tilde{Q}=1$) \\
+\midrule
+MESH Low ($\tilde{M}=0$) & 0.6 & 0.7 \\
+MESH High ($\tilde{M}=1$) & 0.8 & 1.3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+d = 0.6\,(1-\tilde{M})(1-\tilde{Q}) + 0.7\,(1-\tilde{M})\,\tilde{Q}
+  + 0.8\,\tilde{M}\,(1-\tilde{Q}) + 1.3\,\tilde{M}\,\tilde{Q}
+\]
+\emph{In words:} $d$ is a weighted average of the four corner values. The weight of each
+corner is how close the point $(\tilde{M}, \tilde{Q})$ lies to it; the four weights always add
+up to 1. At $\tilde{M} = \tilde{Q} = 0$ the result is 0.6, at $\tilde{M} = \tilde{Q} = 1$ it is
+1.3, and in between $d$ changes smoothly. Because the corners increase to the right and
+downwards, $d$ never decreases when MESH or Rao's Q increases (the script checks this).
+
+\begin{examplebox}{Full worked example of VIBEdex}
+Limits (the frozen Tiputini 2022 entry): MESH $0.225869$--$0.478127$,
+Rao's Q $0.014639$--$0.026518$. One date has
+$m = 0.92$, $A = 0.78$, MESH relative $= 0.40$, Rao's Q $= 0.020$, 40 growing weeks.
+\begin{enumerate}[nosep]
+\item $f = 40/52 = 0.7692$, $f^2 = 0.5917$.
+\item $e = 2$; $0.78^2 = 0.6084$.
+\item $\tilde{M} = (0.40-0.225869)/(0.478127-0.225869) = 0.174131/0.252258 = 0.6903$.
+\item $\tilde{Q} = (0.020-0.014639)/(0.026518-0.014639) = 0.005361/0.011879 = 0.4513$.
+\item Weights: $(1-0.6903)(1-0.4513) = 0.1699$; $(1-0.6903)(0.4513) = 0.1398$;
+      $0.6903(1-0.4513) = 0.3788$; $0.6903 \times 0.4513 = 0.3115$ (sum 1.0000).
+\item $d = 0.6(0.1699) + 0.7(0.1398) + 0.8(0.3788) + 1.3(0.3115)
+       = 0.1020 + 0.0978 + 0.3030 + 0.4050 = 0.9078$.
+\item VIBEdex $= 0.92 \times 0.5917 \times 0.6084 \times 0.9078 \approx 0.301$.
+\end{enumerate}
+\end{examplebox}
+
+\textbf{When VIBEdex is empty.} If $m$, $A$, MESH relative or Rao's Q is missing, or $A$ lies
+outside 0.2--1.0, VIBEdex is set to ``not a number'' (NaN) and a warning is printed.
+
+%==========================================================================
+\section{Cell-by-cell description}
+%==========================================================================
+
+%--------------------------------------------------------------------------
+\subsection{Cell 0 --- Header (docstring)}
+%--------------------------------------------------------------------------
+The text before the first cell marker is the manual of the script. It names the inputs (the
+WF01a folder \code{eod_<date>_lat<LAT>_lon<LON>} with \code{ndvi_}, \code{raoq_}, \code{ndbi_},
+\code{mesh_} GeoTIFFs, \code{ppbands+ppstats_} pixel table and \code{roistats_} file), lists the
+outputs of Parts A, B and C, explains that one run tag drives all parts, gives the quick start
+(packages, setting \code{DATA_DIR}, \code{D_LIMITS} from WF02a, run order) and the ``DATA FOR THIS
+RUN'' block.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 1 --- IMPORTS}
+%--------------------------------------------------------------------------
+\code{pathlib.Path}, \code{SimpleNamespace}, \code{re}, \code{sys},
+\code{xml.etree.ElementTree} (to read band names stored in the GeoTIFF), \code{numpy},
+\code{pandas}, \code{tifffile} (GeoTIFF reader) with \code{imagecodecs} (compression codecs),
+\code{matplotlib} (colour maps, \code{BoundaryNorm} for classes, \code{LogNorm} for logarithmic
+colours, \code{to_hex}, shapes \code{Patch}, \code{Circle}, \code{Rectangle}) and
+\code{pyproj.Transformer} (conversion between longitude/latitude and map coordinates). No
+Earth Engine or Cloud Storage module is needed.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 2 --- PARAMETERS}
+%--------------------------------------------------------------------------
+\begin{longtable}{@{}p{4.6cm} p{2.8cm} p{7.0cm}@{}}
+\toprule
+Setting & Value & Meaning \\
+\midrule
+\endhead
+\code{RUN_PPSTATS}, \code{RUN_MESH_VIBE} & True, True & Run Part A; run Parts B and C. \\
+\code{DATA_DIR} & WF01a folder & Folder to read (must be set). \\
+\code{RUN_TAG} & None & Tag \code{<date>_lat<LAT>_lon<LON>}; None = newest roistats file. \\
+\code{SITE_NAME}, \code{LATLON_DECIMALS} & LatLon, 6 & Title text: coordinates or a name. \\
+\code{ROI_LON_LAT}, \code{BUFFER_M} & Tiputini, 3000 & ROI centre (rings) and radius (D\_LIMITS key). \\
+\code{CENTER_X}, \code{CENTER_Y} & None & Only if no lon/lat is known. \\
+\code{FALLBACK_EPSG} & 32718 & Projection if a file does not state one. \\
+\code{MAX_LEN} & 500 & Truncation of long TIFF tag texts. \\
+\code{RING_*} & 100--2000\,m & Dashed circles. \\
+\code{GRID_CHECK}, tolerances & True, $10^{-4}$, 0.999 & Value-based grid check. \\
+\code{FIG_SIZE}, \code{FIG_DPI}, \code{FIG_WIDTH_RATIOS} & (20,10), 250, [1.7,1] & \code{*-hstgrm} figures (same as WF01a). \\
+\code{CLASS_MAP_FIG_SIZE}, \code{CLASS_MAP_DPI} & (9,7), 200 & Class-map figures. \\
+\code{HIST_BINS} & 60 & Histogram bars. \\
+\code{PPSTAT_JOBS} & 3 jobs & Part A configuration (below). \\
+\code{PIXELS_STEM}, \code{PIXEL_CSV_SCALE}, \code{PIXEL_CSV_EPSG} & ppbands+ppstats, 10, None & Pixel table name, grid step, projection. \\
+\code{ZERO_IS_NODATA_WITHOUT_TAG} & True & Treat 0 as nodata in GeoTIFFs without a nodata tag. \\
+\code{BAND}, \code{SCALE} & 0, 1.0 & Band to read from multi-band files; divisor of values. \\
+\code{CLASS_SCHEMES}, \code{DEFAULT_SCHEME} & NDVI, NDBI fixed; others quantile & Class breaks (below). \\
+\code{MESH_*}, \code{BAND_ID_NAME}, \code{BAND_AREA_NAME} & see code & Part B settings. \\
+\code{MESH_TOP_K} & 20 & Patches coloured individually in the patch map. \\
+\code{MESH_SATURATION_WARN} & 0.90 & Warn if the largest patch covers more of $A_{\text{total}}$. \\
+\code{MESH_HIST_BINS} & 40 & Logarithmic bins of the patch-size histogram. \\
+\code{SCALEBAR_M} & None & Scale-bar length; None = automatic. \\
+Colours & see code & Area colour map, patch colours, ``not in a patch'', ``other'', outside. \\
+\code{GROWING_WEEKS}, \code{WEEKS_PER_YEAR}, \code{VIBE_DIR_NAME} & None, 52, VIBEdex & Part C. \\
+\code{A_EXPONENT_BINS}, \code{D_CORNERS}, \code{D_LIMITS} & see primer & VIBEdex constants and frozen limits. \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Part A jobs (\code{PPSTAT_JOBS}).} Each job is a dictionary:
+\begin{center}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\code{PPSTAT} & \code{PRODUCT} & CSV fallback & threshold line & ROI line \\
+\midrule
+NDVI & ndvi & column ndvi, or (B8$-$B4)/(B8+B4) & E & G \\
+RAOQ & raoq & column raoq & -- & M \\
+NDBI (optional) & ndbi & column ndbi, or (B11$-$B8A)/(B11+B8A) & H & I \\
+\bottomrule
+\end{tabular}
+\end{center}
+\code{SOURCE = "auto"} uses the GeoTIFF if present, otherwise the pixel table;
+\code{STATS_COLS} are the roistats columns shown in the stats box; \code{OPTIONAL} jobs are
+skipped silently if no input exists.
+
+\paragraph{Class schemes.} NDVI: edges $-1, 0.25, 0.40, 0.60, 0.80, 1$ (same as WF01a). NDBI:
+edges $-1, -0.2, 0, 0.1, 0.2, 0.3, 1$ with labels from ``dense vegetation / water'' to ``very
+high built-up / bare rock''. Anything else (Rao's Q) uses \code{DEFAULT_SCHEME}: five quantile
+classes (``very low'' to ``very high'') coloured with \code{viridis}.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 3 --- SHARED BLOCK}
+%--------------------------------------------------------------------------
+Shared with WF02a and WF01a. It defines \code{NODATA = -9999}; the roistats schema (letters A--R
+plus S for WF02a files):
+
+\begin{longtable}{@{}c p{4.3cm} p{3.4cm} p{6.0cm}@{}}
+\toprule
+Letter & File column & Internal name & Meaning \\
+\midrule
+\endhead
+A & \code{row} & -- & row number \\
+B & \code{date} & \code{date} & acquisition date \\
+C & \code{total_area-m2} & \code{area_total_m2} & $A_{\text{total}}$ (m$^2$) \\
+D & \code{total_px_ct} & \code{n_px_total} & valid ROI pixels \\
+E & \code{ndvi_threshold} & \code{ndvi_threshold} & $T$ \\
+F & \code{ndvi-px-ct_to_total-px-ct} & \code{ndvi_ratio} & $m$ \\
+G & \code{ndvi_unbsed-mean_roi} & \code{ndvi_unbiased} & $A$ \\
+H & \code{ndbi_threshold} & \code{ndbi_threshold} & $T_{\text{ndbi}}$ \\
+I & \code{ndbi_unbsed-mean_roi} & \code{ndbi_unbiased} & unbiased NDBI \\
+J & \code{raoq_spectral-input} & \code{raoq_input} & \code{ndvi} \\
+K & \code{raoq_px-ct-window} & \code{raoq_radius_px} & 1 \\
+L & \code{raoq_px-ct} & \code{n_px_raoq} & pixels with Rao's Q \\
+M & \code{raoq_mean_roi} & \code{raoq_roi} & ROI Rao's Q \\
+N & \code{mesh_neighbors} & \code{mesh_connectivity} & 8 \\
+O & \code{mesh_habitat-threshold} & \code{mesh_ndvi_threshold} & $T_{\text{mesh}}$ \\
+P & \code{mesh_area-m2} & \code{mesh_raw_m2} & MESH (m$^2$) \\
+Q & \code{mesh_patches_ct} & \code{n_patches} & number of patches \\
+R & \code{VIBEdex} & \code{VIBEdex} & VIBE Index \\
+S & \code{VIBEdex_flag} & \code{VIBEdex_flag} & MAX/MIN (WF02a files only) \\
+\bottomrule
+\end{longtable}
+
+and the same helper functions as the other scripts: \code{col_letter} and \code{V3_LETTER}
+(column letters), \code{thr_tag}/\code{_norm_setting} ($0.25 \rightarrow$ \code{0p25}),
+\code{settings_tag}/\code{row_settings_tag} (\code{ndvi-1-0p25-valid-8-0p6}), \code{_num} (number or
+NaN), \code{roistats_internal} (file columns $\rightarrow$ internal names, $-9999 \rightarrow$ NaN,
+\code{mesh_relative} = P/C), \code{roistats_v3} (reverse), \code{a_exponent}, \code{rescale},
+\code{d_continuous}, \code{_chk_lim}, \code{d_limits_key} (\code{lat<LAT>_lon<LON>_r3000m|<tag>}),
+\code{get_d_limits} (frozen entry only; error if missing), \code{VIBE_COMPONENT_SCHEMA} (21
+audit columns), \code{vibe_components}, \code{vibe_line} and the monotonicity assertion of
+\code{D_CORNERS}. The mathematics is explained in Section~\ref{sec:primer}.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 4 --- SHARED HELPERS}
+%--------------------------------------------------------------------------
+\paragraph{Names and folders.} \code{banner} prints a framed heading. \code{data_dir},
+\code{make_out_dir(name)} (creates \code{<DATA_DIR>/NDVI}, \code{RAOQ}, \code{NDBI}, \code{MESH},
+\code{VIBEdex}), \code{out_name(product, kind, tag, ext)} (e.g.\ \code{ndvi-hstgrm_<tag>.png}),
+and the paths of the roistats file, pixel table, MESH raster and Part A rasters.
+
+\paragraph{Run tag.} \code{resolve_run_tag} returns \code{RUN_TAG} or, if None, the tag of the
+most recently modified \code{roistats_*.csv} in \code{DATA_DIR} (listing all candidates and
+marking the chosen one). \code{date_from_tag} extracts the date; \code{lon_lat_from_tag} extracts
+longitude and latitude from \code{..._lat<LAT>_lon<LON>}; \code{centre_lon_lat} prefers
+\code{ROI_LON_LAT}.
+
+\paragraph{Text helpers.} \code{fmt_value} formats a value (whole numbers with thousands
+separators, otherwise 4 decimals, ``n/a'' for no data). \code{roistats_text(cols)} builds a line
+such as \code{E ndvi_threshold: 0.2500 | F ...} for the stats boxes.
+
+\paragraph{GeoTIFF helpers.} \code{read_gdal_nodata} reads the nodata value of a page.
+\code{write_tags} writes a text file with, per page, shape, data type, compression, nodata,
+min/max/mean (nodata excluded) and every TIFF tag (long values truncated), followed by the
+GeoTIFF metadata.
+
+\paragraph{\code{georef(meta, shape)}.} From the pixel size $(s_x, s_y)$ and the tie point
+(raster position $I, J$ linked to map position $X, Y$), the upper-left corner is
+\[
+x_0 = X - I\,s_x, \qquad y_0 = Y + J\,s_y ,
+\]
+shifted by half a pixel if the file uses pixel-centre tie points. The pixel centre of column
+$c$ is then $x_0 + (c + 0.5)\,s_x$, and the map extent is
+$[x_0,\ x_0 + n_{\text{cols}} s_x,\ y_0 - n_{\text{rows}} s_y,\ y_0]$.
+\begin{examplebox}{Example}
+Tie point $(I, J) = (0, 0) \leftrightarrow (X, Y) = (400\,000, 9\,935\,000)$, $s_x = s_y = 10$:
+$x_0 = 400\,000$; the centre of column 3 is $400\,000 + 3.5 \times 10 = 400\,035$.
+\end{examplebox}
+
+\paragraph{Projection helpers.} \code{resolve_epsg} reads the projection code from the file
+(or uses \code{FALLBACK_EPSG}); \code{make_transformers} creates converters map
+coordinates $\leftrightarrow$ longitude/latitude; \code{roi_centre} returns the ring centre
+(from \code{ROI_LON_LAT}, the run tag, \code{CENTER_X/Y} or the middle of the raster);
+\code{site_label} gives ``lat \dots, lon \dots'' or the site name.
+
+\paragraph{Drawing helpers.} \code{draw_rings} draws dashed circles with labels (skipped with a
+warning if the centre is outside the map). \code{draw_scalebar} draws a black-and-white bar;
+\code{_nice_length} chooses a ``nice'' length (1, 2 or 5 times a power of ten) at most one fifth of
+the map width --- for a 6000\,m map: $6000/5 = 1200$, so 1000\,m. \code{stats_box} places the text
+box at the bottom of a figure; \code{show_and_close} shows and closes it.
+
+\paragraph{Grid check.} \code{grid_value_check} (same algorithm as in WF01a): for each pixel-table
+row the raster column and row are
+\[
+c = \frac{x - x_0}{s_x} - 0.5, \qquad r = \frac{y_0 - y}{s_y} - 0.5
+\]
+(whole numbers at pixel centres; e.g.\ $x = 400\,015$, $x_0 = 400\,000$, $s_x = 10$ gives
+$c = 1.0$). It measures the sub-pixel offset, compares the values at the nominal position and
+all $\pm1$ shifts (agreement within $10^{-4}\times\max(1,|v|)$ or both empty), finds the best
+shift and counts mismatches. It passes if the offset is below 0.01 pixel, agreement is at least
+99.9\,\% and the nominal position is best. \code{report_grid_check} prints the result.
+
+\paragraph{Inputs.} \code{ppstat_source(job, tag)} decides where a Part A job reads from: the
+GeoTIFF; or the pixel table column; or a normalized difference of two band columns; or nothing.
+\code{describe_source} describes it in words.
+
+\paragraph{\code{preflight(tag)}} checks every input \emph{before} any processing: a source for
+each non-optional Part A job, the MESH raster and the roistats file for Parts B/C, and a valid
+\code{GROWING_WEEKS}. All problems are listed together and the script stops if there are any.
+
+\paragraph{\code{load_roistats(tag)}} reads the roistats file, confirms that its columns follow
+letters A--R (otherwise columns are read by name), converts it to internal names and warns if a
+VIBEdex input is missing.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 5 --- PART A FUNCTIONS (NDVI, RAOQ, NDBI)}\label{cell5}
+%--------------------------------------------------------------------------
+\paragraph{Loading.}
+\begin{itemize}
+\item \code{load_ppstat_raster(tif)}: reads the GeoTIFF; masks the nodata value (if the file has
+      no nodata tag, 0 is treated as nodata when \code{ZERO_IS_NODATA_WITHOUT_TAG}); masks
+      non-finite values; picks band \code{BAND} of multi-band files; divides by \code{SCALE}.
+\item \code{load_ppstat_from_pixels_csv(src)}: rebuilds a raster from the pixel table: reads x, y
+      and the value (or computes the normalized difference of two band columns), checks that x
+      ends in 5\,m (pixel centres), places each row at
+      $\text{column} = (x - x_{\min})/10$, $\text{row} = (y_{\max} - y)/10$, reports duplicate cells,
+      and returns the masked grid with corner $x_0 = x_{\min} - 5$, $y_0 = y_{\max} + 5$.
+\item \code{write_csv_source_info}: for CSV-built rasters, a text file with source, projection,
+      grid, corner, extent and value summary (instead of TIFF tags).
+\end{itemize}
+
+\paragraph{Classes.} \code{build_class_scheme(ppstat, data)} returns fixed breaks (NDVI, NDBI) or
+quantile breaks. Quantile breaks divide the sorted values into equal-sized groups: with five
+classes the edges are the 0, 20, 40, 60, 80 and 100\,\% quantiles, so each class holds about one
+fifth of the pixels. The lowest edge is lowered by $10^{-9}$ so that the minimum falls into the
+first class under the $(a, b]$ rule. Labels show the range and name, e.g.\
+``0.012 - 0.018 (low)''. \code{classify(values, edges)} applies the $(a, b]$ rule: with the NDVI
+edges, 0.25 is class 0 and 0.26 class 1.
+
+\paragraph{Context.} \code{build_ppstat_context} loads the data, builds the class scheme,
+determines the projection and ring centre, reads the threshold (e.g.\ E for NDVI) and ROI value
+(e.g.\ G) from the roistats, and collects titles and output file names into one object.
+
+\paragraph{Figures.}
+\begin{itemize}
+\item \code{plot_ppstat_hstgrm}: left, the class map with rings (masked pixels grey); right, a
+      60-bar histogram coloured by class, a black dashed line at the threshold (labelled with its
+      letter), a blue dotted line at the ROI value (labelled with its letter), and the class legend;
+      bottom, a stats box with number of pixels, min, max, mean, median, standard deviation, class
+      shares, source and the selected roistats. Saved as \code{<product>-hstgrm_<tag>.png}.
+\item \code{plot_ppstat_classes}: the class map alone with legend at the side (masked pixels
+      white), saved as \code{<product>-class-map_<tag>.png}.
+\end{itemize}
+\begin{examplebox}{Example stats box line}
+\texttt{Valid pixels: 271,904 | min -0.112 | max 0.914 | mean 0.843 | median 0.861 | SD 0.061 | class shares: 0.6 \%\ \ 0.4 \%\ \ 1.5 \%\ \ 20.3 \%\ \ 77.2 \%}
+\end{examplebox}
+
+\paragraph{Summary and table.} \code{print_ppstat_summary} prints the same statistics and class
+shares. \code{export_ppstat_csv} writes \code{<product>-ppstat_<tag>.csv} with x, y (pixel centres)
+and the value column \code{<ppstat>-in-tif} for valid pixels only.
+
+\paragraph{Grid check.} \code{check_alignment_ppstat} compares the raster with the pixel-table
+column (or the band-derived normalized difference) using \code{grid_value_check}.
+
+\paragraph{\code{run_ppstat_job}} runs one job: banner, source, output folder, context, tags (or
+source info), grid check (GeoTIFF sources only), both figures, summary and table.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 6 --- PART B FUNCTIONS (MESH)}
+%--------------------------------------------------------------------------
+\paragraph{\code{load_mesh_bands}} reads the two-band MESH raster, finds the band order from the
+band descriptions stored in the file's \code{GDAL_METADATA} (defaults: band 0 \code{patch_id},
+band 1 \code{patch_area_m2}), and masks the nodata value $-9999$.
+
+\paragraph{\code{build_mesh_context}} analyses the raster:
+\begin{enumerate}
+\item \emph{outside} = pixels with nodata in either band (outside the ROI, cloud, no data);
+      \emph{inpatch} = valid pixels with \code{patch_id} $>0$.
+\item \code{np.unique} lists the distinct patch ids, the pixel count of each patch and the first
+      pixel of each (the area band is constant within a patch, so one lookup gives the patch
+      area).
+\item A consistency ratio is printed: $\text{pixel count} \times s_x s_y / \text{band-2 area}$.
+      \begin{examplebox}{Example}
+      A patch of 240 pixels on a 10\,m grid: $240 \times 100 = 24\,000$\,m$^2$; band 2 says
+      $24\,180$\,m$^2$; ratio $= 0.9926$. The value 1 would mean identical; small deviations come
+      from the true (geodesic) pixel area used by Earth Engine.
+      \end{examplebox}
+\item Patches are ranked by area (largest first). A class image is built: 0 = not in a patch,
+      1 to $k$ = rank of the $k = 20$ largest patches, $k+1$ = all other patches, NaN = outside.
+\item The area image in hectares is prepared for the area map.
+\item MESH is recomputed from the raster:
+      $\sum (\text{patch area})^2 / A_{\text{total}}$, with $A_{\text{total}}$ from column C (or, if
+      missing, the number of valid pixels times the pixel area). It is printed next to the
+      roistats value P and MESH relative P/C, which allows a direct check.
+\end{enumerate}
+
+\paragraph{\code{check_alignment_mesh}} compares ``pixel-table NDVI $> T_{\text{mesh}}$ (column O)''
+with ``\code{patch_id} $>0$'' at the same x/y, using \code{grid_value_check}.
+
+\paragraph{\code{plot_mesh_hstgrm}.} Left: valid non-patch pixels in beige, each patch pixel
+coloured by its patch area on a \emph{logarithmic} colour scale (each colour step multiplies the
+area, so a 0.01\,ha and a 1\,000\,ha patch can both be distinguished), rings, scale bar and
+colour bar. Right: a histogram of patch areas with 40 logarithmically spaced bins and logarithmic
+count axis (bars coloured like the map), and a red dashed line at the largest patch with its
+share of $A_{\text{total}}$. Bottom: habitat threshold (O), patches (Q), pixels in a patch,
+largest patch, MESH (P, ha), MESH relative (P/C), $A_{\text{total}}$ (C, ha) and VIBEdex (R).
+If there are no patches, explanatory text replaces the plots.
+
+\paragraph{\code{plot_mesh_map}.} The 20 largest patches in distinct colours, the rest in grey
+(``other''), not-in-a-patch beige, outside white; the legend lists each patch's rank, id, area and
+share of the total patch area, e.g.\ ``\#1 (id 1): 1,850.00 ha (93.1\%)''.
+
+\paragraph{\code{print_mesh_summary}} prints valid and in-patch pixel counts, the top patches,
+the ``other'' group and the saturation warning: if the largest patch covers more than 90\,\% of
+$A_{\text{total}}$, MESH relative $\approx (\text{share})^2$ (e.g.\ $0.95^2 = 0.9025$) reflects
+habitat amount rather than fragmentation; the message suggests a higher \code{MESH_NDVI_THRESHOLD}
+in WF01a or 4-neighbour patches.
+
+\paragraph{\code{export_mesh_csv}} writes \code{mesh-ppstat_<tag>.csv}: x, y, \code{patch_id},
+\code{patch_area_m2} for all valid pixels.
+
+\paragraph{\code{run_mesh_part}} runs Part B in order: context, tags, grid check, both figures,
+summary, table.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 7 --- PART C FUNCTIONS (VIBEdex)}
+%--------------------------------------------------------------------------
+\code{ask_growing_weeks} asks for 1--52 (\code{q} quits). \code{run_vibe(tag, rs_int)}:
+\begin{enumerate}
+\item creates \code{<DATA_DIR>/VIBEdex}; takes the growing weeks and prints $f$;
+\item builds the settings tag from the roistats row and the \code{D_LIMITS} key from the ROI
+      coordinates in the run tag (or \code{ROI_LON_LAT}); stops if the key is not frozen;
+\item computes all VIBEdex components with \code{vibe_components} (Lat/Lon from
+      \code{ROI_LON_LAT}) and prints the one-line summary;
+\item compares the result with column R written by WF01a: if they differ by more than
+      $5\times10^{-6}\times\max(1, |R|)$ a note suggests different growing weeks or limits;
+      otherwise ``identical'' is printed. A warning is given if Rao's Q was not computed on NDVI;
+\item writes \code{VIBEdex_<tag>.csv} (date, Lat, Lon, VIBEdex rounded to 6 decimals),
+      \code{VIBEdex-components_<tag>.csv} (all 21 components) and
+      \code{VIBEdex-column-key_<tag>.csv} (file, letter, column, description).
+\end{enumerate}
+The worked example of the primer shows exactly the numbers that appear in the components file
+(columns $m$, $f$, $A$, exponent, $A^e$, MESH relative, Rao's Q, limits, $\tilde{M}$,
+$\tilde{Q}$, $d$, source, VIBEdex, key).
+
+%--------------------------------------------------------------------------
+\subsection{Cell 8 --- RUN 0: run tag, preflight, roistats}
+%--------------------------------------------------------------------------
+\code{TAG} is resolved (e.g.\ \code{2022-09-20_lat-0.638050_lon-76.149810}) and \code{RUN_DATE}
+extracted; \code{preflight(TAG)} checks all inputs; the roistats are loaded into \code{RS_DF}
+(file columns), \code{RS_INT} (internal names) and \code{RS_V3} (the first row, used by the stats
+boxes). This cell must run before A, B and C so that all three parts use the same date.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 9 --- RUN A: per-pixel statistics}
+%--------------------------------------------------------------------------
+For every job in \code{PPSTAT_JOBS} the source is determined; jobs without input are skipped
+(optional jobs) and the others run with \code{run_ppstat_job}. The results are kept in
+\code{ppstat_results}. Output folders: \code{NDVI}, \code{RAOQ}, \code{NDBI}, each with
+\code{-tags} (.txt), \code{-hstgrm} (.png), \code{-class-map} (.png) and \code{-ppstat} (.csv).
+
+%--------------------------------------------------------------------------
+\subsection{Cell 10 --- RUN B: MESH}
+%--------------------------------------------------------------------------
+Runs \code{run_mesh_part} and keeps \code{mesh_ctx}. Output folder \code{MESH}:
+\code{mesh-tags_<tag>.txt}, \code{mesh-hstgrm_<tag>.png}, \code{mesh-map_<tag>.png},
+\code{mesh-ppstat_<tag>.csv}.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 11 --- RUN C: VIBEdex}
+%--------------------------------------------------------------------------
+Runs \code{run_vibe} with the roistats of RUN 0. Output folder \code{VIBEdex}.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 12 --- DONE}
+%--------------------------------------------------------------------------
+Prints each output folder with its data source and grid-check result (``OK'' or ``WARNING'',
+agreement percentage, best shift) and the VIBEdex folder.
+
+%==========================================================================
+\section{Summary of output folders}
+%==========================================================================
+\begin{verbatim}
+<DATA_DIR>/
+    NDVI/    ndvi-tags_<tag>.txt  ndvi-hstgrm_<tag>.png
+             ndvi-class-map_<tag>.png  ndvi-ppstat_<tag>.csv
+    RAOQ/    raoq-...  (same four files)
+    NDBI/    ndbi-...  (same four files)
+    MESH/    mesh-tags_<tag>.txt  mesh-hstgrm_<tag>.png
+             mesh-map_<tag>.png   mesh-ppstat_<tag>.csv
+    VIBEdex/ VIBEdex_<tag>.csv  VIBEdex-components_<tag>.csv
+             VIBEdex-column-key_<tag>.csv
+\end{verbatim}
+
+%==========================================================================
+\section{Practical notes and observations}
+%==========================================================================
+
+\begin{notebox}{One run tag for all parts}
+Because \code{RUN_TAG = None} picks the \emph{newest} roistats file, a folder that contains files
+of several dates may select an unexpected date; the candidates are listed, and setting
+\code{RUN_TAG} explicitly avoids ambiguity.
+\end{notebox}
+
+\begin{notebox}{VIBEdex consistency}
+Part C recomputes VIBEdex with the same frozen limits as WF01a. With the same growing weeks the
+result is identical to column R; a difference points to other growing weeks or another
+\code{D_LIMITS} entry.
+\end{notebox}
+
+\end{document}
