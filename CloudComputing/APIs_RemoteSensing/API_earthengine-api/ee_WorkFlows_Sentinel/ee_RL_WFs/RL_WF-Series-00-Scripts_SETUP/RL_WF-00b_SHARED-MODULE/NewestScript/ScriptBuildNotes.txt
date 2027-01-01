@@ -1,0 +1,12 @@
+Title:          Script Build Notes
+Project:        Remote Sensing for Ag
+Author:         bmarron
+Created:        31 Dec 2026
+
+
+RL_WF-00b_V4.0.py
+SharedData_VIBEdex-Scripts_v4.0
+
+
+
+

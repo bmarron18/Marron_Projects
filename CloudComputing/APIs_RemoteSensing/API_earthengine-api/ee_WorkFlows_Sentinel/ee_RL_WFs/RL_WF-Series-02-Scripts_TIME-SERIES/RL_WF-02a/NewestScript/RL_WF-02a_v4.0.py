@@ -6,8 +6,8 @@ Modified: v4.0
 Authors : bruce-vdb, claude
 
 -----------------------------------------------------------------------------
-RL_WF02a_v4.0.py  <== short name
-RL_WF02a_PULL-sentinel2_SELECT-sits_CALC-roistats+VIBEdex_BUILD-csvs+pngs+txt_v4.0.py
+RL_WF-02a_v4.0.py  <== short name
+RL_WF-02a_PULL-sentinel2_SELECT-sits_CALC-roistats+VIBEdex_BUILD-csvs+pngs+txt_v4.0.py
 -----------------------------------------------------------------------------
   "sits" = Satellite Image Time Series. One year (START_DATE .. END_DATE) of
   Sentinel-2 data for ONE circular ROI is searched, a set of dates is selected and
@@ -59,27 +59,46 @@ Method notes
 ---------------------------------------------------------------------------
 QUICK START
 ---------------------------------------------------------------------------
-  1. Packages (in the ai-apis venv):
+    1. Update packages (in the ai-apis venv):
+<<< bash
      cd ~/spyder-6/envs && source ./ai-apis/bin/activate
+
      python3 -m pip install --upgrade pip
+
      pip install --upgrade spyder-kernels earthengine-api geemap google-cloud-storage \
          numpy pandas matplotlib tifffile imagecodecs pyproj
-     deactivate            (then re-start the kernel)
-  2. export GOOGLE_APPLICATION_CREDENTIALS="/path/to/key.json"   (in ~/.bashrc)
+
+     deactivate            
+>>> 
+     (then re-start the kernel)
+
+  
+    2. Set the environment variable, GOOGLE_APPLICATION_CREDENTIALS, in local computer that points to the
+        downloaded .json file
+<<< bash
+      echo 'export GOOGLE_APPLICATION_CREDENTIALS="/path/to/key.json"' >> ~/.bashrc
+      subl ~/.bashrc
+      source ~/.bashrc
+>>>
+
   3. Recommended sequence
      (a) Run this script for the baseline year.
-     (b) Paste the D_LIMITS entry it prints into vibe_shared_v4_0.py (once, for all scripts).
-     (c) Run RL_WF02a_FROZEN_v4.0.py for the other years.
-     (d) Run the trend scripts on the VIBEdex column.
-     (e) Run RL_WF01a_v4.0.py and RL_WF01b_v4.0.py for a single date.
+     (b) Paste the D_LIMITS entry it prints into the shared module, RL_WF-00b_v4_0.py (once, for all scripts).
+     (c) Run RL_WF-02a_FROZEN_v4.0.py for the other years.
+     (d) Run the RL_WF-Series-03-Scripts_ANALYSES on the VIBEdex column.
+     (e) Run RL_WF-01a_v4.0.py and RL_WF-01b_v4.0.py for a single date.
+
   4. Before running, check ROI_LON_LAT, START_DATE / END_DATE and EXPORT_CRS below.
+
   5. D_LIMITS_MODE
        "auto"   : frozen D_LIMITS entry if there is one, otherwise derive from this year
        "derive" : always derive from this year
        "frozen" : require a D_LIMITS entry; stop before any GEE work if there is none
+
   6. Clean the bucket:
      gcloud storage ls -l --recursive gs://ag-remote-bucket01/
      gcloud storage rm --recursive gs://ag-remote-bucket01/WF02a/
+
 """
 # %%
 import importlib
@@ -125,7 +144,7 @@ END_DATE = "2023-01-01"                  # end exclusive
 
 EXPORT_CRS = 'EPSG:32614'                # WGS 84 / UTM zone 14N
 
-D_LIMITS_MODE = "auto"                   # "auto" | "derive" | "frozen"
+D_LIMITS_MODE = "derive"                   # "auto" | "derive" | "frozen"
 
 # ---- Date selection (PAUSE-1) -------------------------------------------------
 CLEAR_THRESHOLD = None       # None = ask; 0-1, selects roi_clear_pct >= 100 * threshold
@@ -192,7 +211,7 @@ D_KEY = limits_key(_lat, _lon, RUN_ID)
 if D_LIMITS_MODE == "frozen" and D_KEY not in D_LIMITS:
     sys.exit(f"D_LIMITS_MODE = 'frozen' but D_LIMITS has no entry {D_KEY!r}.\n"
              "Run RL_WF02a_v4.0.py for the baseline year and paste the entry it prints "
-             "into vibe_shared_v4_0.py.")
+             "into the shared module, RL_WF-00b_v4_0.py")
 _y0 = pd.Timestamp(START_DATE).strftime("%Y")
 _y1 = (pd.Timestamp(END_DATE) - pd.Timedelta(days=1)).strftime("%Y")
 YEAR_TAG = _y0 if _y0 == _y1 else f"{_y0}-{_y1}"
@@ -618,7 +637,7 @@ if not lims["frozen"]:
     if missing_dates:
         print(f"WARNING: derived without {len(missing_dates)} approved date(s); "
               "re-run before freezing.")
-    print("To FREEZE these values, paste into D_LIMITS in vibe_shared_v4_0.py:\n"
+    print("To FREEZE these values, paste into D_LIMITS in the shared module, RL_WF-00b_v4_0.py:\n"
           + limits_entry_text(D_KEY, lims, f"{datetime.now():%d %b %Y}, {START_DATE} to "
                                            f"{END_DATE}, mask {CLOUD_MASK_VALUE}"))
 

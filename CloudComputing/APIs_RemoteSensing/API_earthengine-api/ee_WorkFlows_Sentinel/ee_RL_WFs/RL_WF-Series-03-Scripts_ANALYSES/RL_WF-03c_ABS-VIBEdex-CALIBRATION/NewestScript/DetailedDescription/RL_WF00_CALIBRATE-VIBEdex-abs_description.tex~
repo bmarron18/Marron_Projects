@@ -1,0 +1,407 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array,tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newtcolorbox{examplebox}[1]{breakable, colback=gray!4, colframe=gray!55!black,
+  fonttitle=\bfseries, title={#1}}
+\newtcolorbox{notebox}[1]{breakable, colback=blue!3, colframe=blue!45!black,
+  fonttitle=\bfseries, title={#1}}
+\lstset{language=Python, basicstyle=\ttfamily\footnotesize, breaklines=true,
+  columns=fullflexible, keepspaces=true, frame=single, showstringspaces=false,
+  backgroundcolor=\color{gray!5}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\sloppy
+
+\title{\textbf{RL\_WF00\_CALIBRATE-VIBEdex-abs\_v4.0.py}\\[4pt]
+\large Calibration of the absolute VIBEdex on highly productive and biodiverse reference sites\\
+A cell-by-cell description}
+\author{Workflow documentation}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%==========================================================================
+\section{Purpose and place in the workflow}
+%==========================================================================
+VIBEdex is reported on two scales:
+\begin{itemize}[nosep]
+\item the \emph{relative} scale compares a site with \emph{its own} baseline (100 = normal for this
+      site);
+\item the \emph{absolute} scale compares a site with \emph{the best that is found in nature}
+      (100 = level of very productive and biodiverse sites). Only this scale allows different sites to be
+      compared.
+\end{itemize}
+The absolute scale needs a reference. As delivered, the shared module contains a \emph{provisional,
+theoretical} reference. \code{RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py} replaces it by a \emph{measured} one:
+it runs the complete annual analysis for seven tropical reference sites and derives the scale from the
+results.
+
+Place in the workflow:
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{RL\_WF00} (this script): run \emph{once}, and again after any change of the index
+        settings. Its output, a new \code{ABS_SCALE}, is pasted into \code{vibe_shared_v4_0.py}.
+  \item \textbf{RL\_WF02a\_v4.0.py} and \textbf{RL\_WF02a\_FROZEN\_v4.0.py}: annual analysis of the site
+        of interest.
+  \item \textbf{RL\_WF01a\_v4.0.py} and \textbf{RL\_WF01b\_v4.0.py}: detailed analysis of one date.
+\end{enumerate}
+The script is independent of the site of interest. It influences only the absolute values
+(\code{d_abs}, \code{VIBEdex_abs}); VIBEdex, $V$, $H$ and \code{D_LIMITS} do not change. The other scripts
+also work before the calibration, but they mark the absolute values as provisional.
+
+%==========================================================================
+\section{Organisation of the script into Spyder cells}
+%==========================================================================
+\begin{longtable}{@{}r p{5.2cm} p{8.3cm}@{}}
+\caption{Cells of RL\_WF00\_CALIBRATE-VIBEdex-abs\_v4.0.py.}\\
+\toprule
+Cell & Banner / title & What it does \\
+\midrule
+\endfirsthead
+\toprule
+Cell & Banner / title & What it does \\
+\midrule
+\endhead
+0 & Header (docstring) & Purpose, method, warning about the coordinates. \\
+1 & Imports + CONFIGURATION & Libraries, shared functions, sites, year, percentile. \\
+2 & Loop over the sites & Runs RL\_WF02a\_v4.0.py for every reference site. \\
+3 & Calibration & Computes the new scale, writes a table, prints \code{ABS_SCALE}. \\
+\bottomrule
+\end{longtable}
+
+%==========================================================================
+\section{Background: the quantities, explained step by step}\label{sec:primer}
+%==========================================================================
+No advanced mathematics is assumed: each formula is translated into words and followed by a numerical
+example. \textbf{All example numbers are illustrative; they are not measurements of the named sites.}
+
+\subsection{Reading the symbols}
+\begin{longtable}{@{}p{3.0cm} p{11.5cm}@{}}
+\toprule
+Symbol & Read as / meaning \\
+\midrule
+\endhead
+$\sum$ & ``the sum of'': add up the expression for all items. \\
+$\max(a, b)$, $\min(a, b)$ & the larger / smaller of the two numbers. \\
+$E_t$, $E_{\text{yr}}$ & vegetation activity of the ROI on one date / mean over all days of the year. \\
+$a_i$ & area of habitat patch number $i$. \\
+$C$ & habitat coherence of the year (0 to 1). \\
+$Q$ & vegetation-only Rao's Q of the year (spectral diversity), in SD units. \\
+$Q_{\text{hi}}$ & upper limit of $Q$ on the absolute scale. \\
+$\tilde{C}$, $\tilde{Q}$ & $C$ and $Q$ rescaled to 0--1. \\
+$d_{\text{abs}}$ & structure factor (0.5 to 1.3) with universal limits. \\
+$V_{\text{raw}}$ & $E_{\text{yr}} \cdot d_{\text{abs}}$, the absolute value before scaling. \\
+ref & the $V_{\text{raw}}$ that is defined as 100. \\
+$P_{90}$ & 90th percentile: the value below which 90\,\% of the data lie. \\
+SD & standard deviation, the typical distance of a value from the mean. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Activity}
+NDVI $= (\rho_{\text{B8}} - \rho_{\text{B4}})/(\rho_{\text{B8}} + \rho_{\text{B4}})$ compares the
+near-infrared (B8) and red (B4) reflectance of a pixel; dense vegetation has values near 0.8 to 0.9, bare
+soil about 0.1. The activity of a date is
+\[
+E_t = \frac{1}{N}\sum_{i=1}^{N} \bigl[\max(\text{NDVI}_i - 0.10,\ 0)\bigr]^2 .
+\]
+\emph{In words:} subtract the NDVI of bare soil, replace negative results by 0, square, and average over all
+valid pixels.
+\begin{examplebox}{Example}
+Four pixels with NDVI 0.80, 0.50, 0.20, 0.05: squared excess 0.49, 0.16, 0.01, 0;
+$E_t = 0.66/4 = 0.165$. A closed forest with NDVI 0.80 on every pixel: $E_t = 0.70^2 = 0.49$.
+\end{examplebox}
+$E_{\text{yr}}$ is the mean of $E_t$ over the 365 days of the year; days between two clear dates are filled by
+straight lines.
+\begin{examplebox}{Example}
+Day 100: $0.40$; day 140: $0.48$. Day 110: $0.40 + 0.08 \times 10/40 = 0.42$. The interpolation makes sure
+that a month with one clear image counts as much as a month with six.
+\end{examplebox}
+
+\subsection{Coherence}
+Habitat of the year are the pixels whose 90th percentile of NDVI is at least 0.45. Pixels that share an edge
+form patches with areas $a_i$:
+\[
+C = \frac{\sum a_i^2}{\left(\sum a_i\right)^2} .
+\]
+\emph{In words:} the probability that two points dropped at random in the habitat land in the same patch.
+\begin{examplebox}{Example}
+One unbroken forest: $C = 1$. A forest cut by a river into 2\,000 and 800\,ha:
+$C = (4\,000\,000 + 640\,000)/2\,800^2 = 4\,640\,000/7\,840\,000 = 0.592$. Large rivers therefore lower the
+coherence even in pristine forest; this matters when reference sites are chosen.
+\end{examplebox}
+
+\subsection{Rao's Q}
+$Q$ is the average spectral distance between two pixels picked at random from a $3 \times 3$ window of pure
+vegetation, in four bands (B3, B5, B8, B11), each measured in fixed standard deviations
+($\text{SD} = 0.02, 0.03, 0.07, 0.05$):
+\[
+D_{ij} = \sqrt{\frac{1}{4}\sum_{b}\left(\frac{\rho_{ib} - \rho_{jb}}{\text{SD}_b}\right)^{2}},
+\qquad
+Q = \frac{1}{81}\sum_{i=1}^{9}\sum_{j=1}^{9} D_{ij} .
+\]
+\begin{examplebox}{Example}
+Two pixels differ by 0.03, 0.045, 0.07 and 0.07 in the four bands, i.e.\ by 1.5, 1.5, 1.0 and 1.4 SD.
+$D = \sqrt{(2.25 + 2.25 + 1.00 + 1.96)/4} = \sqrt{1.865} = 1.366$. A window with five pixels of one kind and
+four of the other has $2 \times 5 \times 4 = 40$ mixed pairs: $Q = 40 \times 1.366/81 = 0.674$.
+\end{examplebox}
+$Q$ has no natural maximum. A measured upper limit is therefore needed: this is the first result of the
+calibration.
+
+\subsection{Percentiles}\label{sec:pct}
+A percentile is found by sorting the values and reading at a position. For $n$ values and percentile $p$ the
+position, counted from 0, is
+\[
+\text{pos} = \frac{p}{100}\,(n - 1) .
+\]
+If the position is not a whole number, the script interpolates between the two neighbours.
+
+\begin{examplebox}{Example: P90 of seven values}
+Annual $Q$ of seven sites, sorted: 0.40, 0.42, 0.44, 0.45, 0.46, 0.48, 0.50.
+Position $0.9 \times 6 = 5.4$: between 0.48 (position 5) and 0.50 (position 6).
+$P_{90} = 0.48 + 0.4 \times (0.50 - 0.48) = 0.488$.
+\end{examplebox}
+\textbf{Why $P_{90}$ and not the maximum?} The maximum depends on a single site and would follow any error of
+that site (haze, a wrong coordinate). $P_{90}$ is close to the best sites but steadier. The consequence is that
+the very best sites can lie slightly \emph{above} 100.
+
+\subsection{The structure factor with universal limits}
+On the absolute scale the limits are the same for every site: $C$ from 0 to 1 and $Q$ from 0 to
+$Q_{\text{hi}}$. Hence
+\[
+\tilde{C} = C, \qquad \tilde{Q} = \min\!\left(\frac{Q}{Q_{\text{hi}}},\, 1\right),
+\]
+\[
+d_{\text{abs}} = 0.5\,(1-\tilde{C})(1-\tilde{Q}) + 0.7\,(1-\tilde{C})\,\tilde{Q}
+  + 1.0\,\tilde{C}\,(1-\tilde{Q}) + 1.3\,\tilde{C}\,\tilde{Q}
+  = 0.5 + 0.5\,\tilde{C} + 0.2\,\tilde{Q} + 0.1\,\tilde{C}\tilde{Q} .
+\]
+\emph{In words:} a weighted average of four corner values: 0.5 (fragmented, uniform), 0.7 (fragmented,
+diverse), 1.0 (coherent, uniform) and 1.3 (coherent, diverse).
+
+\begin{examplebox}{Example}
+$C = 0.95$, $Q = 0.42$, $Q_{\text{hi}} = 0.488$: $\tilde{Q} = 0.42/0.488 = 0.861$.\\
+$d_{\text{abs}} = 0.5 + 0.475 + 0.172 + 0.082 = 1.229$.
+\end{examplebox}
+
+\subsection{The absolute VIBEdex and its reference}
+\[
+V_{\text{raw}} = E_{\text{yr}} \cdot d_{\text{abs}},
+\qquad
+\text{ref} = P_{90}\ \text{of}\ V_{\text{raw}}\ \text{over the reference sites},
+\qquad
+\text{VIBEdex}_{\text{abs}} = 100\,\frac{V_{\text{raw}}}{\text{ref}} .
+\]
+\emph{In words:} compute activity times structure for each reference site, take the level that only about the
+best tenth exceeds, and call it 100.
+
+\textbf{The provisional reference} in the shared module is not measured but thought out: NDVI 0.85 on every
+pixel on every day, with the best structure: $(0.85 - 0.10)^2 \times 1.3 = 0.5625 \times 1.3 = 0.731$. Since
+no real landscape reaches this all year, provisional absolute values tend to be low.
+
+\begin{examplebox}{Full worked example of the calibration (invented values)}
+\begin{center}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Site & $E_{\text{yr}}$ & $C$ & $Q$ & $\tilde{Q}$ & $d_{\text{abs}}$ & $V_{\text{raw}}$ & VIBEdex$_{\text{abs}}$ \\
+\midrule
+1 & 0.50 & 0.95 & 0.42 & 0.861 & 1.229 & 0.6144 & 97.2 \\
+2 & 0.52 & 0.97 & 0.45 & 0.922 & 1.259 & 0.6546 & 103.6 \\
+3 & 0.46 & 0.90 & 0.48 & 0.984 & 1.235 & 0.5682 & 89.9 \\
+4 & 0.47 & 0.92 & 0.44 & 0.902 & 1.223 & 0.5749 & 91.0 \\
+5 & 0.44 & 0.93 & 0.40 & 0.820 & 1.205 & 0.5303 & 83.9 \\
+6 & 0.49 & 0.96 & 0.46 & 0.943 & 1.259 & 0.6169 & 97.6 \\
+7 & 0.45 & 0.94 & 0.50 & 1.000 & 1.264 & 0.5688 & 90.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[nosep]
+\item $Q_{\text{hi}} = P_{90}(Q) = 0.488$ (Section~\ref{sec:pct}). Site 7 lies above it: $0.50/0.488 = 1.02$ is
+      clipped to 1.
+\item $d_{\text{abs}}$ and $V_{\text{raw}}$ per site, e.g.\ site 1: $0.50 \times 1.229 = 0.6144$.
+\item $V_{\text{raw}}$ sorted: 0.5303, 0.5682, 0.5688, 0.5749, 0.6144, 0.6169, 0.6546. Position 5.4:
+      $\text{ref} = 0.6169 + 0.4 \times 0.0377 = 0.6320$.
+\item Site 1: $100 \times 0.6144/0.6320 = 97.2$. Site 2 exceeds 100, as explained above.
+\end{enumerate}
+\end{examplebox}
+
+\begin{examplebox}{Example: effect on a site of interest}
+A site with $E_{\text{yr}} = 0.24$, $C = 0.62$, $Q = 0.40$.
+\begin{itemize}[nosep]
+\item Provisional scale ($Q_{\text{hi}} = 0.6$, ref $= 0.731$): $\tilde{Q} = 0.667$;
+  $d_{\text{abs}} = 0.5 + 0.31 + 0.1333 + 0.0413 = 0.985$;
+  VIBEdex$_{\text{abs}} = 100 \times 0.24 \times 0.985/0.731 = 32.3$.
+\item Calibrated scale ($0.488$, $0.632$): $\tilde{Q} = 0.820$;
+  $d_{\text{abs}} = 0.5 + 0.31 + 0.1639 + 0.0508 = 1.025$;
+  VIBEdex$_{\text{abs}} = 100 \times 0.24 \times 1.025/0.632 = 38.9$.
+\end{itemize}
+The site has not changed; the ruler has. Absolute values from before and after a calibration must never be
+mixed.
+\end{examplebox}
+
+\subsection{UTM zone and EPSG code}
+Each site needs its own map projection. The Earth is divided into 60 UTM zones, each 6 degrees of longitude
+wide:
+\[
+\text{zone} = \min\!\left(\left\lfloor \frac{\text{lon} + 180}{6} \right\rfloor + 1,\ 60\right),
+\qquad
+\text{EPSG} = \text{zone} + \begin{cases} 32600 & \text{lat} \ge 0 \\ 32700 & \text{lat} < 0 \end{cases}
+\]
+$\lfloor x \rfloor$ means ``round down''.
+\begin{examplebox}{Example}
+Tiputini, longitude $-76.15$, latitude $-0.64$: $(-76.15 + 180)/6 = 17.31$, rounded down 17, zone 18; southern
+hemisphere: EPSG $32700 + 18 = 32718$.
+\end{examplebox}
+
+%==========================================================================
+\section{Cell-by-cell description}\label{sec:cells}
+%==========================================================================
+
+%--------------------------------------------------------------------------
+\subsection{Cell 0 --- Header (docstring)}
+%--------------------------------------------------------------------------
+The text in triple quotes states the purpose, the two formulas (upper limit of $Q$ and ref, both $P_{90}$), where
+the result has to be pasted, and when to repeat the calibration. It warns that the coordinates are approximate:
+each ROI should be checked on a map (closed natural vegetation, no clearings, little open water).
+
+%--------------------------------------------------------------------------
+\subsection{Cell 1 --- Imports and CONFIGURATION}
+%--------------------------------------------------------------------------
+\paragraph{Imports.} \code{runpy} (executes another Python file), \code{sys}, \code{pathlib.Path}, \code{numpy},
+\code{pandas}, and from the shared module \code{SETTINGS_TAG}, \code{d_continuous} (the structure factor) and
+\code{utm_epsg}. No index formula is repeated in this script.
+
+\paragraph{Settings.}
+\begin{longtable}{@{}p{4.0cm} p{3.2cm} p{7.2cm}@{}}
+\toprule
+Setting & Value & Meaning \\
+\midrule
+\endhead
+\code{SITES} & 7 sites & Name, longitude, latitude (below). \\
+\code{YEAR} & 2022 & Calendar year used for all sites. \\
+\code{CLEAR_THRESHOLD} & 0.50 & Dates with at least 50\,\% clear ROI are used; lower than usual, because the sites are cloudy. \\
+\code{REF_PCT} & 90 & Percentile that defines the upper limit of $Q$ and the value 100. \\
+\code{MIN_SITES} & 4 & Minimum number of completed sites. \\
+\code{WF02A_SCRIPT} & RL\_WF02a\_v4.0.py & File that is executed. \\
+\bottomrule
+\end{longtable}
+
+\begin{center}
+\begin{tabular}{@{}lrrcl@{}}
+\toprule
+Site & Longitude & Latitude & UTM zone & EPSG \\
+\midrule
+Tiputini, Ecuador & $-76.15$ & $-0.64$ & 18S & 32718 \\
+Cocha Cashu / Manu, Peru & $-71.41$ & $-11.89$ & 19S & 32719 \\
+La Selva, Costa Rica & $-84.01$ & $10.42$ & 16N & 32616 \\
+Barro Colorado, Panama & $-79.85$ & $9.15$ & 17N & 32617 \\
+Korup, Cameroon & $8.85$ & $5.07$ & 32N & 32632 \\
+Danum Valley, Borneo & $117.80$ & $4.96$ & 50N & 32650 \\
+Daintree, Australia & $145.40$ & $-16.17$ & 55S & 32755 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ROI radius is not set here. It is taken from \code{BUFFER_M} in RL\_WF02a\_v4.0.py (3000\,m), so the reference
+sites are as large as the site of interest.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 2 --- Loop over the reference sites}
+%--------------------------------------------------------------------------
+For each site a dictionary of overrides replaces settings of RL\_WF02a\_v4.0.py:
+\begin{longtable}{@{}p{4.4cm} p{10.1cm}@{}}
+\toprule
+Override & Reason \\
+\midrule
+\endhead
+\code{ROI_LON_LAT}, \code{EXPORT_CRS} & the site and its UTM zone \\
+\code{START_DATE}, \code{END_DATE} & the full calendar year \\
+\code{D_LIMITS_MODE = "derive"} & a reference site has no frozen entry; its relative values are not used here \\
+\code{CLEAR_THRESHOLD}, \code{AUTO_APPROVE = True}, \code{SELECTED_DATES = None} & automatic date selection, no prompts \\
+\code{PLOT_SERIES = []} & no plots \\
+\code{FOLDER_PREFIX = "abs-calibration"} & separate output folders, one per site \\
+\bottomrule
+\end{longtable}
+\code{runpy.run_path} executes RL\_WF02a from beginning to end and returns its variables. The dictionary
+\code{ANNUAL_ROW} (one value for each vital sign of the year) is stored with the site name in \code{rows}.
+
+\paragraph{Errors.} If a site fails (no clear date, failed export), the message is stored in \code{failed} and the
+other sites continue.
+
+\paragraph{Repeated runs.} RL\_WF02a reuses local results with the same run id. When the calibration is interrupted
+or one site is exchanged, only the missing computations are done again.
+
+%--------------------------------------------------------------------------
+\subsection{Cell 3 --- Calibration}
+%--------------------------------------------------------------------------
+\begin{enumerate}
+\item With fewer than \code{MIN_SITES} completed sites the script stops.
+\item \code{coh_lim = (0, 1)}: coherence is a probability, its natural limits are used.
+      \code{raoq_lim = (0, P90 of Q)}. If this limit is 0 the script stops.
+\item \code{V_abs_raw} $= E_{\text{yr}} \cdot d_{\text{abs}}$ for every site, \code{ref} $= P_{90}$, and
+      \code{VIBEdex_abs} $= 100\,V_{\text{raw}}/\text{ref}$.
+\item The table is saved as \code{abs-calibration_<YEAR>_<SETTINGS_TAG>.csv} on the Desktop, and the most important
+      columns are printed.
+\item The new entry is printed, ready to paste (numbers of the worked example):
+\end{enumerate}
+\begin{lstlisting}
+ABS_SCALE = dict(coh=(0.0, 1.0), raoq=(0.0, 0.488), ref=0.632,
+                 status="calibrated-2022-n7", tag="v4-t0p25-tm0p45-n4-<hash>")
+\end{lstlisting}
+It replaces the complete provisional \code{ABS_SCALE} in \code{vibe_shared_v4_0.py}. \code{status} is written into every
+result file, so provisional and calibrated values can be told apart. \code{tag} records the index settings; if they are
+changed later, all scripts print a warning that the calibration has to be repeated.
+
+%==========================================================================
+\section{Summary of output files}
+%==========================================================================
+\begin{longtable}{@{}p{6.8cm} p{7.7cm}@{}}
+\toprule
+File & Content \\
+\midrule
+\endhead
+\code{abs-calibration_<YEAR>_<SETTINGS_TAG>.csv} & one row per site: all annual columns of RL\_WF02a, $V_{\text{raw}}$, and the \code{VIBEdex_abs} of the \emph{new} scale \\
+\code{abs-calibration_lat<LAT>_lon<LON>_<YEAR>/} & the normal RL\_WF02a output folder of each site (without plots) \\
+screen & the new \code{ABS_SCALE} entry; list of failed sites \\
+\bottomrule
+\end{longtable}
+Files inside the site folders were written \emph{before} the new scale existed: their \code{VIBEdex_abs} uses the old one.
+
+%==========================================================================
+\section{Practical notes and observations}
+%==========================================================================
+\begin{notebox}{Check the table before using the result}
+A low coherence or a long gap at a site with closed forest points to clouds, haze or rivers, not to ecology. Look at
+\code{n_dates}, \code{longest_gap_days} and \code{coherence}; remove doubtful sites from \code{SITES} and run again.
+\end{notebox}
+
+\begin{notebox}{Meaning of the absolute scale}
+The reference sites are humid tropical forests. A healthy dry forest, grassland or temperate forest will stay well below
+100 because its climate allows less growth. The absolute value describes the ecological level, not the condition: for
+condition and change use $H$, the relative annual value.
+\end{notebox}
+
+\begin{notebox}{Uncertainty}
+Seven sites and one year are a small sample: $P_{90}$ is determined by the two highest values. More sites, or a second
+year as a cross-check, make the scale more reliable. Do not change the scale during a study.
+\end{notebox}
+
+\begin{notebox}{After the calibration}
+Run RL\_WF02a (or FROZEN) again for the site of interest. The GEE results are reused; only the absolute columns change.
+\code{D_LIMITS} remains valid, because it does not depend on \code{ABS_SCALE}.
+\end{notebox}
+
+\end{document}

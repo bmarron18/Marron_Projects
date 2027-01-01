@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-vibe_shared_v4_0.py  -  SHARED v4.0 module of RL_WF02a, RL_WF02a_FROZEN, RL_WF01a,
-RL_WF01b and RL_WF00 (absolute calibration). Keep it in the SAME FOLDER as the scripts.
+
+---------------------------------
+RL_WF-00b_v4_0.py
+-----------------------------------
+
+SHARED module of RL_WF02a, RL_WF02a_FROZEN, RL_WF-01a,
+RL_WF-01b and RL_WF-03c (absolute calibration). Keep it in the SAME FOLDER as the scripts.
 
 It holds everything that must be identical in all scripts: index settings, D_LIMITS,
 ABS_SCALE, table schemas, the VIBEdex mathematics and the Earth Engine graph.
@@ -19,6 +24,8 @@ VIBEdex v4.0
   VIBEdex_rel  = 100 * VIBEdex / V_ref       H = 100 * V / V_ref  (100 = normal, YEAR value)
   VIBEdex_abs  = 100 * E * d_abs / ABS_SCALE["ref"]   (100 = what is possible)
 The time-weighted mean of the per-date VIBEdex equals V.
+
+
 """
 import hashlib
 import json
@@ -40,7 +47,6 @@ NODATA = -9999               # "no value" code in the per-date files
 
 # =============================================================================
 # D_LIMITS  (PASTE HERE, ONCE: the entry printed by RL_WF02a_v4.0.py)
-#   v3.3 entries are NOT valid in v4.0 (other variables, other key).
 # =============================================================================
 D_LIMITS = {
     # "lat19.190335_lon-100.088829_r3000m_32614_10m_v4-...":

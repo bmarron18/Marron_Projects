@@ -1,11 +1,61 @@
 Title:          RL Time Series Analysis Workflow
 Project:        Remote Sensing for Ag
 Author:         bmarron
-Created:        28 Dec 2026
+Created:        31 Dec 2026
 
+
+#############
+Scripts in
+Order of Appearance
+######################
+
+RL_WF-00a_V2.1.py:
+	DEFINE a location by LAT/LON and report its 
+	    * UTM zone
+	    * EPSG codes
+	    * other CRS information,
+		* optionally open it in Google Maps, Street View or OpenStreetMap
+
+---	The following six scripts must be in the same folder ---------------------------------
+
+RL_WF-00b_v4_0.py: 
+		the shared module. It holds all index settings,
+        {D_LIMITS}, {ABS_SCALE}, the table schemas, the VIBEdex mathematics and the
+        Earth Engine recipe. It is described in its own document.
+
+RL_WF-02a_v4.0.py: 
+	searches one year of Sentinel-2
+    images for one circular Region of Interest (ROI), lets the user select and approve
+    the usable dates, computes the ROI statistics (``roistats'') and the VIBE Index
+        (VIBEdex) for every approved date and for the year, and prints the
+        reference limits ({D_LIMITS}) of the baseline year.
+
+RL_WF-02a_FROZEN_v4.0.py: 
+		runs script RL_WF02a_v4.0.py for many
+        years with the D_LIMITS {frozen}, and collects the annual results in one table.
+
+RL_WF-01a_v4.0.py: 
+		processes one date in full detail and exports
+        rasters and a pixel table.
+
+RL_WF-01b_v4.0.py: 
+  		reads the output folder of RL_WF01a_v4.0.py and produces maps,
+        histograms, tables and a VIBEdex audit.
+
+RL_WF-03c_v4.0.py: 
+  		Calibrates the absolute (ABS) scale of VIBEdex on reference sites.
+
+  
+
+
+
+#################
+Workflow
+##################
 
 1.
-	Obtain location LAT/LON and then use RL_WF04a_V2.1.py to obtain EPSG, UTM, and other CRS info
+	Obtain center LAT/LON for one circular Region of Interest (ROI)
+	Run RL_WF-00a_V2.1.py to obtain EPSG, UTM, and other CRS info
 	
 2.
 	Run RL_WF02a_v3.3.py with 

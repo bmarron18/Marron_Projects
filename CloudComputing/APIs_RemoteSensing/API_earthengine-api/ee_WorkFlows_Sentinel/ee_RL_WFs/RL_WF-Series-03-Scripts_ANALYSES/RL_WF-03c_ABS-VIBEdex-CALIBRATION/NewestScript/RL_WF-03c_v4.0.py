@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-RL_WF00_CALIBRATE-VIBEdex-abs_v4.0.py      (Authors: bruce-vdb, claude)
+Authors: bruce-vdb, claude
+Date: 30 Dec 2026
 
+--------------------
+RL_WF-03c_v4.0.py      
+--------------------
 Calibrates the ABSOLUTE VIBEdex against highly productive and biodiverse reference sites.
-RL_WF02a_v4.0.py is run for every site (dates selected automatically). Then
+
+
+RL_WF-02a_v4.0.py is run for every site (dates selected automatically). Then
     Rao's Q upper limit = P90 of the annual Rao's Q of the sites
     ref                 = P90 of E_yr * d_abs of the sites      -> VIBEdex_abs = 100
-The printed ABS_SCALE replaces the provisional one in vibe_shared_v4_0.py.
+The printed ABS_SCALE replaces the provisional one in the shared module, RL_WF-00b_v4_0.py.
 Run it once, and again after any change of the index settings.
 
 The coordinates are approximate: check each ROI on a map before use (closed natural
@@ -44,7 +50,7 @@ YEAR = 2022
 CLEAR_THRESHOLD = 0.50       # lower than usual: these sites are cloudy
 REF_PCT = 90                 # percentile of the reference sites that defines 100
 MIN_SITES = 4
-WF02A_SCRIPT = HERE / "RL_WF02a_v4.0.py"
+WF02A_SCRIPT = HERE / "RL_WF-02a_v4.0.py"
 
 # %%
 rows, failed, last = [], {}, None
@@ -83,8 +89,8 @@ print(df[["site", "n_dates", "longest_gap_days", "E_yr", "coherence", "raoq", "V
           "VIBEdex_abs"]].to_string(index=False, float_format="{:.4f}".format))
 print("Saved:", csv)
 print("\nCheck the table: low coherence or a long gap in closed forest means cloud or haze, "
-      "not ecology.\nRemove such sites and run again. Then replace ABS_SCALE in "
-      "vibe_shared_v4_0.py with:\n")
+      "not ecology.\nRemove such sites and run again. Then replace ABS_SCALE in the shared module"
+      "RL_WF-00b_v4_0.py with:\n")
 print(f"ABS_SCALE = dict(coh={coh_lim}, raoq={raoq_lim}, ref={ref!r},\n"
       f"                 status=\"calibrated-{YEAR}-n{len(df)}\", tag=\"{SETTINGS_TAG}\")")
 if failed:
